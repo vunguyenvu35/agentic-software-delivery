@@ -1,0 +1,139 @@
+# Agentic Software Delivery
+
+**An operating handbook for building software with a team of AI agents.**
+**Cẩm nang vận hành: phát triển phần mềm với đội AI Agent.**
+
+[English](#english) · [Tiếng Việt](#tiếng-việt)
+
+<!-- After the first Zenodo release, add the DOI badge here, for example:
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.XXXXXXX.svg)](https://doi.org/10.5281/zenodo.XXXXXXX)
+-->
+
+---
+
+## English
+
+### Why this book
+
+Most people use AI agents as one long chat that analyses, codes, tests and declares itself done. That works until the agent guesses a business rule nobody confirmed, grades its own work, or forgets why a decision was made.
+
+This handbook shows how to run a software project with AI agents organised like a real software team, so that work is checkable, decisions are traceable and you stay in control.
+
+### Core ideas
+
+- **One agent, one role.** PM, BA, domain expert, TA, Engineer, Tester, Designer. Each role has its own inputs, outputs, limits, and things it must not do.
+- **The repository is the memory.** Specs, decisions, test plans and reports are files. A new agent reads them and understands the project without any chat history.
+- **Gates checked by files.** Work moves on only when its output file passes the gate. Only the Tester declares PASS; only the PM merges.
+- **You are the stakeholder.** Agents never settle scope, pricing, defaults or irreversible actions for you. Business questions come to you as decision requests; technical questions stay with the team.
+- **Size the process to the work.** Levels 0/1/2, a fast lane for small work a machine can check, token budgets, and a reference scoring table for choosing 1 agent, 2 agents or a full team.
+
+### What's inside
+
+| Part | Chapters |
+|---|---|
+| I. Foundations | 1. The core mindset · 2. Building the team, adding specialist roles |
+| II. Operating the team | 3. Getting started · 4. The delegation process, quality gates, fast lane, scoring · 5. Documents as shared memory · 6. ADRs and spikes · 7. Tests before code · 8. Planning and scope · 9. Interface design · 10. A complete example |
+| III. Discipline and improvement | 11. Boundaries · 12. Operating cadence · 13. Common mistakes |
+| IV. Scaling to SaaS and large systems | 14. Expanding the team · 15. Observability, SLOs, incidents · 16. Security by design · 17. Data and migrations · 18. Architecture · 19. Safe releases · 20. Working safely with agents · 21. Measuring the process |
+| Appendices | A. 29 document templates by role · B. Sample delegation instructions · C. Agent definitions · D. Day-one checklist · E. Gates and golden rules · F. Glossary · G. References and related work · H. Validation results |
+
+### Validation
+
+The method was tested on a small sample project: one job, three ways of working, graded by 80 hidden tests written before the runs.
+
+| Metric | Agent team (by the book) | One agent, may ask | One agent, may not ask |
+|---|---|---|---|
+| Hidden tests passed | 80/80 | 80/80 | 77/80 |
+| Tokens used (thousands) | 1,737 | 328 | 203 |
+| Newcomer understanding | 5/5 | 4.5/5 | 3/5 |
+
+The agent team did not produce more correct code than a single agent allowed to ask questions. Its value was traceable decisions and stopping agents from guessing, at about 5× the token cost. That result shaped the fast lane and the scoring table. Limits: one small problem, one run, one model family. Details in Appendix H.
+
+### Download
+
+Get the latest PDFs from **[Releases](../../releases/latest)**:
+
+- `Agentic-Software-Delivery-EN.pdf` — the book, English edition
+- `Doi-AI-Agent-VI.pdf` — the book, Vietnamese edition
+- `slides-EN.pdf`, `slides-VI.pdf` — presentation decks
+
+### Build from source
+
+```bash
+cd book
+npm install docx
+node build_en.js   # English edition -> book/out/
+node build.js      # Vietnamese edition -> book/out/
+python3 audit.py   # check cross-references
+python3 audit2.py  # check the two editions match in structure
+```
+
+### Repository layout
+
+```
+book/
+  content_en.md     English source (Markdown)
+  content.md        Vietnamese source (Markdown)
+  build_en.js       English .docx builder
+  build.js          Vietnamese .docx builder
+  flow_en.svg       Process diagram (English)
+  flow.svg          Process diagram (Vietnamese)
+  audit.py          Cross-reference check
+  audit2.py         Edition parity check
+slides/             Slide decks (PDF)
+```
+
+### Contributing
+
+Corrections, translations and real-world experience reports are welcome. Open an issue or a pull request. If you apply the method on a real project, numbers (tokens per level, escaped defects) are especially useful.
+
+---
+
+## Tiếng Việt
+
+### Vì sao có cuốn sách này
+
+Phần lớn chúng ta dùng AI agent theo kiểu một cuộc chat dài: agent tự phân tích, tự code, tự test rồi tự báo xong. Cách này chạy được, cho tới khi agent tự đoán một quy tắc nghiệp vụ chưa ai xác nhận, tự chấm bài của mình, hoặc quên vì sao một quyết định được đưa ra.
+
+Cuốn cẩm nang này hướng dẫn vận hành dự án phần mềm với đội AI agent được tổ chức như một đội phần mềm thật: việc kiểm được, quyết định có dấu vết, và bạn vẫn nắm quyền điều khiển.
+
+### Ý chính
+
+- **Mỗi agent một vai.** PM, BA, chuyên gia miền, TA, Engineer, Tester, Designer. Mỗi vai có đầu vào, đầu ra, giới hạn và những việc không được làm.
+- **Repo là bộ nhớ.** Spec, quyết định, kế hoạch test, báo cáo đều là file. Agent mới đọc file là hiểu dự án.
+- **Cổng kiểm bằng file.** Chỉ sang bước sau khi file đầu ra đạt cổng. Chỉ Tester xác nhận PASS, chỉ PM merge.
+- **Bạn là stakeholder.** Agent không tự chốt phạm vi, giá, hành vi mặc định hay thao tác khó đảo ngược. Câu hỏi nghiệp vụ đến với bạn qua phiếu quyết định; câu hỏi kỹ thuật do đội tự quyết.
+- **Quy trình theo cỡ việc.** Mức 0/1/2, đường nhanh cho việc nhỏ máy kiểm được, ngân sách token, và bảng chấm điểm tham khảo để chọn 1 agent, 2 agent hay cả đội.
+
+### Kiểm chứng
+
+Phương pháp được thử trên một dự án mẫu nhỏ: cùng một bài, ba cách làm, chấm bằng 80 ca test ẩn viết trước khi chạy. Đội agent theo sách và một agent được phép hỏi đều đạt 80/80; agent không được hỏi đạt 77/80, sai đúng ở những chỗ tự đoán. Đội agent giúp quyết định có dấu vết (người mới hiểu dự án 5/5 so với 3/5) nhưng tốn khoảng 5 lần token. Chi tiết và giới hạn ở Phụ lục H.
+
+### Tải về
+
+Bản PDF mới nhất ở mục **[Releases](../../releases/latest)**: sách tiếng Việt, sách tiếng Anh và hai bộ slide.
+
+### Đóng góp
+
+Rất hoan nghênh góp ý, sửa lỗi và chia sẻ kinh nghiệm áp dụng thực tế qua issue hoặc pull request. Nếu bạn áp dụng vào dự án thật, số liệu về token theo mức và số lỗi lọt là phần đóng góp giá trị nhất.
+
+---
+
+## License
+
+- Book content (text, templates, diagrams, slides): [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). You may share and adapt it, including commercially, as long as you give credit.
+- Build scripts (`*.js`, `*.py`): MIT License.
+
+## Citation
+
+If you use or reference this work:
+
+```
+Vũ Nguyễn Vũ (John Vu). Agentic Software Delivery: An operating handbook for
+building software with a team of AI agents. Version 1.0, December 2026.
+https://github.com/vunguyenvu35/agentic-software-delivery
+```
+
+## Author
+
+**Vũ Nguyễn Vũ (John Vu)** · vunguyenvu35@gmail.com · [github.com/vunguyenvu35](https://github.com/vunguyenvu35)

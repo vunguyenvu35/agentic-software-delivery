@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 412" width="1520" height="824" font-family="Liberation Sans, Arial, sans-serif" font-size="13">
+<rect width="760" height="412" fill="#ffffff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7a7f87"/></marker></defs>
+<text x="24" y="30" font-size="15" font-weight="700" fill="#1d1d1f">Only the Tester declares PASS, only the PM merges to main</text>
+<g fill="none" stroke="#7a7f87" stroke-width="1.25">
+<path d="M180 134H209" marker-end="url(#a)"/><path d="M365 134H394" marker-end="url(#a)"/><path d="M550 134H580" marker-end="url(#a)"/>
+<path d="M287 98V72H658V98" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<path d="M626 170V264" marker-end="url(#a)"/><path d="M690 264V170" marker-end="url(#a)"/>
+<path d="M580 300H458" marker-end="url(#a)"/><path d="M302 300H180" marker-end="url(#a)"/>
+</g>
+<g fill="none" stroke="#7a7f87" stroke-width="1.25">
+<rect x="24" y="98" width="156" height="72" rx="8"/><rect x="209" y="98" width="156" height="72" rx="8"/>
+<rect x="394" y="98" width="156" height="72" rx="8" stroke-dasharray="5 4"/><rect x="580" y="98" width="156" height="72" rx="8"/>
+<rect x="302" y="264" width="156" height="72" rx="8"/><rect x="24" y="264" width="156" height="72" rx="8"/>
+</g>
+<rect x="580" y="264" width="156" height="72" rx="8" fill="#e6efff" stroke="#2f6fe0" stroke-width="2"/>
+<g text-anchor="middle">
+<text x="102" y="122" font-weight="700" fill="#1d1d1f">0 · Stakeholder</text><text x="102" y="138" font-size="11.5" fill="#55595f">Submits request (CR)</text><text x="102" y="154" font-size="11.5" fill="#55595f">Decides business matters</text>
+<text x="287" y="122" font-weight="700" fill="#1d1d1f">1 · BA + domain expert</text><text x="287" y="138" font-size="11.5" fill="#55595f">SRS, user story</text><text x="287" y="154" font-size="11.5" fill="#55595f">Acceptance criteria</text>
+<text x="472" y="122" font-weight="700" fill="#1d1d1f">2 · TA</text><text x="472" y="138" font-size="11.5" fill="#55595f">If architecture changes</text><text x="472" y="154" font-size="11.5" fill="#55595f">SAD, ADR, ICD</text>
+<text x="658" y="122" font-weight="700" fill="#1d1d1f">3 · Engineer</text><text x="658" y="138" font-size="11.5" fill="#55595f">SDP, code with TDD</text><text x="658" y="154" font-size="11.5" fill="#55595f">Handoff report</text>
+<text x="658" y="288" font-weight="700" fill="#1d1d1f">4 · Tester</text><text x="658" y="304" font-size="11.5" fill="#1d1d1f">Independent testing</text><text x="658" y="320" font-size="11.5" fill="#1d1d1f">Test report</text>
+<text x="380" y="288" font-weight="700" fill="#1d1d1f">5 · PM</text><text x="380" y="304" font-size="11.5" fill="#55595f">Final review, merge</text><text x="380" y="320" font-size="11.5" fill="#55595f">Reruns full test suite</text>
+<text x="102" y="288" font-weight="700" fill="#1d1d1f">6 · Stakeholder</text><text x="102" y="304" font-size="11.5" fill="#55595f">Receives report</text><text x="102" y="320" font-size="11.5" fill="#55595f">Accepts, decides</text>
+<text x="472" y="64" font-size="11.5" fill="#55595f">no architecture change: skip TA</text>
+<text x="519" y="292" font-size="11.5" font-weight="700" fill="#1d1d1f">PASS</text>
+<text x="241" y="292" font-size="11.5" fill="#55595f">report</text>
+</g>
+<text x="618" y="222" text-anchor="end" font-size="11.5" fill="#55595f">handoff</text>
+<text x="698" y="222" font-size="11.5" font-weight="700" fill="#1d1d1f">FAIL</text>
+<text x="24" y="372" font-size="11.5" fill="#55595f">Large systems: add Reviewer and Security between steps 3 and 4 (Chapter 14).</text>
+<rect x="24" y="190" width="536" height="50" rx="8" fill="#f4f8ff" stroke="#2f6fe0" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="36" y="210" font-size="11.5" fill="#1d1d1f"><tspan font-weight="700">Feature branch:</tspan> Tester commits tests first (red) → Engineer makes them green</text>
+<text x="36" y="228" font-size="11.5" fill="#1d1d1f">→ Tester checks → PM merges and reruns the full suite. Main is always green.</text>
+<text x="24" y="390" font-size="11.5" fill="#55595f">Every change (code, spec, tests, docs) goes through a branch. Technical questions: TA/Engineer decide, ADR.</text>
+</svg>

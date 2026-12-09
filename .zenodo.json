@@ -1,0 +1,14 @@
+{
+  "title": "Agentic Software Delivery: An operating handbook for building software with a team of AI agents",
+  "upload_type": "publication",
+  "publication_type": "book",
+  "description": "<p>An operating handbook for running software projects with a team of AI agents organised like a real software team: one agent per role, the repository as shared memory, quality gates checked by files, and the stakeholder kept in control of business decisions. It covers process levels, a fast lane for small work, token budgets, a reference scoring table, 29 role-based document templates, and a small validation experiment with its limits stated. Vietnamese and English editions.</p>",
+  "creators": [
+    { "name": "Vũ, Nguyễn Vũ" }
+  ],
+  "license": "cc-by-4.0",
+  "access_right": "open",
+  "language": "eng",
+  "keywords": ["AI agents", "agentic AI", "software engineering", "multi-agent systems", "software process", "quality gates", "handbook"],
+  "version": "1.0.0"
+}

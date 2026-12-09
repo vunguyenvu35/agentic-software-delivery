@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use or reference this work, please cite it as below."
+title: "Agentic Software Delivery: An operating handbook for building software with a team of AI agents"
+type: report
+authors:
+  - family-names: "Vũ"
+    given-names: "Nguyễn Vũ"
+    alias: "John Vu"
+    email: "vunguyenvu35@gmail.com"
+version: "1.0.0"
+date-released: "2026-12-09"
+license: CC-BY-4.0
+repository-code: "https://github.com/vunguyenvu35/agentic-software-delivery"
+keywords:
+  - AI agents
+  - agentic AI
+  - software engineering
+  - handbook
