@@ -8,6 +8,7 @@ authors:
     alias: "John Vu"
     email: "vunguyenvu35@gmail.com"
 version: "1.0.0"
+doi: "10.5281/zenodo.25007432"
 date-released: "2026-12-09"
 license: CC-BY-4.0
 repository-code: "https://github.com/vunguyenvu35/agentic-software-delivery"

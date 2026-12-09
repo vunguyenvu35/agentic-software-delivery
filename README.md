@@ -5,9 +5,7 @@
 
 [English](#english) · [Tiếng Việt](#tiếng-việt)
 
-<!-- After the first Zenodo release, add the DOI badge here, for example:
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.XXXXXXX.svg)](https://doi.org/10.5281/zenodo.XXXXXXX)
--->
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25007432.svg)](https://doi.org/10.5281/zenodo.25007432)
 
 ---
 
@@ -136,8 +134,8 @@ If you use or reference this work:
 
 ```
 Vũ Nguyễn Vũ (John Vu). Agentic Software Delivery: An operating handbook for
-building software with a team of AI agents. Version 1.0, December 2026.
-https://github.com/vunguyenvu35/agentic-software-delivery
+building software with a team of AI agents. Version 1.0.0, December 2026.
+Zenodo. https://doi.org/10.5281/zenodo.25007432
 ```
 
 ## Author
