@@ -51,11 +51,14 @@ The agent team did not produce more correct code than a single agent allowed to 
 
 ### Download
 
-Get the latest PDFs from **[Releases](../../releases/latest)**:
+| | PDF | Word |
+|---|---|---|
+| Book, English edition | [Agentic-Software-Delivery-EN.pdf](dist/Agentic-Software-Delivery-EN.pdf) | [.docx](dist/Agentic-Software-Delivery-EN.docx) |
+| Book, Vietnamese edition | [Doi-AI-Agent-VI.pdf](dist/Doi-AI-Agent-VI.pdf) | [.docx](dist/Doi-AI-Agent-VI.docx) |
+| Slides, English | [slides-EN.pdf](slides/slides-EN.pdf) | |
+| Slides, Vietnamese | [slides-VI.pdf](slides/slides-VI.pdf) | |
 
-- `Agentic-Software-Delivery-EN.pdf` — the book, English edition
-- `Doi-AI-Agent-VI.pdf` — the book, Vietnamese edition
-- `slides-EN.pdf`, `slides-VI.pdf` — presentation decks
+Tagged versions are also archived under [Releases](../../releases).
 
 ### Build from source
 
@@ -81,6 +84,7 @@ book/
   audit.py          Cross-reference check
   audit2.py         Edition parity check
 slides/             Slide decks (PDF)
+dist/               The book as PDF and Word, both editions
 ```
 
 ### Contributing
@@ -111,7 +115,9 @@ Phương pháp được thử trên một dự án mẫu nhỏ: cùng một bài
 
 ### Tải về
 
-Bản PDF mới nhất ở mục **[Releases](../../releases/latest)**: sách tiếng Việt, sách tiếng Anh và hai bộ slide.
+- Sách tiếng Việt: [PDF](dist/Doi-AI-Agent-VI.pdf) · [Word](dist/Doi-AI-Agent-VI.docx)
+- Sách tiếng Anh: [PDF](dist/Agentic-Software-Delivery-EN.pdf) · [Word](dist/Agentic-Software-Delivery-EN.docx)
+- Slide: [tiếng Việt](slides/slides-VI.pdf) · [tiếng Anh](slides/slides-EN.pdf)
 
 ### Đóng góp
 
