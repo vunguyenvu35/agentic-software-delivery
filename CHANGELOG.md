@@ -7,6 +7,8 @@
 - All example paths in the book follow the new structure; reports live in the `reports/` folder of their document group.
 - Ownership table (Appendix E.3) and section 5.2 updated to match.
 - Slides: "Start tomorrow" step uses `AGENTS.md` and the new paths.
+- Section 3.8 refined: `04-wbs` renamed `04-planning` (holds master plan, backlog, WBS, risk register); `07-<custom>` reserved for a project-specific folder, more from 11 up; `spec/` versus `01-business-analysis/` clarified; when to commit or ignore `dist/`.
+- Fixed inline code inside bold text rendering with literal backticks.
 
 ## v1.0.0 — 2026-12-09
 

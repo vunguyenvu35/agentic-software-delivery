@@ -249,7 +249,7 @@ Not every request takes the same path. The PM (or BA) classifies every new reque
 
 ### The lifecycle of a backlog item
 
-**New** → **Triaged** (type, REQ and requester recorded) → **Ready** (meets the Definition of Ready, section 7.4) → **Selected** (according to the model's rules) → **In progress** → **Awaiting test** → **Done**. Side states: **Blocked** (with the reason, often a `CD-xx`), **Cancelled** (with the reason, never deleted).
+**New** → **Triaged** (type, REQ and requester recorded) → **Ready** (meets the Definition of Ready, section 7.4) → **Selected** (according to the model's rules) → **In progress** → **Awaiting test** → **Done**. Side states: **Blocked** (with the reason, often a CD-xx), **Cancelled** (with the reason, never deleted).
 
 Hard rule: **an agent never starts an item that is not in the "Selected" state**, however small or urgent it looks. Truly urgent work goes through the fast lane or the incident process, with a human decision.
 
@@ -339,10 +339,10 @@ project/
     ├── 01-business-analysis/ # requests/ (CRs), SRS, user stories, traceability matrix
     ├── 02-architecture/      # sad.md, adr/, interface contracts, diagrams/
     ├── 03-design/            # design tokens, mockups, screen specs
-    ├── 04-wbs/               # master-plan.md, backlog.md, risk register
+    ├── 04-planning/          # master-plan.md, backlog.md, WBS, risk register
     ├── 05-quality/           # test plans, test cases, reports/ (test, defects)
     ├── 06-governance/        # decision requests (CD), retros, release notes
-    ├── 07-…/                 # a project-specific folder, e.g. data collection
+    ├── 07-<custom>/          # reserved for a project-specific folder, e.g. data collection
     ├── 08-implementation/    # implementation plans, reports/ (handoff, review, small work)
     ├── 09-user-guide/        # user guide
     ├── 10-operations/        # runbooks, postmortems, SLOs (when running SaaS)
@@ -350,7 +350,7 @@ project/
     └── dist/                 # exported PDF, docx, slides; not source documents
 ```
 
-**This is a reference structure, not a requirement.** The folders are numbered in working order, from overview, analysis, architecture, design, planning, quality and governance to implementation and user guide, so people and agents can find a document without asking. A project may add its own folders (like `07-…`), drop unused ones or rename them. The only requirement is that each kind of document has one fixed place, recorded in `docs/00-overview/process.md`. Paths in this book follow this structure.
+**This is a reference structure, not a requirement.** The folders are numbered in working order, from overview, analysis, architecture, design, planning, quality and governance to implementation and user guide, so people and agents can find a document without asking. A project may add its own folders (like `07-<custom>`), drop unused ones or rename them. The only requirement is that each kind of document has one fixed place, recorded in `docs/00-overview/process.md`. Paths in this book follow this structure.
 
 | Folder | Main documents | Owning role | Templates (Appendix A) |
 |---|---|---|---|
@@ -358,12 +358,19 @@ project/
 | `01-business-analysis/` | Change requests, SRS, user stories, traceability matrix | BA, domain expert | A.2–A.6 |
 | `02-architecture/` | SAD, ADRs, interface contracts, diagrams | TA | A.7–A.9 |
 | `03-design/` | Design tokens, mockups, screen specs | Designer | A.10 |
-| `04-wbs/` | Master plan, backlog, risk register | PM | A.22–A.23 |
+| `04-planning/` | Master plan, backlog, WBS, risk register | PM | A.22–A.23 |
 | `05-quality/` | Test plans, test cases, test reports, defect reports | Tester | A.14–A.17 |
 | `06-governance/` | Decision requests, retros, release notes | PM, stakeholder | A.24–A.27 |
 | `08-implementation/` | Implementation plans, handoff reports, review records, small-work tickets | Engineer, Reviewer | A.11–A.13, A.28 |
 | `09-user-guide/` | User guide | BA or Designer | – |
 | `10-operations/` | Runbooks, postmortems, SLOs, capacity plans | SRE | A.20–A.21 |
+
+Four points to agree on when using this structure:
+
+- **spec/ is not 01-business-analysis/.** `spec/` holds what the code uses directly: domain rules with IDs and the standard test suite. `01-business-analysis/` holds documents for people to read: change requests, SRS, user stories, the traceability matrix. The SRS points to rules in `spec/` by ID instead of copying them.
+- **Number 07 is reserved for a project-specific folder**, such as data collection, research or legal. If you need more, use numbers from 11 up, so the shared folders never need renumbering.
+- **04-planning/ holds all planning material**: master plan, backlog, WBS, risk register. A project already used to another name (for example `04-wbs`) can keep it and record it in `process.md`.
+- **dist/ holds exports, not source documents.** For a software project, add `dist/` to `.gitignore` and let CI rebuild it. For a book or a document set meant for publication, commit `dist/` so readers can download it directly.
 
 ## Put it into practice
 
@@ -934,7 +941,7 @@ The Tester signs off the release when: 0 blocker/critical defects · environment
 
 ## 8.1 The master plan
 
-The master plan (`docs/04-wbs/master-plan.md`) contains:
+The master plan (`docs/04-planning/master-plan.md`) contains:
 
 1. **Vision and measurable success criteria.**
 2. **Scope by commitment level (MoSCoW)**: Must (no release without it), Should (done if buffer remains; can slip to the next release without a meeting), Could (next release), Won't (not done, with the reason).
@@ -972,7 +979,7 @@ Write down the order of cuts in advance, so there is no debate under pressure: (
 
 ## 8.5 The backlog
 
-The backlog (`docs/04-wbs/backlog.md`) is organised by epic, one task per row:
+The backlog (`docs/04-planning/backlog.md`) is organised by epic, one task per row:
 
 | ID | Description | REQ | Role | MS | MoSCoW | Size | Acceptance criteria | Depends on |
 |---|---|---|---|---|---|---|---|---|
@@ -1120,7 +1127,7 @@ Users regain access without support; tickets of this kind drop noticeably.
 Do not reveal which emails are registered; comply with the personal data policy.
 ```
 
-The PM takes it in (instruction B.0): classifies it as a **new feature**, creates item `E3-07` in state **New**, records the requester. Under the Scrum model in `AGENTS.md`, the PM lets no one start work; the item waits for sprint planning. The BA may analyse early so the item meets the Definition of Ready.
+The PM takes it in (instruction B.0): classifies it as a **new feature**, creates item E3-07 in state **New**, records the requester. Under the Scrum model in `AGENTS.md`, the PM lets no one start work; the item waits for sprint planning. The BA may analyse early so the item meets the Definition of Ready.
 
 ### Step 1. Analysis
 
@@ -1141,7 +1148,7 @@ REQ-034 Limit of 5 requests/hour per email and per IP
 
 The **Designer** specifies two screens (email form, new password form) and the email template, including error states and accessibility.
 
-The BA hits a point outside its authority: how long should the link last? The BA records `CD-07` with two options (30 minutes: safer; 24 hours: more forgiving of slow email) and recommends 30 minutes. The product owner chooses 30 minutes. The SRS moves to `approved`; item `E3-07` becomes **Ready**. At sprint planning, the PO selects `E3-07`: state **Selected**.
+The BA hits a point outside its authority: how long should the link last? The BA records `CD-07` with two options (30 minutes: safer; 24 hours: more forgiving of slow email) and recommends 30 minutes. The product owner chooses 30 minutes. The SRS moves to `approved`; item `E3-07` becomes **Ready**. At sprint planning, the PO selects E3-07: state **Selected**.
 
 ### Step 2. Architecture and data
 
@@ -1193,7 +1200,7 @@ Before closing `E3-07`, the PM creates two follow-up items: `E3-07b` to remove t
 
 ## 10.4 Tracking flows in progress
 
-With several flows in parallel, the PM keeps a tracking table at the top of `docs/04-wbs/backlog.md`:
+With several flows in parallel, the PM keeps a tracking table at the top of `docs/04-planning/backlog.md`:
 
 | ID | Feature | Requester | Current step | Round | Blocked by | Branch |
 |---|---|---|---|---|---|---|
@@ -2189,7 +2196,7 @@ to merge. If any condition fails, stop and switch to B.14.
 ## Read in this order
 1. This file
 2. docs/00-overview/process.md — delegation process and standard documents
-3. docs/04-wbs/master-plan.md, docs/04-wbs/backlog.md
+3. docs/04-planning/master-plan.md, docs/04-planning/backlog.md
 
 ## Structure
 - src/ (or core/): source code
@@ -2353,7 +2360,7 @@ Use it on the first day. Work in order.
 | File / folder | Owning role |
 |---|---|
 | `AGENTS.md`, `docs/00-overview/process.md` | Stakeholder with decision rights + PM |
-| `docs/04-wbs/master-plan.md`, `docs/04-wbs/backlog.md` | PM |
+| `docs/04-planning/master-plan.md`, `docs/04-planning/backlog.md` | PM |
 | `spec/` (requirements) | BA |
 | `docs/01-business-analysis/` | BA |
 | `spec/` (domain rules) | Domain expert |

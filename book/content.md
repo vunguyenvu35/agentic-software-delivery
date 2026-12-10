@@ -249,7 +249,7 @@ Không phải yêu cầu nào cũng đi cùng một đường. PM (hoặc BA) ph
 
 ### Vòng đời một việc trong backlog
 
-**Mới** → **Đã phân loại** (có loại, REQ, người yêu cầu) → **Sẵn sàng** (đạt Definition of Ready, mục 7.4) → **Được chọn** (theo quy tắc của mô hình) → **Đang làm** → **Chờ kiểm thử** → **Xong**. Trạng thái phụ: **Bị chặn** (ghi lý do, thường là một `CD-xx`), **Hủy** (ghi lý do, không xóa).
+**Mới** → **Đã phân loại** (có loại, REQ, người yêu cầu) → **Sẵn sàng** (đạt Definition of Ready, mục 7.4) → **Được chọn** (theo quy tắc của mô hình) → **Đang làm** → **Chờ kiểm thử** → **Xong**. Trạng thái phụ: **Bị chặn** (ghi lý do, thường là một CD-xx), **Hủy** (ghi lý do, không xóa).
 
 Quy tắc cứng: **agent không bắt đầu làm một việc chưa ở trạng thái "Được chọn"**, dù việc đó trông nhỏ hay gấp. Việc gấp thật thì đi luồng nhanh hoặc quy trình sự cố, có người quyết.
 
@@ -339,10 +339,10 @@ project/
     ├── 01-business-analysis/ # requests/ (CR), SRS, user story, ma trận truy vết
     ├── 02-architecture/      # sad.md, adr/, hợp đồng giao diện, diagrams/
     ├── 03-design/            # design token, mockup, đặc tả màn hình
-    ├── 04-wbs/               # master-plan.md, backlog.md, sổ rủi ro
+    ├── 04-planning/          # master-plan.md, backlog.md, WBS, sổ rủi ro
     ├── 05-quality/           # kế hoạch test, ca test, reports/ (kiểm thử, lỗi)
     ├── 06-governance/        # phiếu quyết định (CD), retro, ghi chú phát hành
-    ├── 07-…/                 # thư mục riêng của dự án, ví dụ thu thập dữ liệu
+    ├── 07-<riêng>/           # để dành cho thư mục riêng của dự án, ví dụ thu thập dữ liệu
     ├── 08-implementation/    # kế hoạch cài đặt, reports/ (bàn giao, review, việc nhỏ)
     ├── 09-user-guide/        # hướng dẫn sử dụng
     ├── 10-operations/        # runbook, postmortem, SLO (khi vận hành SaaS)
@@ -350,7 +350,7 @@ project/
     └── dist/                 # bản xuất PDF, docx, slide; không phải tài liệu nguồn
 ```
 
-**Đây là cấu trúc tham khảo, không bắt buộc.** Thư mục đánh số theo luồng làm việc, từ tổng quan, phân tích, kiến trúc, thiết kế, kế hoạch, chất lượng, quản trị đến cài đặt và hướng dẫn sử dụng, nên người và agent đều tìm được tài liệu mà không cần hỏi. Dự án có thể thêm thư mục riêng (như `07-…`), bỏ thư mục không dùng, hoặc đặt tên khác. Điều bắt buộc chỉ là mỗi loại tài liệu có một chỗ cố định và chỗ đó được ghi trong `docs/00-overview/process.md`. Các đường dẫn trong sách theo cấu trúc này.
+**Đây là cấu trúc tham khảo, không bắt buộc.** Thư mục đánh số theo luồng làm việc, từ tổng quan, phân tích, kiến trúc, thiết kế, kế hoạch, chất lượng, quản trị đến cài đặt và hướng dẫn sử dụng, nên người và agent đều tìm được tài liệu mà không cần hỏi. Dự án có thể thêm thư mục riêng (như `07-<riêng>`), bỏ thư mục không dùng, hoặc đặt tên khác. Điều bắt buộc chỉ là mỗi loại tài liệu có một chỗ cố định và chỗ đó được ghi trong `docs/00-overview/process.md`. Các đường dẫn trong sách theo cấu trúc này.
 
 | Thư mục | Tài liệu chính | Vai sở hữu | Mẫu (Phụ lục A) |
 |---|---|---|---|
@@ -358,12 +358,19 @@ project/
 | `01-business-analysis/` | Change Request, SRS, user story, ma trận truy vết | BA, chuyên gia miền | A.2–A.6 |
 | `02-architecture/` | SAD, ADR, hợp đồng giao diện, sơ đồ | TA | A.7–A.9 |
 | `03-design/` | Design token, mockup, đặc tả màn hình | Designer | A.10 |
-| `04-wbs/` | Kế hoạch tổng, backlog, sổ rủi ro | PM | A.22–A.23 |
+| `04-planning/` | Kế hoạch tổng, backlog, WBS, sổ rủi ro | PM | A.22–A.23 |
 | `05-quality/` | Kế hoạch test, ca test, báo cáo kiểm thử, báo cáo lỗi | Tester | A.14–A.17 |
 | `06-governance/` | Phiếu quyết định, retro, ghi chú phát hành | PM, stakeholder | A.24–A.27 |
 | `08-implementation/` | Kế hoạch cài đặt, báo cáo bàn giao, biên bản review, phiếu việc nhỏ | Engineer, Reviewer | A.11–A.13, A.28 |
 | `09-user-guide/` | Hướng dẫn sử dụng | BA hoặc Designer | – |
 | `10-operations/` | Runbook, postmortem, SLO, kế hoạch dung lượng | SRE | A.20–A.21 |
+
+Bốn điểm cần thống nhất khi dùng cấu trúc này:
+
+- **spec/ khác 01-business-analysis/.** `spec/` chứa những gì code dùng trực tiếp: quy tắc miền có ID và bộ test chuẩn. `01-business-analysis/` chứa tài liệu để người đọc: Change Request, SRS, user story, ma trận truy vết. SRS trỏ tới quy tắc trong `spec/` bằng ID, không chép lại nội dung.
+- **Số 07 để dành cho thư mục riêng của dự án**, như thu thập dữ liệu, nghiên cứu hay pháp lý. Cần thêm nữa thì dùng số từ 11 trở đi, để không phải đánh số lại các thư mục chung.
+- **04-planning/ chứa toàn bộ phần kế hoạch**: kế hoạch tổng, backlog, WBS, sổ rủi ro. Dự án đã quen tên khác (ví dụ `04-wbs`) thì giữ tên đó và ghi vào `process.md`.
+- **dist/ là bản xuất, không phải tài liệu nguồn.** Với dự án phần mềm, đưa `dist/` vào `.gitignore` và để CI sinh lại. Với sách hay bộ tài liệu cần công bố, commit `dist/` để người đọc tải được ngay.
 
 ## Triển khai
 
@@ -933,7 +940,7 @@ Tester ký cổng phát hành khi: 0 lỗi blocker/critical · ma trận môi tr
 
 ## 8.1 Kế hoạch tổng
 
-Kế hoạch tổng (`docs/04-wbs/master-plan.md`) gồm:
+Kế hoạch tổng (`docs/04-planning/master-plan.md`) gồm:
 
 1. **Tầm nhìn và chỉ số thành công** đo được.
 2. **Phạm vi chia theo mức cam kết (MoSCoW)**: Must (không có thì không phát hành), Should (làm nếu còn đệm, rớt sang bản sau không cần họp), Could (bản sau), Won't (không làm, ghi lý do).
@@ -971,7 +978,7 @@ Viết sẵn thứ tự cắt khi trễ, để không phải tranh luận lúc g
 
 ## 8.5 Backlog
 
-Backlog (`docs/04-wbs/backlog.md`) chia theo epic, mỗi task một dòng:
+Backlog (`docs/04-planning/backlog.md`) chia theo epic, mỗi task một dòng:
 
 | ID | Mô tả | REQ | Vai | MS | MoSCoW | Cỡ | Tiêu chí chấp nhận | Phụ thuộc |
 |---|---|---|---|---|---|---|---|---|
@@ -1119,7 +1126,7 @@ Người dùng tự lấy lại quyền truy cập không cần hỗ trợ; tick
 Không làm lộ email nào đã đăng ký; tuân thủ chính sách dữ liệu cá nhân.
 ```
 
-PM tiếp nhận (câu giao việc B.0): phân loại là **tính năng mới**, tạo mục `E3-07` trạng thái **Mới**, ghi người yêu cầu. Theo mô hình Scrum trong `AGENTS.md`, PM không cho ai bắt đầu làm; mục chờ sprint planning. BA được phép phân tích trước để mục đạt Definition of Ready.
+PM tiếp nhận (câu giao việc B.0): phân loại là **tính năng mới**, tạo mục E3-07 trạng thái **Mới**, ghi người yêu cầu. Theo mô hình Scrum trong `AGENTS.md`, PM không cho ai bắt đầu làm; mục chờ sprint planning. BA được phép phân tích trước để mục đạt Definition of Ready.
 
 ### Bước 1. Phân tích
 
@@ -1140,7 +1147,7 @@ REQ-034 Giới hạn 5 yêu cầu/giờ cho mỗi email và mỗi IP
 
 **Designer** viết đặc tả hai màn hình (form nhập email, form mật khẩu mới) và mẫu email, kèm trạng thái lỗi và trợ năng.
 
-BA gặp một điểm không thuộc quyền mình: link hết hạn sau bao lâu. BA ghi `CD-07` với hai phương án (30 phút: an toàn hơn; 24 giờ: tiện hơn với email đến chậm) và khuyến nghị 30 phút. Product owner chọn 30 phút. SRS chuyển `approved`; mục `E3-07` sang **Sẵn sàng**. Ở sprint planning, PO chọn `E3-07`: trạng thái **Được chọn**.
+BA gặp một điểm không thuộc quyền mình: link hết hạn sau bao lâu. BA ghi `CD-07` với hai phương án (30 phút: an toàn hơn; 24 giờ: tiện hơn với email đến chậm) và khuyến nghị 30 phút. Product owner chọn 30 phút. SRS chuyển `approved`; mục `E3-07` sang **Sẵn sàng**. Ở sprint planning, PO chọn E3-07: trạng thái **Được chọn**.
 
 ### Bước 2. Kiến trúc và dữ liệu
 
@@ -1192,7 +1199,7 @@ Trước khi đóng `E3-07`, PM tạo hai mục backlog phát sinh: `E3-07b` g�
 
 ## 10.4 Theo dõi các luồng đang chạy
 
-Khi có nhiều luồng song song, PM giữ một bảng theo dõi ở đầu `docs/04-wbs/backlog.md`:
+Khi có nhiều luồng song song, PM giữ một bảng theo dõi ở đầu `docs/04-planning/backlog.md`:
 
 | ID | Tính năng | Người yêu cầu | Bước hiện tại | Vòng | Bị chặn bởi | Nhánh |
 |---|---|---|---|---|---|---|
@@ -2184,7 +2191,7 @@ fast-lane để PM merge. Thiếu điều kiện nào thì dừng và chuyển s
 ## Đọc theo thứ tự
 1. File này
 2. docs/00-overview/process.md — quy trình giao việc và tài liệu chuẩn
-3. docs/04-wbs/master-plan.md, docs/04-wbs/backlog.md
+3. docs/04-planning/master-plan.md, docs/04-planning/backlog.md
 
 ## Cấu trúc
 - src/ (hoặc core/): mã nguồn
@@ -2348,7 +2355,7 @@ Dùng trong ngày đầu tiên. Làm theo thứ tự.
 | File / thư mục | Vai sở hữu |
 |---|---|
 | `AGENTS.md`, `docs/00-overview/process.md` | Stakeholder có quyền quyết định + PM |
-| `docs/04-wbs/master-plan.md`, `docs/04-wbs/backlog.md` | PM |
+| `docs/04-planning/master-plan.md`, `docs/04-planning/backlog.md` | PM |
 | `spec/` (yêu cầu) | BA |
 | `docs/01-business-analysis/` | BA |
 | `spec/` (quy tắc miền) | Chuyên gia miền |
