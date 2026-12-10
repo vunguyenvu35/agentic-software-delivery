@@ -12,7 +12,7 @@ Sách không dạy viết prompt hay. Sách dạy **tổ chức công việc** s
 - Trưởng nhóm kỹ thuật muốn đưa agent vào quy trình sẵn có mà không đánh mất kiểm soát chất lượng.
 - Người quản lý sản phẩm muốn hiểu agent làm được gì, không làm được gì, và mình cần quyết những gì.
 
-Sách giả định bạn dùng một công cụ agent có thể đọc, ghi file trong repo, chạy lệnh và gọi subagent (ví dụ Claude Code). Các nguyên tắc vẫn đúng với công cụ khác; chỉ cú pháp cấu hình thay đổi.
+Sách giả định bạn dùng một công cụ agent có thể đọc, ghi file trong repo, chạy lệnh và gọi subagent, ví dụ Claude Code, Codex CLI, Gemini CLI hay Cursor. Sách không gắn với công cụ nào: các nguyên tắc giữ nguyên, chỉ tên file và cú pháp cấu hình thay đổi. Khi sách nêu tên file hay cú pháp cụ thể, đó chỉ là ví dụ.
 
 ## Cách dùng cuốn sách
 
@@ -181,7 +181,7 @@ Bảy vai chuẩn đủ cho phần lớn dự án, nhưng nhiều lĩnh vực c�
 
 **Bước 3. Gắn vai vào quy trình.** Ghi rõ vai chen vào bước nào trong bảy bước, cổng nào cần vai này duyệt, thêm cột vào RACI, thêm mẫu tài liệu của vai, và thêm điều kiện nâng mức nếu vai làm việc nhỏ trở thành mức 2 (ví dụ "đụng dữ liệu bệnh nhân").
 
-**Bước 4. Ghi quyết định và chạy thử.** Ghi việc thêm vai thành ADR hoặc mục có ngày trong `docs/process.md`, chạy thử vai trên một việc thật, rồi rà lại ở retro.
+**Bước 4. Ghi quyết định và chạy thử.** Ghi việc thêm vai thành ADR hoặc mục có ngày trong `docs/00-overview/process.md`, chạy thử vai trên một việc thật, rồi rà lại ở retro.
 
 Thí nghiệm kiểm chứng (Phụ lục H) dùng vai đặc thù **Linguist** (chuyên gia ngôn ngữ) theo đúng bốn bước này. Vai hoạt động tốt: nó viết 18 quy tắc có ID, không tự chọn biến thể nào thay stakeholder, và chủ động báo những quy tắc mới chỉ được xác nhận gián tiếp.
 
@@ -207,7 +207,7 @@ Thí nghiệm kiểm chứng (Phụ lục H) dùng vai đặc thù **Linguist** 
 
 ## 3.1 File chỉ dẫn gốc
 
-Mỗi repo có một file chỉ dẫn mà mọi agent đọc đầu tiên (với Claude Code là `CLAUDE.md` ở gốc repo). File này ngắn, chỉ chứa những điều luôn đúng:
+Mỗi repo có một file chỉ dẫn mà mọi agent đọc đầu tiên, đặt ở gốc repo. Sách gọi file này là `AGENTS.md`; tên thật tùy công cụ, ví dụ `CLAUDE.md` với Claude Code hay `GEMINI.md` với Gemini CLI, và nhiều công cụ đọc chung tên `AGENTS.md`. File này ngắn, chỉ chứa những điều luôn đúng:
 
 - Dự án là gì, cho ai, trong một đoạn.
 - Cấu trúc thư mục và file nào là nguồn sự thật cho việc gì.
@@ -255,7 +255,7 @@ Quy tắc cứng: **agent không bắt đầu làm một việc chưa ở trạn
 
 ### Ghi mô hình vào file chỉ dẫn gốc
 
-Thêm một mục ngắn vào `CLAUDE.md` và `docs/process.md`:
+Thêm một mục ngắn vào `AGENTS.md` và `docs/00-overview/process.md`:
 
 ```
 ## Mô hình vận hành
@@ -274,7 +274,7 @@ Nếu stakeholder chưa xác định mô hình, PM trình bảng phương án �
 Trước khi giao việc cho bất kỳ agent nào, viết (hoặc nhờ agent PM soạn rồi bạn duyệt) một kế hoạch phân tích trả lời bốn câu hỏi:
 
 1. **Nguồn tham khảo là gì và được dùng thế nào?** Sản phẩm đối thủ, hệ thống cũ, tài liệu nghiệp vụ, mã nguồn mở. Mỗi nguồn ghi rõ: được đọc mã, chỉ quan sát hành vi, hay chỉ đọc tài liệu.
-2. **Chia làm mấy giai đoạn, mỗi giai đoạn ra file gì?** Ví dụ: GĐ 1 phân tích hệ thống cũ → `spec/legacy-architecture.md`; GĐ 2 phân tích hành vi người dùng → `spec/feature-matrix.md`; GĐ 3 bộ test chuẩn → `spec/tests/`; GĐ 4 quyết định kiến trúc → `docs/adr/`.
+2. **Chia làm mấy giai đoạn, mỗi giai đoạn ra file gì?** Ví dụ: GĐ 1 phân tích hệ thống cũ → `spec/legacy-architecture.md`; GĐ 2 phân tích hành vi người dùng → `spec/feature-matrix.md`; GĐ 3 bộ test chuẩn → `spec/tests/`; GĐ 4 quyết định kiến trúc → `docs/02-architecture/adr/`.
 3. **Mỗi giai đoạn chạy ở đâu?** Phân tích tài liệu chạy ở bất cứ đâu; quan sát hành vi có thể cần máy, thiết bị hoặc tài khoản cụ thể.
 4. **Cấu trúc repo ra sao?**
 
@@ -325,26 +325,45 @@ Khi phân tích một sản phẩm chỉ quan sát được từ bên ngoài, gi
 4. So hành vi giữa các sản phẩm trên cùng kịch bản.
 5. Mỗi ca chưa chạy được đánh mã và ghi "giả thuyết" cho đến khi có kết quả.
 
-## 3.8 Cấu trúc repo gợi ý
+## 3.8 Cấu trúc repo tham khảo
 
 ```
 project/
-├── CLAUDE.md          # chỉ dẫn gốc cho mọi agent
-├── .claude/agents/    # định nghĩa từng vai
-├── src/ hoặc core/    # mã nguồn
-├── spec/              # spec bằng lời, quy tắc miền, bộ test chuẩn
+├── AGENTS.md                # file chỉ dẫn gốc (tên theo công cụ, ví dụ CLAUDE.md)
+├── <thư mục agent>/         # định nghĩa từng vai (ví dụ .claude/agents/)
+├── src/ hoặc core/          # mã nguồn
+├── spec/                    # spec bằng lời, quy tắc miền, bộ test chuẩn
 │   └── tests/
 └── docs/
-    ├── 00-master-plan.md
-    ├── 01-architecture.md   # SAD
-    ├── backlog.md
-    ├── process.md           # quy trình giao việc
-    ├── adr/                 # quyết định kiến trúc
-    ├── design/              # mockup, đặc tả màn hình
-    ├── diagrams/            # sơ đồ
-    ├── templates/           # mẫu tài liệu
-    └── reports/             # báo cáo bàn giao, kiểm thử, tiến độ
+    ├── 00-overview/          # context.md, process.md, kế hoạch phân tích, thuật ngữ
+    ├── 01-business-analysis/ # requests/ (CR), SRS, user story, ma trận truy vết
+    ├── 02-architecture/      # sad.md, adr/, hợp đồng giao diện, diagrams/
+    ├── 03-design/            # design token, mockup, đặc tả màn hình
+    ├── 04-wbs/               # master-plan.md, backlog.md, sổ rủi ro
+    ├── 05-quality/           # kế hoạch test, ca test, reports/ (kiểm thử, lỗi)
+    ├── 06-governance/        # phiếu quyết định (CD), retro, ghi chú phát hành
+    ├── 07-…/                 # thư mục riêng của dự án, ví dụ thu thập dữ liệu
+    ├── 08-implementation/    # kế hoạch cài đặt, reports/ (bàn giao, review, việc nhỏ)
+    ├── 09-user-guide/        # hướng dẫn sử dụng
+    ├── 10-operations/        # runbook, postmortem, SLO (khi vận hành SaaS)
+    ├── templates/            # mẫu tài liệu (Phụ lục A)
+    └── dist/                 # bản xuất PDF, docx, slide; không phải tài liệu nguồn
 ```
+
+**Đây là cấu trúc tham khảo, không bắt buộc.** Thư mục đánh số theo luồng làm việc, từ tổng quan, phân tích, kiến trúc, thiết kế, kế hoạch, chất lượng, quản trị đến cài đặt và hướng dẫn sử dụng, nên người và agent đều tìm được tài liệu mà không cần hỏi. Dự án có thể thêm thư mục riêng (như `07-…`), bỏ thư mục không dùng, hoặc đặt tên khác. Điều bắt buộc chỉ là mỗi loại tài liệu có một chỗ cố định và chỗ đó được ghi trong `docs/00-overview/process.md`. Các đường dẫn trong sách theo cấu trúc này.
+
+| Thư mục | Tài liệu chính | Vai sở hữu | Mẫu (Phụ lục A) |
+|---|---|---|---|
+| `00-overview/` | Tóm tắt dự án, quy trình, kế hoạch phân tích, thuật ngữ | PM | – |
+| `01-business-analysis/` | Change Request, SRS, user story, ma trận truy vết | BA, chuyên gia miền | A.2–A.6 |
+| `02-architecture/` | SAD, ADR, hợp đồng giao diện, sơ đồ | TA | A.7–A.9 |
+| `03-design/` | Design token, mockup, đặc tả màn hình | Designer | A.10 |
+| `04-wbs/` | Kế hoạch tổng, backlog, sổ rủi ro | PM | A.22–A.23 |
+| `05-quality/` | Kế hoạch test, ca test, báo cáo kiểm thử, báo cáo lỗi | Tester | A.14–A.17 |
+| `06-governance/` | Phiếu quyết định, retro, ghi chú phát hành | PM, stakeholder | A.24–A.27 |
+| `08-implementation/` | Kế hoạch cài đặt, báo cáo bàn giao, biên bản review, phiếu việc nhỏ | Engineer, Reviewer | A.11–A.13, A.28 |
+| `09-user-guide/` | Hướng dẫn sử dụng | BA hoặc Designer | – |
+| `10-operations/` | Runbook, postmortem, SLO, kế hoạch dung lượng | SRE | A.20–A.21 |
 
 ## Triển khai
 
@@ -393,7 +412,7 @@ Thay đổi không đụng kiến trúc thì **bỏ qua bước 2 (TA)**, và BA
 Agent có xu hướng tự tin. Nó sẽ nói "đã xong, test đều qua" ngay cả khi chỉ chạy một phần, hoặc khi đã âm thầm sửa test cho xanh. Cổng biến lời nói thành điều kiện kiểm được bằng mắt hoặc bằng script:
 
 - Có file SRS với `status: approved` hay không.
-- Có báo cáo bàn giao trong `docs/reports/` hay không.
+- Có báo cáo bàn giao trong `docs/<nhóm>/reports/` hay không.
 - Có báo cáo kiểm thử kết luận PASS hay không.
 - CI có xanh hay không.
 
@@ -420,13 +439,13 @@ Mức độ lỗi dùng bốn bậc: **blocker** (không dùng được, mất d
 ## 4.7 Quy tắc chung đi kèm
 
 - Đổi hành vi: sửa spec → sửa test → sửa code, trong cùng một thay đổi (PR).
-- **Mọi thay đổi đi qua nhánh, kể cả spec, test và tài liệu**, và chỉ PM merge vào nhánh chính. Ngoại lệ duy nhất là phiếu quyết định do stakeholder trả lời và backlog do PM cập nhật; ngoại lệ này được ghi trong `docs/process.md`.
+- **Mọi thay đổi đi qua nhánh, kể cả spec, test và tài liệu**, và chỉ PM merge vào nhánh chính. Ngoại lệ duy nhất là phiếu quyết định do stakeholder trả lời và backlog do PM cập nhật; ngoại lệ này được ghi trong `docs/00-overview/process.md`.
 - **Test viết trước nằm trên nhánh tính năng**, không commit thẳng lên nhánh chính. Engineer làm tiếp trên chính nhánh đó; "test có trước code" được kiểm bằng thứ tự commit trên nhánh.
 - **Nhánh chính luôn xanh.** Sau mỗi merge, PM chạy toàn bộ test trên nhánh chính; đỏ thì dừng mọi merge khác cho tới khi sửa xong.
 - Chạy song song: mỗi vai một nhánh hoặc `git worktree` riêng.
 - Mỗi bước dùng mẫu trong `docs/templates/`.
 - Lỗi phát hiện ngoài phạm vi: ghi vào backlog, không sửa lén.
-- Sơ đồ mới lưu trong `docs/diagrams/`, render xem lại trước khi commit.
+- Sơ đồ mới lưu trong `docs/02-architecture/diagrams/`, render xem lại trước khi commit.
 
 ## 4.8 Chọn mức quy trình theo cỡ việc
 
@@ -490,7 +509,7 @@ Phụ lục B có sẵn câu giao việc mẫu cho các tình huống thường 
 |---|---|---|
 | 1. Vai | Ai làm? | Engineer |
 | 2. Việc và ID | Làm gì, gắn với mục nào? | `E3-07`, `REQ-031…034`, trên nhánh `feat/E3-07-reset-password` |
-| 3. Đọc trước | Căn cứ nằm ở đâu? | `docs/srs.md` mục 4.3, `ADR-012`, bộ test của Tester trên nhánh |
+| 3. Đọc trước | Căn cứ nằm ở đâu? | `docs/01-business-analysis/srs.md` mục 4.3, `ADR-012`, bộ test của Tester trên nhánh |
 | 4. Đầu ra | Nộp file gì, theo mẫu nào, để ở đâu? | SDP theo A.11, mã, báo cáo bàn giao theo A.12 |
 | 5. Giới hạn | Không được làm gì? | Không sửa expected của test, không sửa SRS, không merge |
 | 6. Tiêu chí xong | Người khác kiểm bằng cách nào? | Toàn bộ test xanh, lint sạch, báo cáo bàn giao có lệnh đã chạy và kết quả |
@@ -519,9 +538,9 @@ Câu đủ:
 
 ```
 Vai: Engineer. Việc: E3-07 (REQ-031…034), làm trên nhánh feat/E3-07-reset-password.
-Đọc trước: docs/srs.md mục 4.3; docs/adr/ADR-012.md; bộ test của Tester đã có
+Đọc trước: docs/01-business-analysis/srs.md mục 4.3; docs/02-architecture/adr/ADR-012.md; bộ test của Tester đã có
 trên nhánh (đang đỏ).
-Đầu ra: docs/implementation-plan.md theo mẫu A.11; mã; docs/handoff-report.md
+Đầu ra: docs/08-implementation/implementation-plan.md theo mẫu A.11; mã; docs/08-implementation/handoff-report.md
 theo mẫu A.12.
 Giới hạn: không sửa expected trong test; không sửa SRS hay ADR; không merge.
 Xong khi: toàn bộ test xanh, lint sạch; báo cáo bàn giao ghi lệnh đã chạy, kết
@@ -572,7 +591,7 @@ Luồng đường nhanh:
 | # | Quy tắc | Vì sao tiết kiệm |
 |---|---|---|
 | 1 | Phân mức bằng bảng điều kiện, không bằng thảo luận | PM tra bảng một lượt, không cần agent phân tích |
-| 2 | Gói ngữ cảnh tối thiểu: mỗi agent đọc `docs/context.md` (tóm tắt dự án, không quá một trang) và đúng các file câu giao việc trỏ tới | Không đọc cả thư mục `docs/` cho mỗi việc |
+| 2 | Gói ngữ cảnh tối thiểu: mỗi agent đọc `docs/00-overview/context.md` (tóm tắt dự án, không quá một trang) và đúng các file câu giao việc trỏ tới | Không đọc cả thư mục `docs/` cho mỗi việc |
 | 3 | Không gọi agent mới cho việc một agent làm trọn được | Mỗi lần gọi là một lần đọc lại ngữ cảnh |
 | 4 | Máy kiểm trước, agent kiểm sau: Tester đọc kết quả CI và diff, không phân tích lại từ đầu | Phần lặp lại giao cho máy, không tốn token |
 | 5 | Báo cáo ngắn: bàn giao không quá 15 dòng, ghi lệnh và kết quả, không chép lại spec | Agent sau có ít chữ phải đọc hơn |
@@ -591,7 +610,7 @@ Luồng đường nhanh:
 
 Mục 4.8 và 4.11 chọn cách làm bằng điều kiện có hoặc không. Nhiều đội quen ước lượng bằng điểm, ví dụ story point theo dãy Fibonacci. Mục này gợi ý một bảng điểm để quy độ phức tạp ra số agent cần dùng.
 
-> **Đây là tiêu chí tham khảo, không phải quy định bắt buộc.** Mỗi dự án phân tích và đánh độ phức tạp theo cách riêng. Hãy coi các tiêu chí, ngưỡng và cách quy đổi dưới đây là điểm khởi đầu: đổi tiêu chí, đổi trọng số hoặc dùng thang của đội mình nếu phù hợp hơn, rồi ghi cách đã chọn vào `docs/process.md`.
+> **Đây là tiêu chí tham khảo, không phải quy định bắt buộc.** Mỗi dự án phân tích và đánh độ phức tạp theo cách riêng. Hãy coi các tiêu chí, ngưỡng và cách quy đổi dưới đây là điểm khởi đầu: đổi tiêu chí, đổi trọng số hoặc dùng thang của đội mình nếu phù hợp hơn, rồi ghi cách đã chọn vào `docs/00-overview/process.md`.
 
 **Bảng chấm gợi ý**
 
@@ -622,7 +641,7 @@ Tổng điểm (0–12) làm tròn lên bậc Fibonacci gần nhất, để đi�
 
 **Hiệu chỉnh theo dự án**
 
-- Chọn vài việc mẫu đã làm làm mốc (ví dụ "sửa một nhãn là 1 điểm") và lưu trong `docs/process.md`.
+- Chọn vài việc mẫu đã làm làm mốc (ví dụ "sửa một nhãn là 1 điểm") và lưu trong `docs/00-overview/process.md`.
 - Sau mỗi việc, so điểm đã chấm với diff thật và số token đã dùng. Lệch nhiều thì ghi lại.
 - Sau khoảng 20 việc, chỉnh ngưỡng hoặc tiêu chí ở retro.
 - Đừng cho nhiều agent cùng ước lượng (planning poker) cho việc nhỏ: chỉ đáng làm với việc từ 8 điểm trở lên, khi ước lượng sai mới đắt.
@@ -637,9 +656,9 @@ Stakeholder có quyền yêu cầu một agent làm trọn một việc, bất k
 
 ## Triển khai
 
-1. Chép bảng 4.1 và bảng mức ở mục 4.8 vào `docs/process.md`, sửa tên vai và cổng cho dự án.
+1. Chép bảng 4.1 và bảng mức ở mục 4.8 vào `docs/00-overview/process.md`, sửa tên vai và cổng cho dự án.
 2. Chép các mẫu ở Phụ lục A vào `docs/templates/`.
-3. Thêm dòng vào file chỉ dẫn gốc: "Mọi agent đọc `docs/process.md` sau file này."
+3. Thêm dòng vào file chỉ dẫn gốc: "Mọi agent đọc `docs/00-overview/process.md` sau file này."
 4. Chạy thử một yêu cầu nhỏ qua đủ bảy bước, kể cả khi thấy thừa. Lần đầu là để kiểm quy trình, không phải để kịp tiến độ.
 
 ## Checklist
@@ -648,10 +667,10 @@ Stakeholder có quyền yêu cầu một agent làm trọn một việc, bất k
 - [ ] Mỗi cổng kiểm được bằng mắt hoặc script.
 - [ ] Chỉ Tester đánh dấu PASS, chỉ PM merge.
 - [ ] Vòng lỗi có đánh số và lưu báo cáo.
-- [ ] Mỗi mục backlog có mức (0, 1, 2) và điều kiện nâng mức được ghi trong `docs/process.md`.
+- [ ] Mỗi mục backlog có mức (0, 1, 2) và điều kiện nâng mức được ghi trong `docs/00-overview/process.md`.
 - [ ] Mỗi câu giao việc có đủ bảy phần ở mục 4.10.
-- [ ] Có `docs/context.md`, script điều kiện đường nhanh trong CI, và cột Token trong backlog (mục 4.11).
-- [ ] Đã chọn cách chấm độ phức tạp của dự án (bảng ở mục 4.12 hoặc thang riêng) và ghi vào `docs/process.md`.
+- [ ] Có `docs/00-overview/context.md`, script điều kiện đường nhanh trong CI, và cột Token trong backlog (mục 4.11).
+- [ ] Đã chọn cách chấm độ phức tạp của dự án (bảng ở mục 4.12 hoặc thang riêng) và ghi vào `docs/00-overview/process.md`.
 
 ## Lỗi thường gặp
 
@@ -697,6 +716,8 @@ Mỗi loại tài liệu nên bám một chuẩn mà agent đã biết rõ. Bạ
 | SRE | Runbook, postmortem, SLO, kế hoạch dung lượng | A.20, A.21 |
 | PM | Kế hoạch tổng, backlog, sổ rủi ro, phiếu xin quyết định, báo cáo tiến độ, ghi chú phát hành, retro | A.22–A.27 |
 
+Thư mục đặt các tài liệu này: xem cấu trúc tham khảo ở mục 3.8.
+
 ## 5.3 Mẫu ngắn là cố ý
 
 Mỗi mẫu chỉ là bộ khung tiêu đề, dài chưa tới một trang (Phụ lục A, sắp theo vai). Agent điền tốt khi khung rõ; mẫu dài chỉ sinh chữ thừa mà không ai đọc.
@@ -738,7 +759,7 @@ Quy tắc: **thiếu liên kết = chưa đạt cổng.** Backlog nên có một
 
 ## 5.6 Báo cáo nằm trong repo
 
-Báo cáo bàn giao, kiểm thử, tiến độ lưu ở `docs/reports/` theo tên `AAAA-MM-DD-<loại>-<chủ-đề>.md`, ví dụ `2026-12-11-test-report-login-r2.md`. Báo cáo miệng của subagent mất ngay khi phiên kết thúc.
+Báo cáo lưu trong thư mục `reports/` của nhóm tài liệu tương ứng (mục 3.8): báo cáo kiểm thử và báo cáo lỗi ở `docs/05-quality/reports/`; báo cáo bàn giao, biên bản review và phiếu việc nhỏ ở `docs/08-implementation/reports/`. Tên file theo dạng `AAAA-MM-DD-<loại>-<chủ-đề>.md`, ví dụ `2026-12-11-test-report-login-r2.md`. Báo cáo miệng của subagent mất ngay khi phiên kết thúc.
 
 ## 5.7 Tự đánh giá khoảng trống
 
@@ -760,7 +781,7 @@ Tài liệu quy trình nên có mục **"Việc còn thiếu so với chuẩn"**
 
 - [ ] Mọi tài liệu có front-matter đủ năm trường.
 - [ ] Mọi yêu cầu có ID, mọi ca test có `ref`, mọi task có `REQ-`.
-- [ ] Báo cáo nằm trong `docs/reports/` đúng quy tắc tên.
+- [ ] Báo cáo nằm trong `docs/<nhóm>/reports/` đúng quy tắc tên.
 
 # Chương 6. Quyết định kiến trúc bằng ADR và spike
 
@@ -794,7 +815,7 @@ Sau đó, mọi thay đổi đụng hợp đồng giữa các module (API, ABI, 
 
 ## 6.3 Bảng tổng hợp
 
-Thay vì bắt stakeholder mở từng file, `docs/adr/README.md` gom một bảng:
+Thay vì bắt stakeholder mở từng file, `docs/02-architecture/adr/README.md` gom một bảng:
 
 | ADR | Quyết định | Đề xuất | Lý do chính | Điều kiện đổi ý | Trạng thái |
 |---|---|---|---|---|---|
@@ -825,7 +846,7 @@ Ghi vào kế hoạch tổng: các ADR nền tảng phải **Accepted** trước
 
 ## Triển khai
 
-1. Tạo `docs/adr/000-template.md` và `docs/adr/README.md`.
+1. Tạo `docs/02-architecture/adr/000-template.md` và `docs/02-architecture/adr/README.md`.
 2. Giao TA/Engineer liệt kê các quyết định cần ADR và đề xuất phương án.
 3. Giao Engineer chạy spike cho các quyết định rủi ro; kết quả ghi vào ADR.
 4. Bạn duyệt; đổi trạng thái thành Accepted.
@@ -912,7 +933,7 @@ Tester ký cổng phát hành khi: 0 lỗi blocker/critical · ma trận môi tr
 
 ## 8.1 Kế hoạch tổng
 
-Kế hoạch tổng (`docs/00-master-plan.md`) gồm:
+Kế hoạch tổng (`docs/04-wbs/master-plan.md`) gồm:
 
 1. **Tầm nhìn và chỉ số thành công** đo được.
 2. **Phạm vi chia theo mức cam kết (MoSCoW)**: Must (không có thì không phát hành), Should (làm nếu còn đệm, rớt sang bản sau không cần họp), Could (bản sau), Won't (không làm, ghi lý do).
@@ -950,7 +971,7 @@ Viết sẵn thứ tự cắt khi trễ, để không phải tranh luận lúc g
 
 ## 8.5 Backlog
 
-Backlog (`docs/backlog.md`) chia theo epic, mỗi task một dòng:
+Backlog (`docs/04-wbs/backlog.md`) chia theo epic, mỗi task một dòng:
 
 | ID | Mô tả | REQ | Vai | MS | MoSCoW | Cỡ | Tiêu chí chấp nhận | Phụ thuộc |
 |---|---|---|---|---|---|---|---|---|
@@ -998,10 +1019,10 @@ Hai quy tắc rút ra từ thí nghiệm kiểm chứng:
 
 ## 9.1 Bộ tài liệu thiết kế
 
-- `docs/design/README.md`: nguyên tắc, mục lục màn hình (mockup ↔ đặc tả ↔ task), design token, thuật ngữ nhãn.
-- `docs/design/mockups/*.svg`: mockup từng màn, cả chế độ sáng và tối nếu có.
-- `docs/design/screens/*.md`: đặc tả từng màn (trạng thái, nhãn đúng chữ, hành vi, trợ năng).
-- `docs/design/tools/`: script sinh mockup.
+- `docs/03-design/README.md`: nguyên tắc, mục lục màn hình (mockup ↔ đặc tả ↔ task), design token, thuật ngữ nhãn.
+- `docs/03-design/mockups/*.svg`: mockup từng màn, cả chế độ sáng và tối nếu có.
+- `docs/03-design/screens/*.md`: đặc tả từng màn (trạng thái, nhãn đúng chữ, hành vi, trợ năng).
+- `docs/03-design/tools/`: script sinh mockup.
 
 ## 9.2 Mockup sinh bằng script
 
@@ -1050,7 +1071,7 @@ Một luồng gắn với **một mục backlog** và mang theo ID đó ở mọ
 | Change Request | `CR-NNN`, ghi ID backlog | `CR-014` → `E3-07` |
 | Nhánh / worktree | `feat/<ID>-<tên-ngắn>` | `feat/E3-07-reset-password` |
 | Yêu cầu | `REQ-NNN`, trường "task" trỏ về ID | `REQ-031…034` |
-| Báo cáo | `docs/reports/AAAA-MM-DD-<loại>-<ID>-r<N>.md` | `2026-12-09-handoff-E3-07-r1.md` |
+| Báo cáo | `docs/<nhóm>/reports/AAAA-MM-DD-<loại>-<ID>-r<N>.md` | `2026-12-09-handoff-E3-07-r1.md` |
 | Feature flag | tên tính năng, có chủ và hạn gỡ | `reset_password` |
 
 Bốn quy tắc cho luồng:
@@ -1098,7 +1119,7 @@ Người dùng tự lấy lại quyền truy cập không cần hỗ trợ; tick
 Không làm lộ email nào đã đăng ký; tuân thủ chính sách dữ liệu cá nhân.
 ```
 
-PM tiếp nhận (câu giao việc B.0): phân loại là **tính năng mới**, tạo mục `E3-07` trạng thái **Mới**, ghi người yêu cầu. Theo mô hình Scrum trong `CLAUDE.md`, PM không cho ai bắt đầu làm; mục chờ sprint planning. BA được phép phân tích trước để mục đạt Definition of Ready.
+PM tiếp nhận (câu giao việc B.0): phân loại là **tính năng mới**, tạo mục `E3-07` trạng thái **Mới**, ghi người yêu cầu. Theo mô hình Scrum trong `AGENTS.md`, PM không cho ai bắt đầu làm; mục chờ sprint planning. BA được phép phân tích trước để mục đạt Definition of Ready.
 
 ### Bước 1. Phân tích
 
@@ -1171,7 +1192,7 @@ Trước khi đóng `E3-07`, PM tạo hai mục backlog phát sinh: `E3-07b` g�
 
 ## 10.4 Theo dõi các luồng đang chạy
 
-Khi có nhiều luồng song song, PM giữ một bảng theo dõi ở đầu `docs/backlog.md`:
+Khi có nhiều luồng song song, PM giữ một bảng theo dõi ở đầu `docs/04-wbs/backlog.md`:
 
 | ID | Tính năng | Người yêu cầu | Bước hiện tại | Vòng | Bị chặn bởi | Nhánh |
 |---|---|---|---|---|---|---|
@@ -1186,7 +1207,7 @@ Nhìn bảng này, stakeholder biết ngay luồng nào đang chờ mình.
 Dùng ở phiên chính khi muốn đưa một mục backlog đi hết luồng, dừng ở mỗi cổng cần người quyết:
 
 ```
-Điều phối luồng E3-07 theo docs/process.md. Mục đang ở trạng thái "Được chọn".
+Điều phối luồng E3-07 theo docs/00-overview/process.md. Mục đang ở trạng thái "Được chọn".
 Lần lượt giao subagent theo vai: BA (+Security, +Designer) → TA/Data nếu
 đổi kiến trúc hoặc schema → Tester viết ca test → Engineer → Reviewer → Tester.
 Sau mỗi bước, kiểm cổng bằng file trong repo, không bằng lời subagent.
@@ -1199,7 +1220,7 @@ Cuối cùng, giao PM tổng duyệt và viết báo cáo cho người yêu cầ
 ## Checklist đóng một luồng
 
 - [ ] Mọi REQ của tính năng có ca test và đều PASS.
-- [ ] Báo cáo bàn giao, review, kiểm thử của mọi vòng nằm trong `docs/reports/`.
+- [ ] Báo cáo bàn giao, review, kiểm thử của mọi vòng nằm trong `docs/<nhóm>/reports/`.
 - [ ] Spec gap phát hiện trong luồng đã cập nhật vào SRS.
 - [ ] ADR, migration (nếu có) đã duyệt và ghi kết quả.
 - [ ] Tính năng đã phát hành tới người dùng; có runbook nếu cần.
@@ -1258,7 +1279,7 @@ Agent phát hiện lỗi không thuộc task đang làm: ghi vào backlog, khôn
 
 ## 12.1 Mỗi phiên làm việc
 
-1. Mở phiên, nhắc agent đọc file chỉ dẫn gốc, `docs/process.md`, báo cáo gần nhất trong `docs/reports/`.
+1. Mở phiên, nhắc agent đọc file chỉ dẫn gốc, `docs/00-overview/process.md`, báo cáo gần nhất trong `docs/<nhóm>/reports/`.
 2. Chọn một hoặc vài task đã đạt Definition of Ready từ backlog.
 3. Phiên chính giao việc theo vai; các vai chạy song song trên worktree riêng nếu độc lập.
 4. Đọc báo cáo, kiểm cổng, chuyển bước.
@@ -1288,7 +1309,7 @@ Agent phát hiện lỗi không thuộc task đang làm: ghi vào backlog, khôn
 | # | Triệu chứng | Nguyên nhân gốc | Cách sửa |
 |---|---|---|---|
 | 1 | Agent nói "xong" nhưng không chạy được | Tự chấm bài | Tester độc lập + báo cáo bàn giao bắt buộc |
-| 2 | Phiên sau không biết phiên trước làm gì | Kết quả nằm trong hội thoại | Mọi bước ra file; báo cáo trong `docs/reports/` |
+| 2 | Phiên sau không biết phiên trước làm gì | Kết quả nằm trong hội thoại | Mọi bước ra file; báo cáo trong `docs/<nhóm>/reports/` |
 | 3 | Code chạy trước spec | Không có cổng | "Không spec không code"; ADR là cổng mở thư mục mã |
 | 4 | Test bị sửa cho xanh | Engineer sửa expected | Cấm sửa expected; spec gap phải báo |
 | 5 | Agent tự chốt mặc định, phạm vi | Không có danh sách quyết định của stakeholder | Ghi danh sách vào file chỉ dẫn gốc; bảng phương án + khuyến nghị |
@@ -1377,7 +1398,7 @@ Agent rất hữu ích ở bước 4 (đọc log, tìm thay đổi gần nhất,
 
 ## 15.5 Runbook
 
-Mỗi quy trình vận hành lặp lại (khởi động lại dịch vụ, mở rộng cụm, khôi phục từ sao lưu, xoay vòng khóa) có runbook trong `docs/runbooks/`. Runbook viết để người đang mệt lúc 3 giờ sáng làm theo được: các bước đánh số, lệnh chép được, kết quả mong đợi sau mỗi bước, cách quay lại.
+Mỗi quy trình vận hành lặp lại (khởi động lại dịch vụ, mở rộng cụm, khôi phục từ sao lưu, xoay vòng khóa) có runbook trong `docs/10-operations/runbooks/`. Runbook viết để người đang mệt lúc 3 giờ sáng làm theo được: các bước đánh số, lệnh chép được, kết quả mong đợi sau mỗi bước, cách quay lại.
 
 ## Checklist
 
@@ -1532,7 +1553,7 @@ Tối thiểu ba môi trường: **dev** (agent và kỹ sư thử thoải mái)
 - Mỗi vai chỉ có công cụ cần thiết (mục 2.3). Tester, Reviewer, Security chỉ đọc mã.
 - Agent làm việc trong sandbox hoặc container; không dùng thông tin đăng nhập cá nhân của bạn cho production.
 - Thao tác cần người duyệt: đẩy lên nhánh chính, triển khai production, chạy migration, xóa dữ liệu, gửi tin ra ngoài, thay đổi quyền, chi tiền.
-- **Thay đổi môi trường** (cài công cụ, đổi phiên bản ngôn ngữ, thêm thư viện hệ thống) chỉ do vai được chỉ định trong `docs/process.md` (thường là SRE hoặc PM) làm, ghi lại lệnh đã chạy; vai khác cần công cụ thì báo, không tự cài.
+- **Thay đổi môi trường** (cài công cụ, đổi phiên bản ngôn ngữ, thêm thư viện hệ thống) chỉ do vai được chỉ định trong `docs/00-overview/process.md` (thường là SRE hoặc PM) làm, ghi lại lệnh đã chạy; vai khác cần công cụ thì báo, không tự cài.
 - **Không viết lại lịch sử git đã chia sẻ.** Amend hoặc rebase chỉ được làm trên nhánh của mình trước khi bàn giao; sau khi bàn giao hoặc đã merge thì sửa bằng commit mới.
 
 ## 20.2 Nội dung bên ngoài là dữ liệu, không phải lệnh
@@ -1663,7 +1684,7 @@ links: <ID liên quan: REQ-, ADR-, E-, DEF->
   - Cách kiểm chứng: kiểm thử / minh họa / phân tích / xem xét
   - Trạng thái: giả thuyết / đã xác nhận     - Liên kết: CR-, RULE-, E-
 ## 4. Yêu cầu phi chức năng (NFR-NNN): ngưỡng, cách đo
-## 5. Giao diện ngoài: người dùng (trỏ docs/design/), hệ thống, phần cứng
+## 5. Giao diện ngoài: người dùng (trỏ docs/03-design/), hệ thống, phần cứng
 ## 6. Dữ liệu: thực thể chính, dữ liệu cá nhân, thời hạn lưu
 ## 7. Ma trận truy vết (hoặc trỏ tới A.5)
 ## 8. Câu hỏi mở (Q-NNN) và việc cần quyết (CD-NNN)
@@ -1961,7 +1982,7 @@ Trạng thái theo vòng đời ở mục 3.2: Mới → Đã phân loại → S
 
 ## A.28 Phiếu việc nhỏ — `small-work.md` (PM, Engineer, Tester)
 
-Dùng cho mức 0 và mức 1 (mục 4.8). Đặt trong mô tả PR; nếu không dùng PR thì lưu `docs/reports/AAAA-MM-DD-small-<ID>.md`.
+Dùng cho mức 0 và mức 1 (mục 4.8). Đặt trong mô tả PR; nếu không dùng PR thì lưu `docs/08-implementation/reports/AAAA-MM-DD-small-<ID>.md`.
 
 ```
 # <ID> — <tiêu đề>   Mức: 0 Sửa nhanh / 1 Việc nhỏ   Đường: nhanh / thường
@@ -1976,7 +1997,7 @@ Dùng cho mức 0 và mức 1 (mục 4.8). Đặt trong mô tả PR; nếu khôn
 ##    (đường nhanh: CI xanh + tuần rà mẫu, Tester điền khi rà lô)
 ```
 
-## A.29 Định nghĩa vai mới — `.claude/agents/<vai>.md` + mục trong `docs/process.md` (Stakeholder có quyền quyết định, PM)
+## A.29 Định nghĩa vai mới — `<thư mục agent>/<vai>.md` + mục trong `docs/00-overview/process.md` (Stakeholder có quyền quyết định, PM)
 
 ```
 # Vai: <tên vai>   Ngày thêm:   ADR/quyết định:
@@ -2008,7 +2029,7 @@ Các câu dưới đây dùng trong phiên chính. Thay phần trong `< >`. Mỗ
 Vai PM. Yêu cầu mới từ <stakeholder>: "<nội dung>". Phân loại (tính năng,
 thay đổi, lỗi + mức độ, sự cố, nợ kỹ thuật, câu hỏi). Tạo mục backlog có ID,
 trạng thái "Mới", người yêu cầu, loại, mức 0/1/2 (mục 4.8), điểm theo bảng
-của dự án (mục 4.12, nếu dùng). Theo mô hình trong CLAUDE.md, nêu ai
+của dự án (mục 4.12, nếu dùng). Theo mô hình trong AGENTS.md, nêu ai
 xếp ưu tiên và khi nào việc có thể được chọn. Không bắt đầu làm; nếu là sự cố
 production thì chuyển quy trình sự cố ngay.
 ```
@@ -2016,7 +2037,7 @@ production thì chuyển quy trình sự cố ngay.
 ## B.1 Khởi động dự án (PM)
 
 ```
-Vai PM. Đọc CLAUDE.md và <tài liệu ý tưởng>. Soạn docs/analysis-plan.md
+Vai PM. Đọc AGENTS.md và <tài liệu ý tưởng>. Soạn docs/00-overview/analysis-plan.md
 theo 4 câu hỏi: nguồn tham khảo và cách dùng; các giai đoạn và file đầu ra
 của từng giai đoạn; môi trường chạy; cấu trúc repo. Không chốt phạm vi,
 giấy phép, giá: liệt kê thành câu hỏi cho stakeholder ở cuối file.
@@ -2025,7 +2046,7 @@ giấy phép, giá: liệt kê thành câu hỏi cho stakeholder ở cuối file
 ## B.2 Phân tích yêu cầu (BA)
 
 ```
-Vai BA. Đầu vào: docs/reports/<CR-NNN>.md. Viết/cập nhật SRS theo
+Vai BA. Đầu vào: docs/01-business-analysis/requests/<CR-NNN>.md. Viết/cập nhật SRS theo
 docs/templates/srs.md. Mỗi yêu cầu có REQ-ID, MoSCoW đề xuất, nguồn,
 tiêu chí chấp nhận kiểm chứng được. Chỗ chưa chắc ghi "giả thuyết" kèm Q-ID.
 Ghi rõ có cần TA/Designer/chuyên gia miền không. Không viết code.
@@ -2035,17 +2056,17 @@ Xong thì đặt status: review và báo lại danh sách REQ mới.
 ## B.3 Quyết định kiến trúc (TA)
 
 ```
-Vai TA. Đầu vào: SRS mục <...>. Đề xuất ADR-<NNN> theo docs/adr/000-template.md:
+Vai TA. Đầu vào: SRS mục <...>. Đề xuất ADR-<NNN> theo docs/02-architecture/adr/000-template.md:
 ít nhất 2 lựa chọn có ưu/nhược, quyết định một câu, hệ quả, cách kiểm chứng,
 điều kiện đổi ý. Nếu cần spike, mô tả spike và tạo task. Cập nhật bảng
-trong docs/adr/README.md. Trạng thái để Proposed; stakeholder duyệt.
+trong docs/02-architecture/adr/README.md. Trạng thái để Proposed; stakeholder duyệt.
 ```
 
 ## B.4 Cài đặt (Engineer)
 
 ```
 Vai Engineer. Task <E1-05>. Trên worktree/nhánh riêng <feat/...>.
-Bước 1: viết docs/reports/<ngày>-sdp-<chủ-đề>.md theo mẫu SDP.
+Bước 1: viết docs/08-implementation/reports/<ngày>-sdp-<chủ-đề>.md theo mẫu SDP.
 Bước 2: code theo TDD cho tới khi ca golden <file> xanh; format + lint sạch.
 Bước 3: viết báo cáo bàn giao theo docs/templates/handoff-report.md.
 Không sửa giá trị kỳ vọng trong test; thấy test/spec sai thì ghi vào mục
@@ -2074,7 +2095,7 @@ stakeholder: đã làm gì, kết quả test, việc còn mở, quyết định 
 ## B.7 Tự đánh giá khoảng trống (PM)
 
 ```
-Vai PM. Đối chiếu repo với danh mục tài liệu chuẩn trong docs/process.md.
+Vai PM. Đối chiếu repo với danh mục tài liệu chuẩn trong docs/00-overview/process.md.
 Với mỗi tài liệu: file hiện đóng vai trò đó, hoặc "cần tạo". Đưa mọi khoảng
 trống vào backlog (epic quản trị) kèm tiêu chí chấp nhận.
 ```
@@ -2082,9 +2103,9 @@ trống vào backlog (epic quản trị) kèm tiêu chí chấp nhận.
 ## B.8 Thiết kế (Designer)
 
 ```
-Vai Designer. Đầu vào: SRS mục <...>. Cập nhật docs/design/README.md
-(token, thuật ngữ), viết đặc tả docs/design/screens/<màn>.md và mockup
-sinh bằng script trong docs/design/tools/. Render PNG xem lại trước khi
+Vai Designer. Đầu vào: SRS mục <...>. Cập nhật docs/03-design/README.md
+(token, thuật ngữ), viết đặc tả docs/03-design/screens/<màn>.md và mockup
+sinh bằng script trong docs/03-design/tools/. Render PNG xem lại trước khi
 commit. Không sao chép bố cục/nhãn của sản phẩm khác. Ghi các điểm cần
 BA/PM/stakeholder quyết ở cuối đặc tả.
 ```
@@ -2094,7 +2115,7 @@ BA/PM/stakeholder quyết ở cuối đặc tả.
 ```
 Vai Reviewer. Đầu vào: báo cáo bàn giao <file>, diff của nhánh <...>.
 Rà theo: đúng spec/REQ, xử lý lỗi, bảo mật, hiệu năng, dễ bảo trì, có log/metric.
-Ghi biên bản vào docs/reports/<ngày>-review-<chủ-đề>-r<N>.md, mỗi điểm có
+Ghi biên bản vào docs/08-implementation/reports/<ngày>-review-<chủ-đề>-r<N>.md, mỗi điểm có
 mức độ (chặn / nên sửa / gợi ý), vị trí và đề xuất. Không sửa code.
 ```
 
@@ -2146,14 +2167,14 @@ nhận và điền mục 5. PASS thì giao PM merge và cập nhật backlog.
 ```
 Việc <ID>, mức 0. Kiểm điều kiện đường nhanh (mục 4.11): không chạm thư mục cấm,
 diff trong ngưỡng, chỉ loại file cho phép. Đủ điều kiện thì tự sửa trên nhánh
-<fix/ID-...>, không gọi agent khác; chỉ đọc docs/context.md và file cần sửa.
+<fix/ID-...>, không gọi agent khác; chỉ đọc docs/00-overview/context.md và file cần sửa.
 Chạy toàn bộ test và lint, ghi một dòng backlog kèm số token, mở PR gắn nhãn
 fast-lane để PM merge. Thiếu điều kiện nào thì dừng và chuyển sang B.14.
 ```
 
 # Phụ lục C. Mẫu file chỉ dẫn gốc và định nghĩa agent
 
-## C.1 File chỉ dẫn gốc (CLAUDE.md)
+## C.1 File chỉ dẫn gốc (AGENTS.md)
 
 ```
 # <Tên dự án>
@@ -2162,8 +2183,8 @@ fast-lane để PM merge. Thiếu điều kiện nào thì dừng và chuyển s
 
 ## Đọc theo thứ tự
 1. File này
-2. docs/process.md — quy trình giao việc và tài liệu chuẩn
-3. docs/00-master-plan.md, docs/backlog.md
+2. docs/00-overview/process.md — quy trình giao việc và tài liệu chuẩn
+3. docs/04-wbs/master-plan.md, docs/04-wbs/backlog.md
 
 ## Cấu trúc
 - src/ (hoặc core/): mã nguồn
@@ -2178,7 +2199,7 @@ fast-lane để PM merge. Thiếu điều kiện nào thì dừng và chuyển s
 - Mỗi vai một nhánh/worktree khi chạy song song.
 - Mọi thay đổi (mã, spec, test, tài liệu) đi qua nhánh; chỉ PM merge. Test viết trước nằm trên nhánh tính năng.
 - Nhánh chính luôn xanh; PM chạy toàn bộ test sau mỗi merge.
-- Mỗi agent chỉ đọc docs/context.md và đúng các file được trỏ tới. Việc mức 0 đủ điều kiện thì đi đường nhanh, không gọi thêm agent (mục 4.11).
+- Mỗi agent chỉ đọc docs/00-overview/context.md và đúng các file được trỏ tới. Việc mức 0 đủ điều kiện thì đi đường nhanh, không gọi thêm agent (mục 4.11).
 - Không viết lại lịch sử git đã bàn giao; chỉ <vai> được cài/đổi công cụ môi trường.
 - Lỗi ngoài phạm vi: ghi backlog, không sửa lén.
 
@@ -2186,7 +2207,7 @@ fast-lane để PM merge. Thiếu điều kiện nào thì dừng và chuyển s
 - Phát triển: <Scrum 2 tuần | Kanban | milestone>; ưu tiên do <người>.
 - Lỗi/vận hành: <Kanban/SLA>. Chỉ làm việc ở trạng thái "Được chọn".
 - Mức quy trình: 0 sửa nhanh / 1 việc nhỏ / 2 tính năng; PM gán khi tiếp nhận,
-  gặp điều kiện nâng mức thì dừng và báo (docs/process.md).
+  gặp điều kiện nâng mức thì dừng và báo (docs/00-overview/process.md).
 
 ## Stakeholder và quyền quyết định (hỏi đúng người, không tự chốt)
 | Loại quyết định        | Ai quyết          |
@@ -2203,13 +2224,13 @@ fast-lane để PM merge. Thiếu điều kiện nào thì dừng và chuyển s
 ## Quy ước
 - Tài liệu: tiếng Việt, có front-matter (id, status, date, author-role, sources).
 - Định danh, file, commit: tiếng Anh, Conventional Commits.
-- Báo cáo: docs/reports/AAAA-MM-DD-<loại>-<chủ-đề>.md
-- Sơ đồ: docs/diagrams/, render xem lại trước khi commit.
+- Báo cáo: docs/<nhóm>/reports/AAAA-MM-DD-<loại>-<chủ-đề>.md
+- Sơ đồ: docs/02-architecture/diagrams/, render xem lại trước khi commit.
 ```
 
-## C.2 Định nghĩa một agent (ví dụ cho Claude Code)
+## C.2 Định nghĩa một agent
 
-Mỗi vai là một file trong `.claude/agents/`. Ví dụ `tester.md`:
+Mỗi vai là một file trong thư mục định nghĩa agent của công cụ, ví dụ `.claude/agents/` với Claude Code. Cú pháp phần đầu file (tên, mô tả, công cụ được phép) khác nhau giữa các công cụ; ví dụ dưới viết theo dạng của Claude Code, phần nội dung giữ nguyên là dùng được cho công cụ khác. Ví dụ `tester.md`:
 
 ```
 ---
@@ -2220,13 +2241,13 @@ tools: Read, Grep, Glob, Bash
 ---
 Bạn là Tester của dự án.
 
-Đọc trước: CLAUDE.md, docs/process.md, docs/templates/test-report.md,
+Đọc trước: AGENTS.md, docs/00-overview/process.md, docs/templates/test-report.md,
 docs/templates/defect-report.md.
 
 Nhiệm vụ: kiểm độc lập bản được bàn giao; chạy bộ test chuẩn, test
 thuộc tính, fuzz, đo NFR; thử thêm ca ngoài bộ.
 
-Đầu ra bắt buộc: docs/reports/<ngày>-test-report-<chủ-đề>-r<N>.md và một
+Đầu ra bắt buộc: docs/05-quality/reports/<ngày>-test-report-<chủ-đề>-r<N>.md và một
 báo cáo lỗi cho mỗi lỗi. Kết luận PASS chỉ khi 0 lỗi blocker/major.
 
 Không được: sửa mã nguồn; sửa giá trị kỳ vọng trong test; kết luận PASS
@@ -2244,11 +2265,11 @@ Dùng trong ngày đầu tiên. Làm theo thứ tự.
 - [ ] Xác định stakeholder và bảng quyền quyết định (mục 1.2).
 - [ ] Xác định mô hình vận hành, người ưu tiên, quy tắc chèn việc (mục 3.2).
 - [ ] Tạo repo và cấu trúc thư mục (mục 3.8).
-- [ ] Viết `CLAUDE.md` theo Phụ lục C.1.
+- [ ] Viết `AGENTS.md` theo Phụ lục C.1.
 - [ ] Tạo định nghĩa agent cho các vai đã chọn (Phụ lục C.2).
 - [ ] Chép các mẫu Phụ lục A vào `docs/templates/`.
-- [ ] Viết `docs/process.md` (bảng bảy bước, bảng mức 0/1/2, danh mục tài liệu theo vai, quy tắc nhánh và merge, vai được thay đổi môi trường).
-- [ ] Viết `docs/context.md` (tóm tắt dự án, không quá một trang) và script điều kiện đường nhanh trong CI (mục 4.11).
+- [ ] Viết `docs/00-overview/process.md` (bảng bảy bước, bảng mức 0/1/2, danh mục tài liệu theo vai, quy tắc nhánh và merge, vai được thay đổi môi trường).
+- [ ] Viết `docs/00-overview/context.md` (tóm tắt dự án, không quá một trang) và script điều kiện đường nhanh trong CI (mục 4.11).
 
 **Phân tích**
 
@@ -2326,15 +2347,19 @@ Dùng trong ngày đầu tiên. Làm theo thứ tự.
 
 | File / thư mục | Vai sở hữu |
 |---|---|
-| `CLAUDE.md`, `docs/process.md` | Stakeholder có quyền quyết định + PM |
-| `docs/00-master-plan.md`, `docs/backlog.md` | PM |
+| `AGENTS.md`, `docs/00-overview/process.md` | Stakeholder có quyền quyết định + PM |
+| `docs/04-wbs/master-plan.md`, `docs/04-wbs/backlog.md` | PM |
 | `spec/` (yêu cầu) | BA |
+| `docs/01-business-analysis/` | BA |
 | `spec/` (quy tắc miền) | Chuyên gia miền |
 | `spec/tests/` | Tester |
-| `docs/01-architecture.md`, `docs/adr/` | TA |
+| `docs/05-quality/` | Tester |
+| `docs/06-governance/` | PM, stakeholder |
+| `docs/08-implementation/` | Engineer, Reviewer |
+| `docs/02-architecture/sad.md`, `docs/02-architecture/adr/` | TA |
 | `src/` | Engineer |
-| `docs/design/` | Designer |
-| `docs/reports/` | Vai viết báo cáo |
+| `docs/03-design/` | Designer |
+| `docs/<nhóm>/reports/` | Vai viết báo cáo |
 
 # Phụ lục F. Thuật ngữ
 

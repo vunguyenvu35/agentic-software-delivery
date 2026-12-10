@@ -12,7 +12,7 @@ The book does not teach clever prompting. It teaches **how to organise work** so
 - Tech leads who want to bring agents into an existing process without losing control of quality.
 - Product managers who want to understand what agents can and cannot do, and which decisions remain theirs.
 
-The book assumes an agent tool that can read and write files in a repository, run commands and call subagents (for example Claude Code). The principles hold for other tools; only the configuration syntax changes.
+The book assumes an agent tool that can read and write files in a repository, run commands and call subagents, such as Claude Code, Codex CLI, Gemini CLI or Cursor. The book is not tied to any tool: the principles stay the same and only file names and configuration syntax change. Where the book names a specific file or syntax, it is an example.
 
 ## How to use this book
 
@@ -181,7 +181,7 @@ The seven standard roles cover most projects, but many domains need one more: Co
 
 **Step 3. Attach the role to the process.** State which of the seven steps it joins, which gates it approves, add its column to the RACI, add its document templates, and add escalation conditions if it turns small work into level 2 (for example "touches patient data").
 
-**Step 4. Record the decision and trial it.** Record the new role as an ADR or a dated entry in `docs/process.md`, trial it on a real piece of work, and review it at the retro.
+**Step 4. Record the decision and trial it.** Record the new role as an ADR or a dated entry in `docs/00-overview/process.md`, trial it on a real piece of work, and review it at the retro.
 
 The validation experiment (Appendix H) used a specialist **Linguist** role added through exactly these four steps. It worked well: it wrote 18 rules with IDs, never picked a variant on the stakeholder's behalf, and flagged on its own the rules that had only been confirmed indirectly.
 
@@ -207,7 +207,7 @@ The validation experiment (Appendix H) used a specialist **Linguist** role added
 
 ## 3.1 The root instruction file
 
-Each repository has an instruction file that every agent reads first (for Claude Code, `CLAUDE.md` at the repository root). It is short and contains only what is always true:
+Each repository has an instruction file at its root that every agent reads first. This book calls it `AGENTS.md`; the actual name depends on the tool, for example `CLAUDE.md` for Claude Code or `GEMINI.md` for Gemini CLI, and many tools read the shared name `AGENTS.md`. It is short and contains only what is always true:
 
 - What the project is and who it is for, in one paragraph.
 - The folder structure, and which file is the source of truth for what.
@@ -255,7 +255,7 @@ Hard rule: **an agent never starts an item that is not in the "Selected" state**
 
 ### Write the model into the root instruction file
 
-Add a short section to `CLAUDE.md` and `docs/process.md`:
+Add a short section to `AGENTS.md` and `docs/00-overview/process.md`:
 
 ```
 ## Operating model
@@ -274,7 +274,7 @@ If the stakeholders have not chosen a model, the PM presents the table above wit
 Before assigning work to any agent, write (or have the PM agent draft and you approve) an analysis plan that answers four questions:
 
 1. **What are the reference sources and how may they be used?** Competitor products, legacy systems, business documents, open-source code. For each source, state whether its code may be read, only its behaviour observed, or only its documentation read.
-2. **How many phases, and which file does each phase produce?** For example: phase 1 analyses the legacy system → `spec/legacy-architecture.md`; phase 2 analyses user-facing behaviour → `spec/feature-matrix.md`; phase 3 builds the standard test suite → `spec/tests/`; phase 4 records architecture decisions → `docs/adr/`.
+2. **How many phases, and which file does each phase produce?** For example: phase 1 analyses the legacy system → `spec/legacy-architecture.md`; phase 2 analyses user-facing behaviour → `spec/feature-matrix.md`; phase 3 builds the standard test suite → `spec/tests/`; phase 4 records architecture decisions → `docs/02-architecture/adr/`.
 3. **Where does each phase run?** Document analysis runs anywhere; behaviour observation may need a specific machine, device or account.
 4. **What is the repository structure?**
 
@@ -325,26 +325,45 @@ When analysing a product that can only be observed from the outside, give the ag
 4. Compare behaviour across products on the same scenarios.
 5. Give every case not yet run an ID and mark it "hypothesis" until there is a result.
 
-## 3.8 Suggested repository structure
+## 3.8 Reference repository structure
 
 ```
 project/
-├── CLAUDE.md          # root instructions for every agent
-├── .claude/agents/    # one definition per role
-├── src/ or core/      # source code
-├── spec/              # plain-language specs, domain rules, standard tests
+├── AGENTS.md                # root instruction file (name depends on the tool, e.g. CLAUDE.md)
+├── <agents folder>/         # one definition per role (e.g. .claude/agents/)
+├── src/ or core/            # source code
+├── spec/                    # plain-language specs, domain rules, standard tests
 │   └── tests/
 └── docs/
-    ├── 00-master-plan.md
-    ├── 01-architecture.md   # SAD
-    ├── backlog.md
-    ├── process.md           # delegation process
-    ├── adr/                 # architecture decisions
-    ├── design/              # mockups, screen specs
-    ├── diagrams/            # diagrams
-    ├── templates/           # document templates
-    └── reports/             # handoff, test and status reports
+    ├── 00-overview/          # context.md, process.md, analysis plan, glossary
+    ├── 01-business-analysis/ # requests/ (CRs), SRS, user stories, traceability matrix
+    ├── 02-architecture/      # sad.md, adr/, interface contracts, diagrams/
+    ├── 03-design/            # design tokens, mockups, screen specs
+    ├── 04-wbs/               # master-plan.md, backlog.md, risk register
+    ├── 05-quality/           # test plans, test cases, reports/ (test, defects)
+    ├── 06-governance/        # decision requests (CD), retros, release notes
+    ├── 07-…/                 # a project-specific folder, e.g. data collection
+    ├── 08-implementation/    # implementation plans, reports/ (handoff, review, small work)
+    ├── 09-user-guide/        # user guide
+    ├── 10-operations/        # runbooks, postmortems, SLOs (when running SaaS)
+    ├── templates/            # document templates (Appendix A)
+    └── dist/                 # exported PDF, docx, slides; not source documents
 ```
+
+**This is a reference structure, not a requirement.** The folders are numbered in working order, from overview, analysis, architecture, design, planning, quality and governance to implementation and user guide, so people and agents can find a document without asking. A project may add its own folders (like `07-…`), drop unused ones or rename them. The only requirement is that each kind of document has one fixed place, recorded in `docs/00-overview/process.md`. Paths in this book follow this structure.
+
+| Folder | Main documents | Owning role | Templates (Appendix A) |
+|---|---|---|---|
+| `00-overview/` | Project summary, process, analysis plan, glossary | PM | – |
+| `01-business-analysis/` | Change requests, SRS, user stories, traceability matrix | BA, domain expert | A.2–A.6 |
+| `02-architecture/` | SAD, ADRs, interface contracts, diagrams | TA | A.7–A.9 |
+| `03-design/` | Design tokens, mockups, screen specs | Designer | A.10 |
+| `04-wbs/` | Master plan, backlog, risk register | PM | A.22–A.23 |
+| `05-quality/` | Test plans, test cases, test reports, defect reports | Tester | A.14–A.17 |
+| `06-governance/` | Decision requests, retros, release notes | PM, stakeholder | A.24–A.27 |
+| `08-implementation/` | Implementation plans, handoff reports, review records, small-work tickets | Engineer, Reviewer | A.11–A.13, A.28 |
+| `09-user-guide/` | User guide | BA or Designer | – |
+| `10-operations/` | Runbooks, postmortems, SLOs, capacity plans | SRE | A.20–A.21 |
 
 ## Put it into practice
 
@@ -393,7 +412,7 @@ A change that does not touch the architecture **skips step 2 (TA)**, and the BA 
 Agents tend to be confident. An agent will say "done, all tests pass" even when it ran only some of them, or after quietly editing a test to make it green. Gates turn words into conditions you can check by eye or by script:
 
 - Is there an SRS file with `status: approved`?
-- Is there a handoff report in `docs/reports/`?
+- Is there a handoff report in `docs/<group>/reports/`?
 - Is there a test report concluding PASS?
 - Is CI green?
 
@@ -420,13 +439,13 @@ Defect severity uses four levels: **blocker** (unusable, data loss, security fai
 ## 4.7 General rules that go with it
 
 - Behaviour change: update spec → tests → code, in the same change (PR).
-- **Every change goes through a branch, including specs, tests and docs**, and only the PM merges into main. The only exceptions are decision requests answered by the stakeholder and the backlog updated by the PM; these exceptions are written down in `docs/process.md`.
+- **Every change goes through a branch, including specs, tests and docs**, and only the PM merges into main. The only exceptions are decision requests answered by the stakeholder and the backlog updated by the PM; these exceptions are written down in `docs/00-overview/process.md`.
 - **Tests written first live on the feature branch**, never committed straight to main. The Engineer continues on that same branch; "tests before code" is checked by commit order on the branch.
 - **Main is always green.** After every merge the PM runs the full test suite on main; if it is red, all other merges stop until it is fixed.
 - Parallel work: one branch or `git worktree` per role.
 - Every step uses the templates in `docs/templates/`.
 - Defects found outside the scope: log them in the backlog, never fix them silently.
-- New diagrams go in `docs/diagrams/` and are rendered and reviewed before commit.
+- New diagrams go in `docs/02-architecture/diagrams/` and are rendered and reviewed before commit.
 
 ## 4.8 Choosing the process level by size of work
 
@@ -490,7 +509,7 @@ Appendix B provides sample instructions for common situations. This section teac
 |---|---|---|
 | 1. Role | Who does it? | Engineer |
 | 2. Task and ID | What, tied to which item? | `E3-07`, `REQ-031…034`, on branch `feat/E3-07-reset-password` |
-| 3. Read first | Where are the sources? | `docs/srs.md` section 4.3, `ADR-012`, the Tester's tests on the branch |
+| 3. Read first | Where are the sources? | `docs/01-business-analysis/srs.md` section 4.3, `ADR-012`, the Tester's tests on the branch |
 | 4. Outputs | Which files, which template, where? | SDP per A.11, code, handoff report per A.12 |
 | 5. Limits | What must it not do? | Do not edit test expectations, do not edit the SRS, do not merge |
 | 6. Done criteria | How will someone else check it? | Full suite green, lint clean, handoff report lists the commands run and their results |
@@ -519,10 +538,10 @@ Complete:
 
 ```
 Role: Engineer. Task: E3-07 (REQ-031…034), on branch feat/E3-07-reset-password.
-Read first: docs/srs.md section 4.3; docs/adr/ADR-012.md; the Tester's tests
+Read first: docs/01-business-analysis/srs.md section 4.3; docs/02-architecture/adr/ADR-012.md; the Tester's tests
 already on the branch (currently red).
-Outputs: docs/implementation-plan.md per template A.11; code;
-docs/handoff-report.md per template A.12.
+Outputs: docs/08-implementation/implementation-plan.md per template A.11; code;
+docs/08-implementation/handoff-report.md per template A.12.
 Limits: do not edit test expectations; do not edit the SRS or ADRs; do not merge.
 Done when: full suite green, lint clean; the handoff report lists the commands
 run, their results, and a "checked / not checked" section.
@@ -573,7 +592,7 @@ The fast-lane flow:
 | # | Rule | Why it saves tokens |
 |---|---|---|
 | 1 | Assign levels with the condition table, not by discussion | The PM checks the table once; no agent analysis needed |
-| 2 | Minimal context pack: each agent reads `docs/context.md` (a project summary of one page at most) and exactly the files the instruction points to | No reading the whole `docs/` folder for every item |
+| 2 | Minimal context pack: each agent reads `docs/00-overview/context.md` (a project summary of one page at most) and exactly the files the instruction points to | No reading the whole `docs/` folder for every item |
 | 3 | Do not call a new agent for work one agent can finish | Every call rereads the context |
 | 4 | Machines check first, agents second: the Tester reads CI results and the diff instead of re-analysing from scratch | Repeatable checks go to the machine at no token cost |
 | 5 | Short reports: a handoff of 15 lines at most, with commands and results, never a copy of the spec | The next agent has less to read |
@@ -592,7 +611,7 @@ The fast-lane flow:
 
 Sections 4.8 and 4.11 choose the approach with yes-or-no conditions. Many teams are used to estimating with points, such as story points on the Fibonacci sequence. This section suggests a scoring table that turns complexity into the number of agents to use.
 
-> **These are reference criteria, not a mandatory rule.** Every project analyses and rates complexity in its own way. Treat the criteria, thresholds and mapping below as a starting point: change the criteria or weights, or use your team's own scale if it fits better, and record what you chose in `docs/process.md`.
+> **These are reference criteria, not a mandatory rule.** Every project analyses and rates complexity in its own way. Treat the criteria, thresholds and mapping below as a starting point: change the criteria or weights, or use your team's own scale if it fits better, and record what you chose in `docs/00-overview/process.md`.
 
 **Suggested scoring table**
 
@@ -623,7 +642,7 @@ Round the total (0–12) up to the nearest Fibonacci step, so the agents' points
 
 **Calibrating for your project**
 
-- Pick a few past items as anchors (for example "fixing a label is 1 point") and keep them in `docs/process.md`.
+- Pick a few past items as anchors (for example "fixing a label is 1 point") and keep them in `docs/00-overview/process.md`.
 - After each item, compare the score with the actual diff and the tokens used. Note large differences.
 - After about 20 items, adjust the thresholds or criteria at the retro.
 - Do not have several agents estimate small items together (planning poker): it is only worth it from 8 points up, where a wrong estimate gets expensive.
@@ -638,9 +657,9 @@ The stakeholder may ask for one agent to do an item end to end, whatever its sco
 
 ## Put it into practice
 
-1. Copy table 4.1 and the level table in section 4.8 into `docs/process.md` and adapt role names and gates to your project.
+1. Copy table 4.1 and the level table in section 4.8 into `docs/00-overview/process.md` and adapt role names and gates to your project.
 2. Copy the templates in Appendix A into `docs/templates/`.
-3. Add a line to the root instruction file: "Every agent reads `docs/process.md` after this file."
+3. Add a line to the root instruction file: "Every agent reads `docs/00-overview/process.md` after this file."
 4. Run one small request through all seven steps, even if it feels excessive. The first run tests the process, not the schedule.
 
 ## Checklist
@@ -649,10 +668,10 @@ The stakeholder may ask for one agent to do an item end to end, whatever its sco
 - [ ] Every gate can be checked by eye or by script.
 - [ ] Only the Tester marks PASS; only the PM merges.
 - [ ] Defect rounds are numbered and their reports kept.
-- [ ] Every backlog item has a level (0, 1, 2), and the escalation conditions are written in `docs/process.md`.
+- [ ] Every backlog item has a level (0, 1, 2), and the escalation conditions are written in `docs/00-overview/process.md`.
 - [ ] Every delegation instruction has the seven parts in section 4.10.
-- [ ] There is a `docs/context.md`, a fast-lane condition script in CI, and a Tokens column in the backlog (section 4.11).
-- [ ] The project's way of rating complexity is chosen (the table in section 4.12 or its own scale) and recorded in `docs/process.md`.
+- [ ] There is a `docs/00-overview/context.md`, a fast-lane condition script in CI, and a Tokens column in the backlog (section 4.11).
+- [ ] The project's way of rating complexity is chosen (the table in section 4.12 or its own scale) and recorded in `docs/00-overview/process.md`.
 
 ## Common mistakes
 
@@ -698,6 +717,8 @@ Each document type should follow a standard that agents already know well. Say "
 | SRE | Runbooks, postmortems, SLOs, capacity plan | A.20, A.21 |
 | PM | Master plan, backlog, risk register, decision requests, status reports, release notes, retrospectives | A.22–A.27 |
 
+Where these documents live: see the reference structure in section 3.8.
+
 ## 5.3 Short templates on purpose
 
 Each template is just a skeleton of headings, less than a page long (Appendix A, organised by role). Agents fill in clear skeletons well; long templates only produce text nobody reads.
@@ -739,7 +760,7 @@ Rule: **a missing link means the gate is not passed.** The backlog should have a
 
 ## 5.6 Reports live in the repository
 
-Handoff, test and status reports go in `docs/reports/` named `YYYY-MM-DD-<type>-<topic>.md`, for example `2026-12-11-test-report-login-r2.md`. A subagent's verbal report is lost as soon as the session ends.
+Reports go in the `reports/` folder of the matching document group (section 3.8): test and defect reports in `docs/05-quality/reports/`; handoff reports, review records and small-work tickets in `docs/08-implementation/reports/`. Files are named `YYYY-MM-DD-<type>-<topic>.md`, for example `2026-12-11-test-report-login-r2.md`. A subagent's verbal report is lost as soon as the session ends.
 
 ## 5.7 Self-assess the gaps
 
@@ -761,7 +782,7 @@ The process document should have a section **"Gaps against the standard"**: for 
 
 - [ ] Every document has all five front-matter fields.
 - [ ] Every requirement has an ID, every test case a `ref`, every task a `REQ-`.
-- [ ] Reports are in `docs/reports/` and follow the naming rule.
+- [ ] Reports are in `docs/<group>/reports/` and follow the naming rule.
 
 # Chapter 6. Architecture decisions through ADRs and spikes
 
@@ -795,7 +816,7 @@ After that, every change that touches a contract between modules (API, ABI, data
 
 ## 6.3 The summary table
 
-Instead of making the stakeholder open each file, `docs/adr/README.md` collects one table:
+Instead of making the stakeholder open each file, `docs/02-architecture/adr/README.md` collects one table:
 
 | ADR | Decision | Proposal | Main reason | Conditions for changing our mind | Status |
 |---|---|---|---|---|---|
@@ -826,7 +847,7 @@ Write into the master plan: the foundational ADRs must be **Accepted** before th
 
 ## Put it into practice
 
-1. Create `docs/adr/000-template.md` and `docs/adr/README.md`.
+1. Create `docs/02-architecture/adr/000-template.md` and `docs/02-architecture/adr/README.md`.
 2. Have the TA/Engineer list the decisions that need ADRs and propose options.
 3. Have the Engineer run spikes for risky decisions; record the results in the ADR.
 4. Approve them; change the status to Accepted.
@@ -913,7 +934,7 @@ The Tester signs off the release when: 0 blocker/critical defects · environment
 
 ## 8.1 The master plan
 
-The master plan (`docs/00-master-plan.md`) contains:
+The master plan (`docs/04-wbs/master-plan.md`) contains:
 
 1. **Vision and measurable success criteria.**
 2. **Scope by commitment level (MoSCoW)**: Must (no release without it), Should (done if buffer remains; can slip to the next release without a meeting), Could (next release), Won't (not done, with the reason).
@@ -951,7 +972,7 @@ Write down the order of cuts in advance, so there is no debate under pressure: (
 
 ## 8.5 The backlog
 
-The backlog (`docs/backlog.md`) is organised by epic, one task per row:
+The backlog (`docs/04-wbs/backlog.md`) is organised by epic, one task per row:
 
 | ID | Description | REQ | Role | MS | MoSCoW | Size | Acceptance criteria | Depends on |
 |---|---|---|---|---|---|---|---|---|
@@ -999,10 +1020,10 @@ Two rules learned from the validation experiment:
 
 ## 9.1 The design document set
 
-- `docs/design/README.md`: principles, screen index (mockup ↔ spec ↔ task), design tokens, label terminology.
-- `docs/design/mockups/*.svg`: a mockup for each screen, in light and dark modes if applicable.
-- `docs/design/screens/*.md`: a specification for each screen (states, exact labels, behaviour, accessibility).
-- `docs/design/tools/`: the scripts that generate the mockups.
+- `docs/03-design/README.md`: principles, screen index (mockup ↔ spec ↔ task), design tokens, label terminology.
+- `docs/03-design/mockups/*.svg`: a mockup for each screen, in light and dark modes if applicable.
+- `docs/03-design/screens/*.md`: a specification for each screen (states, exact labels, behaviour, accessibility).
+- `docs/03-design/tools/`: the scripts that generate the mockups.
 
 ## 9.2 Script-generated mockups
 
@@ -1051,7 +1072,7 @@ A flow is tied to **one backlog item** and carries its ID everywhere:
 | Change Request | `CR-NNN`, records the backlog ID | `CR-014` → `E3-07` |
 | Branch / worktree | `feat/<ID>-<short-name>` | `feat/E3-07-reset-password` |
 | Requirements | `REQ-NNN`, "task" field points to the ID | `REQ-031…034` |
-| Reports | `docs/reports/YYYY-MM-DD-<type>-<ID>-r<N>.md` | `2026-12-09-handoff-E3-07-r1.md` |
+| Reports | `docs/<group>/reports/YYYY-MM-DD-<type>-<ID>-r<N>.md` | `2026-12-09-handoff-E3-07-r1.md` |
 | Feature flag | Feature name, with an owner and a removal date | `reset_password` |
 
 Four rules for flows:
@@ -1099,7 +1120,7 @@ Users regain access without support; tickets of this kind drop noticeably.
 Do not reveal which emails are registered; comply with the personal data policy.
 ```
 
-The PM takes it in (instruction B.0): classifies it as a **new feature**, creates item `E3-07` in state **New**, records the requester. Under the Scrum model in `CLAUDE.md`, the PM lets no one start work; the item waits for sprint planning. The BA may analyse early so the item meets the Definition of Ready.
+The PM takes it in (instruction B.0): classifies it as a **new feature**, creates item `E3-07` in state **New**, records the requester. Under the Scrum model in `AGENTS.md`, the PM lets no one start work; the item waits for sprint planning. The BA may analyse early so the item meets the Definition of Ready.
 
 ### Step 1. Analysis
 
@@ -1172,7 +1193,7 @@ Before closing `E3-07`, the PM creates two follow-up items: `E3-07b` to remove t
 
 ## 10.4 Tracking flows in progress
 
-With several flows in parallel, the PM keeps a tracking table at the top of `docs/backlog.md`:
+With several flows in parallel, the PM keeps a tracking table at the top of `docs/04-wbs/backlog.md`:
 
 | ID | Feature | Requester | Current step | Round | Blocked by | Branch |
 |---|---|---|---|---|---|---|
@@ -1187,7 +1208,7 @@ From this table, stakeholders can see at once which flows are waiting on them.
 Use this in the main session to take one backlog item through the entire flow, stopping at each gate that needs a human:
 
 ```
-Coordinate flow E3-07 according to docs/process.md. The item is in state "Selected".
+Coordinate flow E3-07 according to docs/00-overview/process.md. The item is in state "Selected".
 Delegate to subagents by role in turn: BA (+Security, +Designer) → TA/Data if
 architecture or schema changes → Tester writes test cases → Engineer → Reviewer → Tester.
 After each step, check the gate using files in the repo, not the subagent's words.
@@ -1200,7 +1221,7 @@ Finally, have the PM do the final review and write the report for the requester.
 ## Checklist for closing a flow
 
 - [ ] Every REQ of the feature has test cases, and all PASS.
-- [ ] Handoff, review and test reports for every round are in `docs/reports/`.
+- [ ] Handoff, review and test reports for every round are in `docs/<group>/reports/`.
 - [ ] Spec gaps found during the flow are reflected in the SRS.
 - [ ] ADRs and migrations (if any) are approved and their results recorded.
 - [ ] The feature is released to users; runbooks exist where needed.
@@ -1259,7 +1280,7 @@ When an agent finds a defect outside the current task: log it in the backlog, ne
 
 ## 12.1 Every working session
 
-1. Open the session and remind the agent to read the root instruction file, `docs/process.md` and the latest reports in `docs/reports/`.
+1. Open the session and remind the agent to read the root instruction file, `docs/00-overview/process.md` and the latest reports in `docs/<group>/reports/`.
 2. Pick one or a few tasks from the backlog that meet the Definition of Ready.
 3. The main session delegates by role; roles run in parallel on separate worktrees when independent.
 4. Read reports, check gates, move work forward.
@@ -1289,7 +1310,7 @@ When an agent finds a defect outside the current task: log it in the backlog, ne
 | # | Symptom | Root cause | Fix |
 |---|---|---|---|
 | 1 | Agent says "done" but it doesn't run | It graded its own work | Independent Tester + mandatory handoff report |
-| 2 | The next session doesn't know what the last one did | Results lived in the conversation | Every step produces a file; reports in `docs/reports/` |
+| 2 | The next session doesn't know what the last one did | Results lived in the conversation | Every step produces a file; reports in `docs/<group>/reports/` |
 | 3 | Code written before the spec | No gate | "No spec, no code"; ADRs gate the source folder |
 | 4 | Tests edited to go green | The Engineer changed expected values | Forbid editing expected values; spec gaps must be reported |
 | 5 | Agent settles defaults or scope itself | No list of stakeholder decisions | Put the list in the root instruction file; options table + recommendation |
@@ -1378,7 +1399,7 @@ Agents are very useful in step 4 (reading logs, finding the latest change, propo
 
 ## 15.5 Runbooks
 
-Every recurring operational procedure (restarting a service, scaling a cluster, restoring from backup, rotating keys) has a runbook in `docs/runbooks/`. Runbooks are written so that a tired person at 3 a.m. can follow them: numbered steps, copy-pasteable commands, the expected result after each step, and how to roll back.
+Every recurring operational procedure (restarting a service, scaling a cluster, restoring from backup, rotating keys) has a runbook in `docs/10-operations/runbooks/`. Runbooks are written so that a tired person at 3 a.m. can follow them: numbered steps, copy-pasteable commands, the expected result after each step, and how to roll back.
 
 ## Checklist
 
@@ -1533,7 +1554,7 @@ At least three environments: **dev** (agents and engineers experiment freely), *
 - Each role has only the tools it needs (section 2.3). Tester, Reviewer and Security only read code.
 - Agents work in a sandbox or container; never use your personal production credentials.
 - Actions needing human approval: pushing to the main branch, deploying to production, running migrations, deleting data, sending external messages, changing permissions, spending money.
-- **Environment changes** (installing tools, changing language versions, adding system libraries) are made only by the role named in `docs/process.md` (usually SRE or PM), with the commands logged; other roles that need a tool ask for it instead of installing it.
+- **Environment changes** (installing tools, changing language versions, adding system libraries) are made only by the role named in `docs/00-overview/process.md` (usually SRE or PM), with the commands logged; other roles that need a tool ask for it instead of installing it.
 - **Never rewrite shared git history.** Amend or rebase only on your own branch before handover; after handover or merge, fix things with a new commit.
 
 ## 20.2 External content is data, not instructions
@@ -1664,7 +1685,7 @@ links: <related IDs: REQ-, ADR-, E-, DEF->
   - Verification method: test / demonstration / analysis / inspection
   - Status: hypothesis / confirmed     - Links: CR-, RULE-, E-
 ## 4. Non-functional requirements (NFR-NNN): threshold, measurement
-## 5. External interfaces: user (points to docs/design/), system, hardware
+## 5. External interfaces: user (points to docs/03-design/), system, hardware
 ## 6. Data: main entities, personal data, retention
 ## 7. Traceability matrix (or link to A.5)
 ## 8. Open questions (Q-NNN) and decisions needed (CD-NNN)
@@ -1962,7 +1983,7 @@ States follow the lifecycle in section 3.2: New → Triaged → Ready → Select
 
 ## A.28 Small-work ticket — small-work.md (PM, Engineer, Tester)
 
-Used for levels 0 and 1 (section 4.8). Put it in the PR description; if you don't use PRs, save it as `docs/reports/YYYY-MM-DD-small-<ID>.md`.
+Used for levels 0 and 1 (section 4.8). Put it in the PR description; if you don't use PRs, save it as `docs/08-implementation/reports/YYYY-MM-DD-small-<ID>.md`.
 
 ```
 # <ID> — <title>   Level: 0 Quick fix / 1 Small task   Lane: fast / normal
@@ -1977,7 +1998,7 @@ Used for levels 0 and 1 (section 4.8). Put it in the PR description; if you don'
 ##    (fast lane: CI green + weekly sampling; the Tester fills this in when reviewing the batch)
 ```
 
-## A.29 New role definition — .claude/agents/<role>.md + entry in docs/process.md (Stakeholder with decision rights, PM)
+## A.29 New role definition — <agents folder>/<role>.md + entry in docs/00-overview/process.md (Stakeholder with decision rights, PM)
 
 ```
 # Role: <role name>   Date added:   ADR/decision:
@@ -2009,7 +2030,7 @@ Use these in the main session. Replace the parts in `< >`. Each instruction stat
 Role: PM. New request from <stakeholder>: "<content>". Classify it (feature,
 change, defect + severity, incident, technical debt, question). Create a backlog
 item with an ID, state "New", requester, type, level 0/1/2 (section 4.8) and a
-score from the project's table (section 4.12, if used). Following the model in CLAUDE.md,
+score from the project's table (section 4.12, if used). Following the model in AGENTS.md,
 state who sets its priority and when it can be selected. Do not start work; if it
 is a production incident, switch to the incident process immediately.
 ```
@@ -2017,7 +2038,7 @@ is a production incident, switch to the incident process immediately.
 ## B.1 Starting the project (PM)
 
 ```
-Role: PM. Read CLAUDE.md and <idea document>. Draft docs/analysis-plan.md
+Role: PM. Read AGENTS.md and <idea document>. Draft docs/00-overview/analysis-plan.md
 answering 4 questions: reference sources and how they may be used; phases and the
 output file of each phase; where each phase runs; repository structure. Do not
 settle scope, licensing or price: list them as questions for the stakeholder at
@@ -2027,7 +2048,7 @@ the end of the file.
 ## B.2 Requirements analysis (BA)
 
 ```
-Role: BA. Input: docs/reports/<CR-NNN>.md. Write/update the SRS using
+Role: BA. Input: docs/01-business-analysis/requests/<CR-NNN>.md. Write/update the SRS using
 docs/templates/srs.md. Every requirement has a REQ-ID, proposed MoSCoW, source and
 verifiable acceptance criteria. Mark anything uncertain as "hypothesis" with a Q-ID.
 State whether a TA/Designer/domain expert is needed. Do not write code.
@@ -2037,17 +2058,17 @@ When finished, set status: review and report the list of new REQs.
 ## B.3 Architecture decision (TA)
 
 ```
-Role: TA. Input: SRS section <...>. Propose ADR-<NNN> using docs/adr/000-template.md:
+Role: TA. Input: SRS section <...>. Propose ADR-<NNN> using docs/02-architecture/adr/000-template.md:
 at least 2 options with pros/cons, a one-sentence decision, consequences, validation,
 conditions for changing our mind. If a spike is needed, describe it and create a task.
-Update the table in docs/adr/README.md. Leave the status as Proposed; the stakeholder approves.
+Update the table in docs/02-architecture/adr/README.md. Leave the status as Proposed; the stakeholder approves.
 ```
 
 ## B.4 Implementation (Engineer)
 
 ```
 Role: Engineer. Task <E1-05>. On a separate worktree/branch <feat/...>.
-Step 1: write docs/reports/<date>-sdp-<topic>.md using the SDP template.
+Step 1: write docs/08-implementation/reports/<date>-sdp-<topic>.md using the SDP template.
 Step 2: code with TDD until golden cases <file> are green; format + lint clean.
 Step 3: write the handoff report using docs/templates/handoff-report.md.
 Never change expected values in tests; if a test/spec looks wrong, record it under
@@ -2076,7 +2097,7 @@ report for the stakeholder: what was done, test results, open items, decisions n
 ## B.7 Gap self-assessment (PM)
 
 ```
-Role: PM. Compare the repository with the standard document list in docs/process.md.
+Role: PM. Compare the repository with the standard document list in docs/00-overview/process.md.
 For each document: the file currently playing that role, or "to create". Put every
 gap into the backlog (governance epic) with acceptance criteria.
 ```
@@ -2084,9 +2105,9 @@ gap into the backlog (governance epic) with acceptance criteria.
 ## B.8 Design (Designer)
 
 ```
-Role: Designer. Input: SRS section <...>. Update docs/design/README.md
-(tokens, terminology), write the spec docs/design/screens/<screen>.md and mockups
-generated by scripts in docs/design/tools/. Render PNGs and review before
+Role: Designer. Input: SRS section <...>. Update docs/03-design/README.md
+(tokens, terminology), write the spec docs/03-design/screens/<screen>.md and mockups
+generated by scripts in docs/03-design/tools/. Render PNGs and review before
 committing. Do not copy other products' layouts or labels. List points for the
 BA/PM/stakeholder to decide at the end of the spec.
 ```
@@ -2096,7 +2117,7 @@ BA/PM/stakeholder to decide at the end of the spec.
 ```
 Role: Reviewer. Input: handoff report <file>, diff of branch <...>.
 Review for: matches spec/REQ, error handling, security, performance, maintainability,
-logs/metrics. Write the record to docs/reports/<date>-review-<topic>-r<N>.md; each
+logs/metrics. Write the record to docs/08-implementation/reports/<date>-review-<topic>-r<N>.md; each
 point has a level (blocking / should fix / suggestion), location and proposal.
 Do not change code.
 ```
@@ -2151,14 +2172,14 @@ section 5. On PASS, have the PM merge and update the backlog.
 Item <ID>, level 0. Check the fast-lane conditions (section 4.11): no forbidden
 paths, diff within limits, allowed file types only. If they hold, make the fix
 yourself on branch <fix/ID-...> without calling another agent; read only
-docs/context.md and the files to change. Run the full suite and lint, add one
+docs/00-overview/context.md and the files to change. Run the full suite and lint, add one
 backlog line with the token count, and open a PR labelled fast-lane for the PM
 to merge. If any condition fails, stop and switch to B.14.
 ```
 
 # Appendix C. Root instruction file and agent definition templates
 
-## C.1 Root instruction file (CLAUDE.md)
+## C.1 Root instruction file (AGENTS.md)
 
 ```
 # <Project name>
@@ -2167,8 +2188,8 @@ to merge. If any condition fails, stop and switch to B.14.
 
 ## Read in this order
 1. This file
-2. docs/process.md — delegation process and standard documents
-3. docs/00-master-plan.md, docs/backlog.md
+2. docs/00-overview/process.md — delegation process and standard documents
+3. docs/04-wbs/master-plan.md, docs/04-wbs/backlog.md
 
 ## Structure
 - src/ (or core/): source code
@@ -2183,7 +2204,7 @@ to merge. If any condition fails, stop and switch to B.14.
 - One branch/worktree per role when working in parallel.
 - Every change (code, spec, tests, docs) goes through a branch; only the PM merges. Tests written first live on the feature branch.
 - Main is always green; the PM runs the full suite after every merge.
-- Each agent reads only docs/context.md and the files it is pointed to. Eligible level-0 items take the fast lane without calling more agents (section 4.11).
+- Each agent reads only docs/00-overview/context.md and the files it is pointed to. Eligible level-0 items take the fast lane without calling more agents (section 4.11).
 - Never rewrite history that has been handed over; only <role> installs or changes environment tools.
 - Out-of-scope defects: log in the backlog, never fix silently.
 
@@ -2191,7 +2212,7 @@ to merge. If any condition fails, stop and switch to B.14.
 - Development: <Scrum 2 weeks | Kanban | milestones>; priority set by <person>.
 - Bugs/operations: <Kanban/SLA>. Only work on items in state "Selected".
 - Process level: 0 quick fix / 1 small task / 2 feature; PM assigns it at intake;
-  on an escalation condition, stop and report (docs/process.md).
+  on an escalation condition, stop and report (docs/00-overview/process.md).
 
 ## Stakeholders and decision rights (ask the right person, never decide)
 | Decision type          | Who decides         |
@@ -2208,13 +2229,13 @@ to merge. If any condition fails, stop and switch to B.14.
 ## Conventions
 - Documentation: <language>, with front matter (id, status, date, author-role, sources).
 - Identifiers, files, commits: English, Conventional Commits.
-- Reports: docs/reports/YYYY-MM-DD-<type>-<topic>.md
-- Diagrams: docs/diagrams/, rendered and reviewed before commit.
+- Reports: docs/<group>/reports/YYYY-MM-DD-<type>-<topic>.md
+- Diagrams: docs/02-architecture/diagrams/, rendered and reviewed before commit.
 ```
 
-## C.2 Defining an agent (Claude Code example)
+## C.2 Defining an agent
 
-Each role is a file in `.claude/agents/`. Example `tester.md`:
+Each role is a file in the tool's agent-definition folder, for example `.claude/agents/` for Claude Code. The syntax of the file header (name, description, allowed tools) differs between tools; the example below uses Claude Code's format, and its body works unchanged with other tools. Example `tester.md`:
 
 ```
 ---
@@ -2225,13 +2246,13 @@ tools: Read, Grep, Glob, Bash
 ---
 You are the project's Tester.
 
-Read first: CLAUDE.md, docs/process.md, docs/templates/test-report.md,
+Read first: AGENTS.md, docs/00-overview/process.md, docs/templates/test-report.md,
 docs/templates/defect-report.md.
 
 Task: independently test the delivered build; run the standard test suite,
 property tests, fuzzing, NFR measurements; try extra cases beyond the suite.
 
-Required output: docs/reports/<date>-test-report-<topic>-r<N>.md and one
+Required output: docs/05-quality/reports/<date>-test-report-<topic>-r<N>.md and one
 defect report per defect. Conclude PASS only with 0 blocker/major defects.
 
 Must not: change source code; change expected values in tests; conclude PASS
@@ -2249,11 +2270,11 @@ Use it on the first day. Work in order.
 - [ ] Identify stakeholders and the decision-rights table (section 1.2).
 - [ ] Choose the operating model, priority owner and insertion rules (section 3.2).
 - [ ] Create the repository and folder structure (section 3.8).
-- [ ] Write `CLAUDE.md` following Appendix C.1.
+- [ ] Write `AGENTS.md` following Appendix C.1.
 - [ ] Create agent definitions for the chosen roles (Appendix C.2).
 - [ ] Copy the Appendix A templates into `docs/templates/`.
-- [ ] Write `docs/process.md` (seven-step table, level 0/1/2 table, documents by role, branch and merge rules, the role allowed to change the environment).
-- [ ] Write `docs/context.md` (a project summary of one page at most) and the fast-lane condition script in CI (section 4.11).
+- [ ] Write `docs/00-overview/process.md` (seven-step table, level 0/1/2 table, documents by role, branch and merge rules, the role allowed to change the environment).
+- [ ] Write `docs/00-overview/context.md` (a project summary of one page at most) and the fast-lane condition script in CI (section 4.11).
 
 **Analysis**
 
@@ -2331,15 +2352,19 @@ Use it on the first day. Work in order.
 
 | File / folder | Owning role |
 |---|---|
-| `CLAUDE.md`, `docs/process.md` | Stakeholder with decision rights + PM |
-| `docs/00-master-plan.md`, `docs/backlog.md` | PM |
+| `AGENTS.md`, `docs/00-overview/process.md` | Stakeholder with decision rights + PM |
+| `docs/04-wbs/master-plan.md`, `docs/04-wbs/backlog.md` | PM |
 | `spec/` (requirements) | BA |
+| `docs/01-business-analysis/` | BA |
 | `spec/` (domain rules) | Domain expert |
 | `spec/tests/` | Tester |
-| `docs/01-architecture.md`, `docs/adr/` | TA |
+| `docs/05-quality/` | Tester |
+| `docs/06-governance/` | PM, stakeholder |
+| `docs/08-implementation/` | Engineer, Reviewer |
+| `docs/02-architecture/sad.md`, `docs/02-architecture/adr/` | TA |
 | `src/` | Engineer |
-| `docs/design/` | Designer |
-| `docs/reports/` | The role writing the report |
+| `docs/03-design/` | Designer |
+| `docs/<group>/reports/` | The role writing the report |
 
 # Appendix F. Glossary
 
