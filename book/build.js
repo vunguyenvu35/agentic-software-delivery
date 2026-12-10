@@ -129,9 +129,17 @@ while (i < SRC.length) {
   }
 
   if (line.startsWith('![')) {
-    children.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 120, after: 200, line: 240, lineRule: LineRuleType.AUTO },
-      children: [new ImageRun({ type: 'png', data: fs.readFileSync(__dirname + '/flow.png'),
-        transformation: { width: 620, height: Math.round(620 * 412 / 760) } })] }));
+    const m = line.match(/^!\[(.*)\]\((.*)\)/);
+    const alt = m ? m[1] : '';
+    const src = m && m[2] !== 'FLOW' ? m[2] : 'flow.png';
+    const buf = fs.readFileSync(__dirname + '/' + src);
+    const pw = buf.readUInt32BE(16), ph = buf.readUInt32BE(20);
+    const W = 620;
+    children.push(new Paragraph({ alignment: AlignmentType.CENTER, keepNext: true, spacing: { before: 160, after: 60, line: 240, lineRule: LineRuleType.AUTO },
+      children: [new ImageRun({ type: 'png', data: buf, altText: { title: alt, description: alt, name: src },
+        transformation: { width: W, height: Math.round(W * ph / pw) } })] }));
+    if (alt) children.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 240 },
+      children: [new TextRun({ text: alt, italics: true, size: 18, color: '55595F' })] }));
     i++; continue;
   }
 

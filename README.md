@@ -65,6 +65,7 @@ cd book
 npm install docx
 node build_en.js   # English edition -> book/out/
 node build.js      # Vietnamese edition -> book/out/
+python3 figs.py    # regenerate figures in book/img/ (needs rsvg-convert)
 python3 audit.py   # check cross-references
 python3 audit2.py  # check the two editions match in structure
 ```
@@ -79,6 +80,8 @@ book/
   build.js          Vietnamese .docx builder
   flow_en.svg       Process diagram (English)
   flow.svg          Process diagram (Vietnamese)
+  figs.py           Figure generator (SVG + PNG, both languages)
+  img/en/, img/vi/  Figures used in the book
   audit.py          Cross-reference check
   audit2.py         Edition parity check
 slides/             Slide decks (PDF)

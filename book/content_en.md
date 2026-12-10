@@ -90,6 +90,8 @@ Hard rules to write into the repository's root instruction file from day one:
 - Stakeholder matters (scope, licensing, price, defaults): ask, never decide.
 ```
 
+![Figure 1.1. The agent team: the main session coordinates, each role has one job, the repository is the shared memory](img/en/team.png)
+
 ## 1.4 The repository is the memory, not the conversation
 
 Agents forget. Conversations get cut, context gets compressed, new sessions start blank. Therefore:
@@ -365,6 +367,8 @@ project/
 | `09-user-guide/` | User guide | BA or Designer | – |
 | `10-operations/` | Runbooks, postmortems, SLOs, capacity plans | SRE | A.20–A.21 |
 
+![Figure 3.1. Reference docs/ structure and the role that owns each folder](img/en/docs.png)
+
 Four points to agree on when using this structure:
 
 - **spec/ is not 01-business-analysis/.** `spec/` holds what the code uses directly: domain rules with IDs and the standard test suite. `01-business-analysis/` holds documents for people to read: change requests, SRS, user stories, the traceability matrix. The SRS points to rules in `spec/` by ID instead of copying them.
@@ -396,7 +400,7 @@ Four points to agree on when using this structure:
 
 ## 4.1 Seven steps
 
-![Delegation process](FLOW)
+![Figure 4.1. Seven steps to deliver a feature; only the Tester declares PASS, only the PM merges](flow_en.png)
 
 | # | Role | Receives | Does | Produces | Gate to the next step |
 |---|---|---|---|---|---|
@@ -453,6 +457,8 @@ Defect severity uses four levels: **blocker** (unusable, data loss, security fai
 - Every step uses the templates in `docs/templates/`.
 - Defects found outside the scope: log them in the backlog, never fix them silently.
 - New diagrams go in `docs/02-architecture/diagrams/` and are rendered and reviewed before commit.
+
+![Figure 4.2. The feature branch and an always-green main](img/en/branch.png)
 
 ## 4.8 Choosing the process level by size of work
 
@@ -521,6 +527,8 @@ Appendix B provides sample instructions for common situations. This section teac
 | 5. Limits | What must it not do? | Do not edit test expectations, do not edit the SRS, do not merge |
 | 6. Done criteria | How will someone else check it? | Full suite green, lint clean, handoff report lists the commands run and their results |
 | 7. When to stop | What makes it stop and report? | Spec contradictions or gaps; any change to APIs, schemas or default behaviour |
+
+![Figure 4.3. The seven parts of a delegation instruction, with the Engineer example from Chapter 10](img/en/deleg.png)
 
 **Six principles**
 
@@ -594,6 +602,8 @@ The fast-lane flow:
 3. **Merge in one action.** The PM or stakeholder clicks merge when CI is green; where the project allows it, auto-merge. The author still never merges their own work.
 4. **Batch sampling.** Once a week the Tester reviews the fast-lane PRs in **one** session, reading diffs only. If a defect slipped through, tighten the allowlist or lower the limits.
 
+![Figure 4.4. The fast lane: one agent works, CI checks, one-click merge, batch sampling](img/en/fast.png)
+
 **Eight token-saving rules for every level**
 
 | # | Rule | Why it saves tokens |
@@ -644,6 +654,8 @@ Round the total (0–12) up to the nearest Fibonacci step, so the agents' points
 | 6–8 | 8 | Reduced team: BA + Engineer + Tester |
 | 9–12 | 13 | Full team, seven steps |
 | Too big for one item | 21 or more | Not yet; the BA splits it into smaller items, then rescore |
+
+![Figure 4.5. Choosing the approach: veto layer first, complexity score second](img/en/route.png)
 
 **Points measure complexity, not risk.** A one-line change to how money is rounded in payments scores about 1, but getting it wrong loses real money. The book therefore recommends keeping the escalation conditions of section 4.8 as a veto layer above the score: work that touches payments, security, personal data, schemas or APIs, or needs a stakeholder decision, gets at least one independent checker, however low its score.
 
@@ -1008,6 +1020,8 @@ Two rules learned from the validation experiment:
 - **A recommendation needs evidence** (sample documents, regulations, user research, data). A recommendation based on judgement alone is marked "opinion, no evidence". The reason: a busy stakeholder often answers "as recommended", so a wrong recommendation goes straight into the product.
 - **Ask the stakeholder business questions only.** Technical decisions (character encoding, exception types, module structure) belong to the TA/Engineer and are recorded as ADRs. No more than 5 questions per request; split larger sets by topic.
 
+![Figure 8.1. Business questions go to a decision request, technical questions to an ADR](img/en/decide.png)
+
 ## Put it into practice
 
 1. Have the PM draft the master plan per 8.1 from the analysis plan and CRs.
@@ -1107,6 +1121,8 @@ Illustrative example: a SaaS product running **two-week Scrum sprints**. The pro
 | 5. Final review | PM | Backlog, RTM, changelog; merge | CI green |
 | Release | SRE, PM | Flag rollout plan, `RB-011` | Canary 10% → 100% |
 | 6. Acceptance | Product owner | Status report, acceptance record | Accepted; flow closed |
+
+![Figure 10.1. The E3-07 flow by role, with the files it produces](img/en/swim.png)
 
 ## 10.3 Step by step
 
@@ -2521,6 +2537,8 @@ The method in this book was validated on 4 December 2026 using a sample project 
 | Agent run time | 36.6 min | 3.1 min | 2.0 min |
 | Newcomer understanding (5 questions) | 5/5 | 4.5/5 | 3/5 |
 | Decision records | 6 dated CD tickets with decision maker, linked to REQs | 2 Q&A files | Assumptions in README |
+
+![Figure H.1. Validation results: correctness, tokens and newcomer understanding](img/en/results.png)
 
 **Conclusions.**
 

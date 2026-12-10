@@ -90,6 +90,8 @@ Quy tắc cứng nên ghi ngay vào file chỉ dẫn gốc của repo:
 - Việc của stakeholder (phạm vi, giấy phép, giá, mặc định): hỏi, không tự chốt.
 ```
 
+![Hình 1.1. Đội agent: phiên chính điều phối, mỗi vai một việc, repo là bộ nhớ chung](img/vi/team.png)
+
 ## 1.4 Repo là bộ nhớ, không phải hội thoại
 
 Agent quên. Hội thoại bị cắt, ngữ cảnh bị nén, phiên mới bắt đầu trắng. Vì vậy:
@@ -365,6 +367,8 @@ project/
 | `09-user-guide/` | Hướng dẫn sử dụng | BA hoặc Designer | – |
 | `10-operations/` | Runbook, postmortem, SLO, kế hoạch dung lượng | SRE | A.20–A.21 |
 
+![Hình 3.1. Cấu trúc docs/ tham khảo và vai sở hữu từng thư mục](img/vi/docs.png)
+
 Bốn điểm cần thống nhất khi dùng cấu trúc này:
 
 - **spec/ khác 01-business-analysis/.** `spec/` chứa những gì code dùng trực tiếp: quy tắc miền có ID và bộ test chuẩn. `01-business-analysis/` chứa tài liệu để người đọc: Change Request, SRS, user story, ma trận truy vết. SRS trỏ tới quy tắc trong `spec/` bằng ID, không chép lại nội dung.
@@ -396,7 +400,7 @@ Bốn điểm cần thống nhất khi dùng cấu trúc này:
 
 ## 4.1 Bảy bước
 
-![Quy trình giao việc](FLOW)
+![Hình 4.1. Bảy bước giao một tính năng; chỉ Tester xác nhận PASS, chỉ PM merge](flow.png)
 
 | # | Vai | Nhận | Làm | Ra | Cổng sang bước sau |
 |---|---|---|---|---|---|
@@ -453,6 +457,8 @@ Mức độ lỗi dùng bốn bậc: **blocker** (không dùng được, mất d
 - Mỗi bước dùng mẫu trong `docs/templates/`.
 - Lỗi phát hiện ngoài phạm vi: ghi vào backlog, không sửa lén.
 - Sơ đồ mới lưu trong `docs/02-architecture/diagrams/`, render xem lại trước khi commit.
+
+![Hình 4.2. Nhánh tính năng và nhánh chính luôn xanh](img/vi/branch.png)
 
 ## 4.8 Chọn mức quy trình theo cỡ việc
 
@@ -521,6 +527,8 @@ Phụ lục B có sẵn câu giao việc mẫu cho các tình huống thường 
 | 5. Giới hạn | Không được làm gì? | Không sửa expected của test, không sửa SRS, không merge |
 | 6. Tiêu chí xong | Người khác kiểm bằng cách nào? | Toàn bộ test xanh, lint sạch, báo cáo bàn giao có lệnh đã chạy và kết quả |
 | 7. Khi nào dừng | Gặp gì thì dừng lại báo? | Spec mâu thuẫn hoặc thiếu; cần đổi API, schema hay hành vi mặc định |
+
+![Hình 4.3. Bảy phần của một câu giao việc, với ví dụ cho Engineer ở Chương 10](img/vi/deleg.png)
 
 **Sáu nguyên tắc**
 
@@ -593,6 +601,8 @@ Luồng đường nhanh:
 3. **Merge bằng một thao tác.** PM hoặc stakeholder bấm merge khi CI xanh; nếu dự án cho phép thì để auto-merge. Người viết vẫn không tự merge.
 4. **Rà mẫu theo lô.** Mỗi tuần, Tester rà các PR đường nhanh trong **một** phiên, chỉ đọc diff. Phát hiện lỗi lọt thì siết danh sách cho phép hoặc giảm ngưỡng.
 
+![Hình 4.4. Đường nhanh: một agent làm, CI kiểm, merge một thao tác, rà mẫu theo lô](img/vi/fast.png)
+
 **Tám quy tắc giảm token cho mọi mức**
 
 | # | Quy tắc | Vì sao tiết kiệm |
@@ -643,6 +653,8 @@ Tổng điểm (0–12) làm tròn lên bậc Fibonacci gần nhất, để đi�
 | 6–8 | 8 | Đội rút gọn: BA + Engineer + Tester |
 | 9–12 | 13 | Đủ đội, bảy bước |
 | Lớn hơn khả năng một việc | 21 trở lên | Chưa làm; BA tách thành việc nhỏ hơn rồi chấm lại |
+
+![Hình 4.5. Chọn cách làm: lớp phủ quyết trước, điểm độ phức tạp sau](img/vi/route.png)
 
 **Điểm đo độ phức tạp, không đo rủi ro.** Một dòng sửa cách làm tròn tiền trong thanh toán chỉ được khoảng 1 điểm, nhưng sai thì mất tiền thật. Vì vậy sách khuyến nghị giữ các điều kiện nâng mức ở mục 4.8 như một lớp phủ quyết đứng trên điểm số: đụng thanh toán, bảo mật, dữ liệu cá nhân, schema, API, hoặc cần stakeholder quyết thì ít nhất có một người kiểm độc lập, dù tổng điểm thấp.
 
@@ -1007,6 +1019,8 @@ Hai quy tắc rút ra từ thí nghiệm kiểm chứng:
 - **Khuyến nghị phải có căn cứ** (mẫu chứng từ, quy định, khảo sát người dùng, số liệu). Khuyến nghị chỉ dựa trên cảm nhận thì ghi rõ "ý kiến, chưa có căn cứ". Lý do: stakeholder bận thường trả lời "theo đề xuất", nên một khuyến nghị sai sẽ đi thẳng vào sản phẩm.
 - **Chỉ hỏi stakeholder câu hỏi nghiệp vụ.** Quyết định kỹ thuật (mã hóa ký tự, kiểu ngoại lệ, cấu trúc module) do TA/Engineer quyết và ghi ADR. Mỗi phiếu không quá 5 câu; nhiều hơn thì tách phiếu theo chủ đề.
 
+![Hình 8.1. Câu hỏi nghiệp vụ đi phiếu quyết định, câu hỏi kỹ thuật đi ADR](img/vi/decide.png)
+
 ## Triển khai
 
 1. Giao PM soạn kế hoạch tổng theo 8.1 từ kế hoạch phân tích và CR.
@@ -1106,6 +1120,8 @@ Ví dụ minh họa: một sản phẩm SaaS chạy theo **Scrum 2 tuần**. Pro
 | 5. Tổng duyệt | PM | Backlog, RTM, changelog; merge | CI xanh |
 | Phát hành | SRE, PM | Kế hoạch bật flag, `RB-011` | Canary 10% → 100% |
 | 6. Nghiệm thu | Product owner | Báo cáo tiến độ, biên bản nghiệm thu | Đạt; luồng đóng |
+
+![Hình 10.1. Luồng E3-07 theo từng vai và các file sinh ra](img/vi/swim.png)
 
 ## 10.3 Đi từng bước
 
@@ -2516,6 +2532,8 @@ Phương pháp trong sách đã được kiểm chứng ngày 04/12/2026 bằng 
 | Thời gian agent chạy | 36,6 phút | 3,1 phút | 2,0 phút |
 | Người mới hiểu dự án (5 câu hỏi) | 5/5 | 4,5/5 | 3/5 |
 | Bản ghi quyết định | 6 phiếu CD có ngày, người quyết, nối REQ | 2 file hỏi–đáp | Giả định trong README |
+
+![Hình H.1. Kết quả kiểm chứng: độ đúng, token và mức hiểu của người mới](img/vi/results.png)
 
 **Kết luận.**
 

@@ -45,7 +45,7 @@ for p,lang in [('content.md','vi'),('content_en.md','en')]:
         (r'\b([A-H]\.\d{1,2})\b','sec'),
         (r'(?:Phụ lục|Appendix|phụ lục|appendix)\s+([A-H])\b','app')]
     for i,l,c in lines:
-        if c: continue
+        if c or l.startswith('!['): continue
         for r,k in rx:
             for m in re.finditer(r,l):
                 if k=='sec' and m.group(1) not in secs: print(f'{lang} L{i} missing sec {m.group(1)}: {l[:90]}')
