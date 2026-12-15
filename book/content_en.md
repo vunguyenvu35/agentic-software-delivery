@@ -133,6 +133,8 @@ This also addresses a risk that solo projects often forget: if you take two week
 | Tester | Independent testing: standard test suite, property tests, fuzzing, performance, environment matrix | Test plan, test reports, defect reports | Change code |
 | Designer | Designs the UI before the Engineer builds it | Mockups, screen specifications, design tokens | Copy another product's interface |
 
+The full register (document, writer, approver, save location, required figures) is in Appendix A.0; roles without documents of their own are in section 5.2.
+
 Not every project needs all seven roles. See section 2.4.
 
 ## 2.2 RACI matrix
@@ -723,24 +725,31 @@ Each document type should follow a standard that agents already know well. Say "
 
 | Role | Documents owned | Template (Appendix A) |
 |---|---|---|
-| Stakeholder (requester) | Change Request; decisions on decision requests | A.2, A.24 (decision section) |
-| BA | SRS, user stories, traceability matrix, competitor analysis | A.3, A.4, A.5 |
+| Stakeholder (requester) | Change Request; decisions on decision requests; approves SRS, ADRs, SLOs, release plan; signs UAT | A.2, A.24 (decision section), A.36 (sign-off) |
+| BA | SRS, user stories, traceability matrix, competitor analysis, UAT plan | A.3, A.4, A.5, A.33, A.36 |
 | Domain expert | Domain rule specification | A.6 |
 | TA | SAD, ADR, interface contracts | A.7, A.8, A.9 |
-| Designer | Design tokens, mockups, screen specifications | A.10 |
+| Designer | Design tokens, mockups, screen specifications | A.34, A.10 |
 | Engineer | Implementation plan, handoff report, spike results (in the ADR) | A.11, A.12 |
 | Reviewer | Review record | A.13 |
 | Tester | Test plan, test case specification, test report, defect report | A.14–A.17 |
-| Security | Threat model, security review report | A.18 |
-| Data / DBA | Migration plan | A.19 |
-| SRE | Runbooks, postmortems, SLOs, capacity plan | A.20, A.21 |
-| PM | Master plan, backlog, risk register, decision requests, status reports, release notes, retrospectives | A.22–A.27 |
+| Security | Threat model, security review report | A.18, A.41 |
+| Data / DBA | Data model, migration plan | A.35, A.19 |
+| SRE | Runbooks, postmortems, SLOs, capacity plan | A.20, A.21, A.38, A.39 |
+| PM | Project context, process, master plan, backlog, risk register, decision requests, status reports, release plan, release notes, retrospectives, small-work tickets, new role definitions | A.30–A.32, A.22–A.27, A.40, A.28, A.29 |
+| Technical writer (if any; otherwise BA or Designer) | User guide | A.37 |
 
-Where these documents live: see the reference structure in section 3.8.
+The approver, path and required figures of each document are in the register in A.0. Where these documents live: see the reference structure in section 3.8.
 
-## 5.3 Short templates on purpose
+## 5.3 Skeletons in the book, full templates in the repository
 
-Each template is just a skeleton of headings, less than a page long (Appendix A, organised by role). Agents fill in clear skeletons well; long templates only produce text nobody reads.
+Appendix A prints only the **heading skeleton** of each template, under a page long, so the whole set can be seen at a glance. Short skeletons are on purpose: agents fill in clear skeletons well. But a skeleton is not precise enough for two agents to write two alike documents, so every template also has a **full version** in the `templates/` folder of the repository (`vi/` and `en/`), which contains:
+
+- **A guide block** at the top: purpose, writer, approver, save location, when to create and update, applicable gate, reference standard, documents to read first, required figures, common mistakes. The agent deletes this block when done.
+- **Guidance for every section**: required or optional, what to write, format, limits, with a short example.
+- **A definition of done**: a checklist that a reviewer or a script can verify.
+
+Copy these files into `docs/templates/` when starting a project (Chapter 3). If the project changes a template, record the change in `process.md`.
 
 ## 5.4 Mandatory front matter
 
@@ -790,9 +799,25 @@ The process document should have a section **"Gaps against the standard"**: for 
 - Choose one language for documentation and one for identifiers, file names and commits (usually English). Record it in the root instruction file.
 - Diagrams are files in the repository (SVG, Mermaid…), not images pasted into chat. The agent draws, renders and reviews them before committing.
 
+## 5.9 Required figures and diagrams
+
+A document of pure text is hard to check and hard to read. For each document type, the register in A.0 names the **required figures**: the SAD must have context, building-block, runtime-sequence and deployment diagrams; the SRS must have a context diagram, a main flow and state diagrams; the data model must have an ERD; the threat model must have a data-flow diagram with trust boundaries; the screen specification must have a mockup of every state; the test report must have result charts. Documents that are only tables (traceability matrix, test cases) need none.
+
+General rules for every figure:
+
+1. **A figure is a file in the repo**: SVG, PNG, or Mermaid source with a rendered copy. No images pasted from chat; no screenshot of a diagram drawn elsewhere.
+2. **Every figure has a number, a caption and is referred to in the text** ("see Figure 3.2"). A figure nobody refers to is removed.
+3. **Readable at A4**: text in the figure is no smaller than caption size, has enough contrast, and a diagram has no more than about 12 boxes (split it otherwise).
+4. **Labels match the document**: module names, entities and IDs in the figure use the document's own terms and IDs.
+5. **Alt text and the source file path** sit right under the figure so another agent can edit it.
+6. **No sensitive data** in screenshots or logs.
+7. The agent **renders and looks at** each figure before committing; checking figures is one item in the definition of done of every template.
+
+If a figure adds nothing to a specific document, the template allows "not applicable" with the reason, but a figure marked required may not be left out.
+
 ## Put it into practice
 
-1. Create `docs/templates/` with the templates in Appendix A.
+1. Create `docs/templates/` by copying `templates/en/` (the full versions of the Appendix A templates).
 2. Add the front-matter rule to the root instruction file.
 3. Define the ID prefixes used in the project.
 4. Have the BA build the traceability matrix; have the PM write the coverage script.
@@ -802,6 +827,7 @@ The process document should have a section **"Gaps against the standard"**: for 
 - [ ] Every document has all five front-matter fields.
 - [ ] Every requirement has an ID, every test case a `ref`, every task a `REQ-`.
 - [ ] Reports are in `docs/<group>/reports/` and follow the naming rule.
+- [ ] Every document has the figures that A.0 requires, as files in the repo, with captions, referred to in the text.
 
 # Chapter 6. Architecture decisions through ADRs and spikes
 
@@ -1638,26 +1664,56 @@ Start small: one root instruction file, five roles, seven steps for features and
 
 # Appendix A. Document templates by role
 
-Each template is a file in `docs/templates/`, named as shown at the top of each section. Templates are skeletons only: agents fill in the content and do not add sections beyond the skeleton unless the reason is written down.
+Each template is a file in `docs/templates/`, copied from the `templates/en/` folder of this repository (named `A<number>-<name>.md`). The sections below are the heading skeleton of each template; the full template file also carries guidance for every section (required or optional, what to write, length, example), the writer, approver, save location, applicable gate, required figures and a definition of done. Agents fill in the content and do not add sections beyond the skeleton unless the reason is written down.
 
-## A.0 Lookup table: role, template, reference standard
+## A.0 Document register: who writes, who approves, where it lives, which figures are required
 
-| Role | Templates | Reference standard |
-|---|---|---|
-| Stakeholder | A.2 Change Request | Change control (PMBOK) |
-| BA | A.3 SRS · A.4 User story · A.5 Traceability matrix | ISO/IEC/IEEE 29148 |
-| Domain expert | A.6 Domain rule specification | ISO/IEC/IEEE 29148 (requirement attributes) |
-| TA | A.7 SAD · A.8 ADR · A.9 Interface contract | ISO/IEC/IEEE 42010, arc42, ADR (Nygard) |
-| Designer | A.10 Screen specification | Platform interface guidelines, WCAG 2.2 |
-| Engineer | A.11 Implementation plan · A.12 Handoff report | – |
-| Reviewer | A.13 Review record | – |
-| Tester | A.14 Test plan · A.15 Test case specification · A.16 Test report · A.17 Defect report | ISO/IEC/IEEE 29119-3, IEEE 829 |
-| Security | A.18 Threat model | STRIDE, OWASP |
-| Data / DBA | A.19 Migration plan | – |
-| SRE | A.20 Runbook · A.21 Postmortem | SRE practice |
-| PM | A.22 Backlog item · A.23 Risk register · A.24 Decision request · A.25 Status report · A.26 Release notes · A.27 Retrospective | PMBOK |
-| PM, Engineer, Tester | A.28 Small-work ticket (levels 0–1) | – |
-| Stakeholder with decision rights, PM | A.29 New role definition | – |
+This table is the official register of every document that has a template. Each row answers five questions: who writes it, who approves it, where it is saved, which template to use, and which figures it must contain. The full templates (guidance per section, examples, definition of done) are in `templates/en/`; the sections below are only the skeletons. Reference standards by role: BA and domain expert (ISO/IEC/IEEE 29148); TA (ISO/IEC/IEEE 42010, arc42, Nygard ADR); Designer (WCAG 2.2); Tester (ISO/IEC/IEEE 29119-3, IEEE 829); Security (STRIDE, OWASP); SRE (SRE practice); PM (PMBOK).
+
+| Document | Template | Writer | Approver | Path (under `docs/`) | Required figures |
+|---|---|---|---|---|---|
+| Change Request | A.2 | Stakeholder (BA, PM add impact) | Decision maker | `01-business-analysis/requests/CR-NNN.md` | Optional: before/after diagram |
+| SRS | A.3 | BA | Stakeholder | `01-business-analysis/srs.md` | Context, use-case or main flow, state diagrams |
+| User story | A.4 | BA | Stakeholder | `01-business-analysis/user-stories.md` | Optional: user flow |
+| Traceability matrix | A.5 | BA | PM | `01-business-analysis/rtm.md` | None (a table) |
+| Domain rule specification | A.6 | Domain expert | Stakeholder | `spec/domain-rules.md` | Optional: decision table |
+| Competitive analysis | A.33 | BA | Stakeholder | `01-business-analysis/competitive-analysis.md` | Comparison matrix, positioning chart |
+| UAT plan and sign-off | A.36 | BA, PM | Stakeholder | `01-business-analysis/uat.md` | UAT scenario flow |
+| SAD | A.7 | TA | PM (stakeholder confirms quality goals) | `02-architecture/sad.md` | Context, building blocks, runtime sequence, deployment (all four) |
+| ADR | A.8 | TA, Engineer | Stakeholder | `02-architecture/adr/ADR-NNN.md` | Optional: chosen option |
+| Interface contract (ICD) | A.9 | TA | PM | `02-architecture/icd-<tên>.md` | Call-flow sequence diagram |
+| Data model | A.35 | Data/DBA | PM (Security approves personal data) | `02-architecture/data-model.md` | ERD |
+| Screen specification | A.10 | Designer | PM | `03-design/screens/<màn>.md` | Mockup of every state, annotated layout |
+| Design tokens | A.34 | Designer | PM (stakeholder approves brand colors) | `03-design/design-tokens.md` | Light/dark swatches, type scale |
+| Project context | A.30 | PM | Stakeholder | `00-overview/context.md` | Context diagram |
+| Project process | A.32 | PM | Stakeholder | `00-overview/process.md` | Seven-step flow, level decision diagram |
+| Master plan | A.31 | PM | Stakeholder | `04-planning/master-plan.md` | Milestone Gantt, dependency graph |
+| Backlog | A.22 | PM | Prioritiser per operating model | `04-planning/backlog.md` | State board |
+| Risk register | A.23 | PM | Project owner | `04-planning/risk-register.md` | Risk heat map |
+| Implementation plan | A.11 | Engineer | PM | `08-implementation/implementation-plan-<task>.md` | Module dependency, new-flow sequence |
+| Handoff report | A.12 | Engineer | – (Tester verifies) | `08-implementation/reports/AAAA-MM-DD-handoff-<chủ đề>-r<N>.md` | Evidence (screenshots, logs) for UI changes |
+| Review record | A.13 | Reviewer | PM | `08-implementation/reports/AAAA-MM-DD-review-<chủ đề>-r<N>.md` | None |
+| Small-work ticket | A.28 | PM, Engineer, Tester | Tester confirms, PM merges | `mô tả PR hoặc 08-implementation/reports/` | Optional |
+| Test plan | A.14 | Tester | PM | `05-quality/test-plan-<milestone>.md` | Test pyramid or environment matrix |
+| Test case specification | A.15 | Tester | PM | `05-quality/test-cases/` | None (a table) |
+| Test report | A.16 | Tester | PM (receives to merge) | `05-quality/reports/AAAA-MM-DD-test-report-<chủ đề>-r<N>.md` | Pass/fail by group, defects by severity |
+| Defect report | A.17 | Tester | PM (sets priority) | `05-quality/reports/AAAA-MM-DD-DEF-NNN-<tóm tắt>.md` | Screenshot or log of the actual result (required for UI defects) |
+| Threat model | A.18 | Security | TA and stakeholder (accepted risk) | `02-architecture/threat-models/TM-NNN-<chủ đề>.md` | Data-flow diagram with trust boundaries |
+| Security review | A.41 | Security | TA (PM for accepted risk) | `05-quality/reports/AAAA-MM-DD-security-review-<chủ đề>.md` | Optional: findings by severity |
+| Migration plan | A.19 | Data/DBA | Data/DBA (human) and SRE | `02-architecture/migrations/MIG-NNN-<chủ đề>.md` | Expand/migrate/contract timeline |
+| Runbook | A.20 | SRE | SRE (human, runbook owner) | `10-operations/runbooks/RB-NNN-<tên>.md` | Decision flowchart of the steps |
+| Postmortem | A.21 | SRE | PM | `10-operations/postmortems/PM-AAAA-MM-DD-<tóm tắt>.md` | Incident timeline, impact graph |
+| SLO | A.38 | SRE | Stakeholder | `10-operations/slo.md` | Error-budget burn or alert-to-SLI map |
+| Capacity plan | A.39 | SRE | PM and TA | `10-operations/capacity-plan.md` | Load vs capacity with headroom line |
+| Decision request | A.24 | PM | Decision maker (stakeholder) | `06-governance/decisions/CD-NNN.md` | Decision flow |
+| Status report | A.25 | PM | – (informs stakeholder) | `06-governance/reports/AAAA-MM-DD-status-report-<kỳ>.md` | Status board + milestone timeline |
+| Release notes | A.26 | PM | Stakeholder | `06-governance/release-notes.md` | Optional: upgrade order |
+| Release plan | A.40 | PM | Stakeholder (production approver) | `06-governance/release-plan.md` | Rollout and rollback flow |
+| Retrospective | A.27 | PM | Stakeholder (if gates, roles or scope change) | `06-governance/retro-<milestone>.md` | Trend chart (optional in the first retro) |
+| User guide | A.37 | BA or Designer | PM | `09-user-guide/user-guide.md` | Annotated screenshot per step (if there is a UI) |
+| New role definition | A.29 | PM | Stakeholder | `<thư mục agent>/<vai>.md + process.md` | Optional |
+
+Paths follow the reference structure in section 3.8; where 3.8 is silent (threat models, migrations, postmortems, status reports) the template proposes a specific subfolder, to be recorded in `process.md`. Figure rules are in section 5.9.
 
 ## A.1 Common front matter
 
@@ -2043,6 +2099,174 @@ Used for levels 0 and 1 (section 4.8). Put it in the PR description; if you don'
 - Trial work:               - Retro review date:   - Verdict: keep / change / drop
 ```
 
+## A.30 Project context — `project-context.md` (PM)
+
+```
+# Project context - <project name>
+## 1. Summary and goal
+## 2. Scope
+## 3. Stakeholders
+## 4. Constraints
+## 5. Success criteria
+## 6. Operating model and conventions
+## 7. Glossary
+## 8. Key documents
+## 9. Open questions
+## Figures
+```
+
+## A.31 Master plan — `master-plan.md` (PM)
+
+```
+# Master plan - <project name>   version: 0.1
+## 1. Vision and measurable success criteria
+## 2. Schedule change log
+## 3. Scope by commitment (MoSCoW)
+## 4. Milestones and completion criteria
+## 5. Work breakdown structure (WBS) and dependencies
+## 6. Estimates and buffer
+## 7. Resource and role plan
+## 8. Budget of tokens and time
+## 9. Quality strategy, NFRs and release gate
+## 10. Cut order and never-cut list
+## 11. Risks
+## 12. Open questions and stakeholder decisions
+## Figures
+```
+
+## A.32 Project process — `process.md` (PM)
+
+```
+# Process - <project name>   version: 0.1
+## 1. Operating model
+## 2. Process levels
+## 3. Seven steps and gates
+## 4. Folder map
+## 5. ID prefixes
+## 6. Roles and RACI
+## 7. Gaps against the standard
+## 8. Added roles log
+## Figures
+```
+
+## A.33 Competitive analysis — `competitive-analysis.md` (BA)
+
+```
+# Competitive analysis: <market/feature area>
+## 1. Scope and legal boundary
+## 2. Products compared
+## 3. Feature and behaviour comparison
+## 4. Strengths, weaknesses, gaps
+## 5. Implications for our scope
+## 6. Open questions
+## Figures
+```
+
+## A.34 Design tokens — `design-tokens.md` (Designer)
+
+```
+# Design tokens - <product>
+## 1. Principles
+## 2. Colour (light and dark) and WCAG 2.2 contrast
+## 3. Typography
+## 4. Spacing
+## 5. Radius
+## 6. Elevation
+## 7. Motion
+## 8. Glossary: Use / Do not use
+## Figures
+```
+
+## A.35 Data model — `data-model.md` (Data/DBA)
+
+```
+# Data model - <system>
+## 1. Scope and conventions
+## 2. Entities
+## 3. Attributes
+## 4. Relations
+## 5. Personal data classification and retention
+## 6. Migration traceability
+## Figures
+```
+
+## A.36 UAT plan and sign-off — `uat.md` (BA, PM)
+
+```
+# UAT: <release/feature>   version: 0.1
+## 1. Scope and objectives
+## 2. Roles and responsibilities
+## 3. Entry criteria
+## 4. Scenarios
+## 5. Exit criteria
+## 6. Sign-off record
+## Figures
+```
+
+## A.37 User guide — `user-guide.md` (BA or Designer)
+
+```
+# User guide - <product>
+## 1. Introduction
+## 2. Common tasks
+## 3. Glossary
+## 4. Getting help
+## Figures
+```
+
+## A.38 SLO — `slo.md` (SRE)
+
+```
+# SLO: <service>   version: 0.1
+## 1. Scope and users
+## 2. SLIs (measures)
+## 3. SLO targets and window
+## 4. Error budget and policy
+## 5. Alerts mapped to the SLO
+## 6. Owner and review
+## Figures
+```
+
+## A.39 Capacity plan — `capacity-plan.md` (SRE)
+
+```
+# Capacity plan: <service>
+## 1. Current load
+## 2. Growth assumptions
+## 3. Headroom
+## 4. Limits
+## 5. Scaling actions
+## 6. Forecast of when limits are reached
+## 7. Review cadence
+## Figures
+```
+
+## A.40 Release plan — `release-plan.md` (PM)
+
+```
+# Release plan - <product> <version>   version: 0.1
+## 1. Scope
+## 2. Go/no-go checklist
+## 3. Rollout
+## 4. Rollback
+## 5. Communications
+## 6. Owners and contacts
+## 7. Outcome
+## Figures
+```
+
+## A.41 Security review — `security-review.md` (Security)
+
+```
+# Security review: <topic>   Commit: <hash>   Code author: <role/session>   Reviewer: Security
+## 1. Scope
+## 2. Checks by OWASP
+## 3. Findings
+## 4. Verdict
+## 5. Accepted risks
+## Figures
+```
+
 # Appendix B. Sample instructions
 
 Use these in the main session. Replace the parts in `< >`. Each instruction states the role, inputs, outputs, gate and limits. For situations without a sample, write your own using the seven parts in section 4.10.
@@ -2387,6 +2611,12 @@ Use it on the first day. Work in order.
 | `docs/02-architecture/sad.md`, `docs/02-architecture/adr/` | TA |
 | `src/` | Engineer |
 | `docs/03-design/` | Designer |
+| `docs/00-overview/context.md`, `process.md` | PM (drafts), stakeholder with decision rights (approves) |
+| `docs/02-architecture/data-model.md`, `migrations/` | Data/DBA |
+| `docs/02-architecture/threat-models/` | Security |
+| `docs/10-operations/` (runbooks, postmortems, SLO, capacity plan) | SRE |
+| `docs/01-business-analysis/competitive-analysis.md`, `uat.md` | BA |
+| `docs/09-user-guide/` | BA or Designer |
 | `docs/<group>/reports/` | The role writing the report |
 
 # Appendix F. Glossary

@@ -33,7 +33,7 @@ This handbook shows how to run a software project with AI agents organised like 
 | II. Operating the team | 3. Getting started · 4. The delegation process, quality gates, fast lane, scoring · 5. Documents as shared memory · 6. ADRs and spikes · 7. Tests before code · 8. Planning and scope · 9. Interface design · 10. A complete example |
 | III. Discipline and improvement | 11. Boundaries · 12. Operating cadence · 13. Common mistakes |
 | IV. Scaling to SaaS and large systems | 14. Expanding the team · 15. Observability, SLOs, incidents · 16. Security by design · 17. Data and migrations · 18. Architecture · 19. Safe releases · 20. Working safely with agents · 21. Measuring the process |
-| Appendices | A. 29 document templates by role · B. Sample delegation instructions · C. Agent definitions · D. Day-one checklist · E. Gates and golden rules · F. Glossary · G. References and related work · H. Validation results |
+| Appendices | A. Document register and 40 templates by role · B. Sample delegation instructions · C. Agent definitions · D. Day-one checklist · E. Gates and golden rules · F. Glossary · G. References and related work · H. Validation results |
 
 ### Validation
 
@@ -84,6 +84,7 @@ book/
   img/en/, img/vi/  Figures used in the book
   audit.py          Cross-reference check
   audit2.py         Edition parity check
+templates/          40 full document templates, one file each (vi/, en/)
 slides/             Slide decks (PDF)
 dist/               The book as PDF and Word, both editions
 ```

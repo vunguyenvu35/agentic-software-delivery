@@ -722,24 +722,31 @@ Mỗi loại tài liệu nên bám một chuẩn mà agent đã biết rõ. Bạ
 
 | Vai | Tài liệu sở hữu | Mẫu (Phụ lục A) |
 |---|---|---|
-| Stakeholder (người ra yêu cầu) | Change Request; quyết định trên phiếu CD | A.2, A.24 (phần quyết định) |
-| BA | SRS, user story, ma trận truy vết, phân tích đối thủ | A.3, A.4, A.5 |
+| Stakeholder (người ra yêu cầu) | Change Request; quyết định trên phiếu CD; duyệt SRS, ADR, SLO, kế hoạch phát hành; ký UAT | A.2, A.24 (phần quyết định), A.36 (phần ký) |
+| BA | SRS, user story, ma trận truy vết, phân tích đối thủ, kế hoạch UAT | A.3, A.4, A.5, A.33, A.36 |
 | Chuyên gia miền | Đặc tả quy tắc miền | A.6 |
 | TA | SAD, ADR, hợp đồng giao diện | A.7, A.8, A.9 |
-| Designer | Design token, mockup, đặc tả màn hình | A.10 |
+| Designer | Design token, mockup, đặc tả màn hình | A.34, A.10 |
 | Engineer | Kế hoạch cài đặt, báo cáo bàn giao, kết quả spike (trong ADR) | A.11, A.12 |
 | Reviewer | Biên bản review | A.13 |
 | Tester | Kế hoạch test, đặc tả ca test, báo cáo kiểm thử, báo cáo lỗi | A.14–A.17 |
-| Security | Threat model, báo cáo rà bảo mật | A.18 |
-| Data / DBA | Kế hoạch migration | A.19 |
-| SRE | Runbook, postmortem, SLO, kế hoạch dung lượng | A.20, A.21 |
-| PM | Kế hoạch tổng, backlog, sổ rủi ro, phiếu xin quyết định, báo cáo tiến độ, ghi chú phát hành, retro | A.22–A.27 |
+| Security | Threat model, báo cáo rà bảo mật | A.18, A.41 |
+| Data / DBA | Mô hình dữ liệu, kế hoạch migration | A.35, A.19 |
+| SRE | Runbook, postmortem, SLO, kế hoạch dung lượng | A.20, A.21, A.38, A.39 |
+| PM | Bối cảnh dự án, quy trình, kế hoạch tổng, backlog, sổ rủi ro, phiếu xin quyết định, báo cáo tiến độ, kế hoạch phát hành, ghi chú phát hành, retro, phiếu việc nhỏ, định nghĩa vai mới | A.30–A.32, A.22–A.27, A.40, A.28, A.29 |
+| Technical writer (nếu có; không thì BA hoặc Designer) | Hướng dẫn sử dụng | A.37 |
 
-Thư mục đặt các tài liệu này: xem cấu trúc tham khảo ở mục 3.8.
+Cột người duyệt, đường dẫn và hình bắt buộc của từng tài liệu nằm trong sổ đăng ký ở mục A.0. Thư mục đặt các tài liệu: xem cấu trúc tham khảo ở mục 3.8.
 
-## 5.3 Mẫu ngắn là cố ý
+## 5.3 Khung trong sách, mẫu đầy đủ trong kho
 
-Mỗi mẫu chỉ là bộ khung tiêu đề, dài chưa tới một trang (Phụ lục A, sắp theo vai). Agent điền tốt khi khung rõ; mẫu dài chỉ sinh chữ thừa mà không ai đọc.
+Phụ lục A chỉ in **khung tiêu đề** của mỗi mẫu, dài chưa tới một trang, để dễ nhìn toàn cảnh. Khung ngắn là cố ý: agent điền tốt khi khung rõ. Nhưng khung thì chưa đủ chính xác để hai agent viết ra hai tài liệu giống nhau, nên mỗi mẫu có thêm **bản đầy đủ** trong thư mục `templates/` của kho (`vi/` và `en/`), gồm:
+
+- **Khối hướng dẫn** đầu file: mục đích, người viết, người duyệt, nơi lưu, khi nào tạo và cập nhật, cổng áp dụng, chuẩn tham chiếu, tài liệu phải đọc trước, hình bắt buộc, lỗi thường gặp. Agent xóa khối này khi điền xong.
+- **Hướng dẫn từng mục**: bắt buộc hay tùy chọn, viết gì, định dạng, giới hạn, kèm ví dụ ngắn.
+- **Điều kiện hoàn thành**: danh sách kiểm mà người duyệt hoặc script kiểm được.
+
+Sao các file này vào `docs/templates/` khi khởi động dự án (Chương 3). Nếu dự án sửa mẫu, ghi thay đổi vào `process.md`.
 
 ## 5.4 Front-matter bắt buộc
 
@@ -789,9 +796,25 @@ Tài liệu quy trình nên có mục **"Việc còn thiếu so với chuẩn"**
 - Chọn một ngôn ngữ cho tài liệu (ví dụ tiếng Việt) và một cho định danh, tên file, commit (thường tiếng Anh). Ghi vào file chỉ dẫn gốc.
 - Sơ đồ là file trong repo (SVG, Mermaid…), không phải ảnh dán trong chat. Agent vẽ, render xem lại, rồi mới commit.
 
+## 5.9 Hình và sơ đồ bắt buộc
+
+Tài liệu toàn chữ khó kiểm và khó đọc. Với mỗi loại tài liệu, sổ đăng ký ở A.0 nêu rõ **hình bắt buộc**: SAD phải có sơ đồ bối cảnh, khối xây dựng, trình tự runtime và triển khai; SRS phải có sơ đồ ngữ cảnh, luồng chính và trạng thái; mô hình dữ liệu phải có ERD; threat model phải có sơ đồ luồng dữ liệu với ranh giới tin cậy; đặc tả màn hình phải có mockup mọi trạng thái; báo cáo kiểm thử phải có biểu đồ kết quả. Tài liệu chỉ là bảng (ma trận truy vết, ca test) thì không bắt buộc.
+
+Quy tắc chung cho mọi hình:
+
+1. **Hình là file trong repo**: SVG, PNG, hoặc nguồn Mermaid kèm bản render. Không dán ảnh từ chat; không chụp màn hình một sơ đồ vẽ ở nơi khác.
+2. **Mỗi hình có số, chú thích và được nhắc trong văn bản** ("xem Hình 3.2"). Hình không được nhắc thì bỏ.
+3. **Đọc rõ ở khổ A4**: chữ trong hình không nhỏ hơn cỡ chữ chú thích, đủ tương phản, không quá khoảng 12 hộp mỗi sơ đồ (nhiều hơn thì tách).
+4. **Nhãn khớp tài liệu**: tên module, thực thể, ID trong hình dùng đúng thuật ngữ và ID của tài liệu.
+5. **Có alt text và đường dẫn file nguồn** ngay dưới hình, để agent khác sửa được.
+6. **Không có dữ liệu nhạy cảm** trong ảnh chụp màn hình hay log.
+7. Agent vẽ xong phải **render và xem lại** trước khi commit; người duyệt kiểm hình là một mục trong điều kiện hoàn thành của mỗi mẫu.
+
+Nếu một hình không có gì để thêm cho một tài liệu cụ thể, mẫu cho phép ghi "không áp dụng" kèm lý do, nhưng với hình đánh dấu bắt buộc thì không được bỏ trống.
+
 ## Triển khai
 
-1. Tạo `docs/templates/` với các mẫu ở Phụ lục A.
+1. Tạo `docs/templates/` bằng cách sao `templates/vi/` (bản đầy đủ của các mẫu ở Phụ lục A).
 2. Thêm quy tắc front-matter vào file chỉ dẫn gốc.
 3. Định nghĩa các tiền tố ID dùng trong dự án.
 4. Giao BA dựng ma trận truy vết; giao PM viết script kiểm phủ.
@@ -801,6 +824,7 @@ Tài liệu quy trình nên có mục **"Việc còn thiếu so với chuẩn"**
 - [ ] Mọi tài liệu có front-matter đủ năm trường.
 - [ ] Mọi yêu cầu có ID, mọi ca test có `ref`, mọi task có `REQ-`.
 - [ ] Báo cáo nằm trong `docs/<nhóm>/reports/` đúng quy tắc tên.
+- [ ] Mỗi tài liệu có đủ hình bắt buộc theo A.0, là file trong repo, có chú thích và được nhắc trong văn bản.
 
 # Chương 6. Quyết định kiến trúc bằng ADR và spike
 
@@ -1637,26 +1661,56 @@ Hãy bắt đầu nhỏ: một file chỉ dẫn gốc, năm vai, bảy bước c
 
 # Phụ lục A. Bộ mẫu tài liệu theo vai
 
-Mỗi mẫu là một file trong `docs/templates/`, đặt tên như ghi ở đầu mỗi mục. Mẫu chỉ là bộ khung: agent điền nội dung, không thêm mục ngoài khung trừ khi có lý do ghi rõ.
+Mỗi mẫu là một file trong `docs/templates/`, sao từ thư mục `templates/vi/` của kho này (tên `A<số>-<tên>.md`). Phần dưới là khung tiêu đề của từng mẫu; file mẫu đầy đủ còn có hướng dẫn cho từng mục (bắt buộc hay tùy chọn, viết gì, độ dài, ví dụ), người viết, người duyệt, nơi lưu, cổng áp dụng, hình bắt buộc và điều kiện hoàn thành. Agent điền nội dung, không thêm mục ngoài khung trừ khi có lý do ghi rõ.
 
-## A.0 Bảng tra: vai, mẫu, chuẩn tham chiếu
+## A.0 Danh mục tài liệu: ai viết, ai duyệt, lưu ở đâu, hình nào bắt buộc
 
-| Vai | Mẫu | Chuẩn tham chiếu |
-|---|---|---|
-| Stakeholder | A.2 Change Request | Kiểm soát thay đổi (PMBOK) |
-| BA | A.3 SRS · A.4 User story · A.5 Ma trận truy vết | ISO/IEC/IEEE 29148 |
-| Chuyên gia miền | A.6 Đặc tả quy tắc miền | ISO/IEC/IEEE 29148 (thuộc tính yêu cầu) |
-| TA | A.7 SAD · A.8 ADR · A.9 Hợp đồng giao diện | ISO/IEC/IEEE 42010, arc42, ADR (Nygard) |
-| Designer | A.10 Đặc tả màn hình | Hướng dẫn giao diện của nền tảng, WCAG 2.2 |
-| Engineer | A.11 Kế hoạch cài đặt · A.12 Báo cáo bàn giao | – |
-| Reviewer | A.13 Biên bản review | – |
-| Tester | A.14 Kế hoạch test · A.15 Đặc tả ca test · A.16 Báo cáo kiểm thử · A.17 Báo cáo lỗi | ISO/IEC/IEEE 29119-3, IEEE 829 |
-| Security | A.18 Threat model | STRIDE, OWASP |
-| Data / DBA | A.19 Kế hoạch migration | – |
-| SRE | A.20 Runbook · A.21 Postmortem | Thực hành SRE |
-| PM | A.22 Mục backlog · A.23 Sổ rủi ro · A.24 Phiếu xin quyết định · A.25 Báo cáo tiến độ · A.26 Ghi chú phát hành · A.27 Retro | PMBOK |
-| PM, Engineer, Tester | A.28 Phiếu việc nhỏ (mức 0–1) | – |
-| Stakeholder có quyền quyết định, PM | A.29 Định nghĩa vai mới | – |
+Bảng này là sổ đăng ký chính thức của mọi tài liệu có mẫu. Mỗi dòng trả lời năm câu hỏi: ai viết, ai duyệt, lưu ở đâu, dùng mẫu nào, và phải có hình gì. Bản mẫu đầy đủ (hướng dẫn từng mục, ví dụ, điều kiện hoàn thành) nằm trong `templates/vi/`; dưới đây chỉ là khung. Chuẩn tham chiếu theo vai: BA, chuyên gia miền (ISO/IEC/IEEE 29148); TA (ISO/IEC/IEEE 42010, arc42, ADR của Nygard); Designer (WCAG 2.2); Tester (ISO/IEC/IEEE 29119-3, IEEE 829); Security (STRIDE, OWASP); SRE (thực hành SRE); PM (PMBOK).
+
+| Tài liệu | Mẫu | Vai viết | Người duyệt | Đường dẫn (trong `docs/`) | Hình bắt buộc |
+|---|---|---|---|---|---|
+| Change Request | A.2 | Stakeholder (BA, PM điền tác động) | Người quyết định | `01-business-analysis/requests/CR-NNN.md` | Tùy chọn: sơ đồ trước/sau |
+| SRS | A.3 | BA | Stakeholder | `01-business-analysis/srs.md` | Sơ đồ ngữ cảnh, use-case/luồng chính, trạng thái |
+| User story | A.4 | BA | Stakeholder | `01-business-analysis/user-stories.md` | Tùy chọn: luồng người dùng |
+| Ma trận truy vết | A.5 | BA | PM | `01-business-analysis/rtm.md` | Không (là bảng) |
+| Đặc tả quy tắc miền | A.6 | Chuyên gia miền | Stakeholder | `spec/domain-rules.md` | Tùy chọn: bảng quyết định |
+| Phân tích đối thủ | A.33 | BA | Stakeholder | `01-business-analysis/competitive-analysis.md` | Ma trận so sánh, biểu đồ định vị |
+| Kế hoạch và biên bản UAT | A.36 | BA, PM | Stakeholder | `01-business-analysis/uat.md` | Luồng kịch bản UAT |
+| SAD | A.7 | TA | PM (stakeholder xác nhận mục tiêu chất lượng) | `02-architecture/sad.md` | Bối cảnh, khối xây dựng, trình tự runtime, triển khai (đủ bốn) |
+| ADR | A.8 | TA, Engineer | Stakeholder | `02-architecture/adr/ADR-NNN.md` | Tùy chọn: phương án được chọn |
+| Hợp đồng giao diện (ICD) | A.9 | TA | PM | `02-architecture/icd-<tên>.md` | Sơ đồ trình tự luồng gọi |
+| Mô hình dữ liệu | A.35 | Data/DBA | PM (Security duyệt dữ liệu cá nhân) | `02-architecture/data-model.md` | ERD |
+| Đặc tả màn hình | A.10 | Designer | PM | `03-design/screens/<màn>.md` | Mockup mọi trạng thái, bố cục có chú thích |
+| Design token | A.34 | Designer | PM (stakeholder duyệt màu thương hiệu) | `03-design/design-tokens.md` | Bảng màu sáng/tối, thang chữ |
+| Bối cảnh dự án | A.30 | PM | Stakeholder | `00-overview/context.md` | Sơ đồ ngữ cảnh |
+| Quy trình dự án | A.32 | PM | Stakeholder | `00-overview/process.md` | Luồng bảy bước, sơ đồ chọn mức |
+| Kế hoạch tổng | A.31 | PM | Stakeholder | `04-planning/master-plan.md` | Gantt milestone, đồ thị phụ thuộc |
+| Backlog | A.22 | PM | Người ưu tiên theo mô hình vận hành | `04-planning/backlog.md` | Bảng trạng thái (board) |
+| Sổ rủi ro | A.23 | PM | Chủ dự án | `04-planning/risk-register.md` | Bản đồ nhiệt rủi ro |
+| Kế hoạch cài đặt | A.11 | Engineer | PM | `08-implementation/implementation-plan-<task>.md` | Module/phụ thuộc, trình tự luồng mới |
+| Báo cáo bàn giao | A.12 | Engineer | – (Tester kiểm) | `08-implementation/reports/AAAA-MM-DD-handoff-<chủ đề>-r<N>.md` | Bằng chứng (ảnh chụp, log) cho thay đổi giao diện |
+| Biên bản review | A.13 | Reviewer | PM | `08-implementation/reports/AAAA-MM-DD-review-<chủ đề>-r<N>.md` | Không |
+| Phiếu việc nhỏ | A.28 | PM, Engineer, Tester | Tester xác nhận, PM merge | `mô tả PR hoặc 08-implementation/reports/` | Tùy chọn |
+| Kế hoạch test | A.14 | Tester | PM | `05-quality/test-plan-<milestone>.md` | Kim tự tháp test hoặc ma trận môi trường |
+| Đặc tả ca test | A.15 | Tester | PM | `05-quality/test-cases/` | Không (là bảng) |
+| Báo cáo kiểm thử | A.16 | Tester | PM (nhận để merge) | `05-quality/reports/AAAA-MM-DD-test-report-<chủ đề>-r<N>.md` | Biểu đồ đạt/lỗi theo nhóm, lỗi theo mức độ |
+| Báo cáo lỗi | A.17 | Tester | PM (đặt ưu tiên) | `05-quality/reports/AAAA-MM-DD-DEF-NNN-<tóm tắt>.md` | Ảnh chụp/log kết quả thực tế (bắt buộc với lỗi giao diện) |
+| Threat model | A.18 | Security | TA và stakeholder (rủi ro chấp nhận) | `02-architecture/threat-models/TM-NNN-<chủ đề>.md` | DFD có ranh giới tin cậy |
+| Báo cáo rà bảo mật | A.41 | Security | TA (PM cho rủi ro chấp nhận) | `05-quality/reports/AAAA-MM-DD-security-review-<chủ đề>.md` | Tùy chọn: lỗi theo mức độ |
+| Kế hoạch migration | A.19 | Data/DBA | Data/DBA (người) và SRE | `02-architecture/migrations/MIG-NNN-<chủ đề>.md` | Dòng thời gian expand/migrate/contract |
+| Runbook | A.20 | SRE | SRE (người, chủ runbook) | `10-operations/runbooks/RB-NNN-<tên>.md` | Lưu đồ quyết định các bước xử lý |
+| Postmortem | A.21 | SRE | PM | `10-operations/postmortems/PM-AAAA-MM-DD-<tóm tắt>.md` | Dòng thời gian sự cố, đồ thị ảnh hưởng |
+| SLO | A.38 | SRE | Stakeholder | `10-operations/slo.md` | Đốt ngân sách lỗi hoặc ánh xạ cảnh báo-SLI |
+| Kế hoạch dung lượng | A.39 | SRE | PM và TA | `10-operations/capacity-plan.md` | Tải so với dung lượng, đường headroom |
+| Phiếu xin quyết định | A.24 | PM | Người quyết định (stakeholder) | `06-governance/decisions/CD-NNN.md` | Luồng quyết định |
+| Báo cáo tiến độ | A.25 | PM | – (báo cho stakeholder) | `06-governance/reports/AAAA-MM-DD-status-report-<kỳ>.md` | Bảng tình trạng + timeline milestone |
+| Ghi chú phát hành | A.26 | PM | Stakeholder | `06-governance/release-notes.md` | Tùy chọn: thứ tự nâng cấp |
+| Kế hoạch phát hành | A.40 | PM | Stakeholder (duyệt production) | `06-governance/release-plan.md` | Luồng rollout và rollback |
+| Retro | A.27 | PM | Stakeholder (nếu đổi cổng/vai/phạm vi) | `06-governance/retro-<milestone>.md` | Biểu đồ xu hướng (tùy chọn ở retro đầu) |
+| Hướng dẫn sử dụng | A.37 | BA hoặc Designer | PM | `09-user-guide/user-guide.md` | Ảnh chụp có chú thích mỗi bước (nếu có giao diện) |
+| Định nghĩa vai mới | A.29 | PM | Stakeholder | `<thư mục agent>/<vai>.md + process.md` | Tùy chọn |
+
+Đường dẫn theo cấu trúc tham khảo ở mục 3.8; nơi nào mục 3.8 chưa nêu (threat model, migration, postmortem, báo cáo tiến độ) thì mẫu đề xuất thư mục con cụ thể, ghi lại vào `process.md`. Quy tắc về hình ở mục 5.9.
 
 ## A.1 Front-matter chung
 
@@ -2042,6 +2096,174 @@ Dùng cho mức 0 và mức 1 (mục 4.8). Đặt trong mô tả PR; nếu khôn
 - Việc chạy thử:            - Ngày rà ở retro:   - Kết luận: giữ / sửa / bỏ
 ```
 
+## A.30 Bối cảnh dự án — `project-context.md` (PM)
+
+```
+# Bối cảnh dự án — <tên dự án>
+## 1. Tóm tắt và mục tiêu
+## 2. Phạm vi
+## 3. Stakeholder
+## 4. Ràng buộc
+## 5. Tiêu chí thành công
+## 6. Mô hình vận hành và quy ước
+## 7. Thuật ngữ
+## 8. Tài liệu chính
+## 9. Câu hỏi mở
+## Hình / sơ đồ
+```
+
+## A.31 Kế hoạch tổng — `master-plan.md` (PM)
+
+```
+# Kế hoạch tổng — <tên dự án>   version: 0.1
+## 1. Tầm nhìn và chỉ số thành công đo được
+## 2. Nhật ký thay đổi lịch
+## 3. Phạm vi theo mức cam kết (MoSCoW)
+## 4. Milestone và tiêu chí xong
+## 5. Cấu trúc phân rã công việc (WBS) và phụ thuộc
+## 6. Ước lượng và đệm
+## 7. Kế hoạch nguồn lực và vai trò
+## 8. Ngân sách token và thời gian
+## 9. Chiến lược chất lượng, NFR và cổng phát hành
+## 10. Thứ tự cắt và danh sách không bao giờ cắt
+## 11. Rủi ro
+## 12. Câu hỏi mở và việc cần stakeholder quyết
+## Hình / sơ đồ
+```
+
+## A.32 Quy trình dự án — `process.md` (PM)
+
+```
+# Quy trình — <tên dự án>   version: 0.1
+## 1. Mô hình vận hành
+## 2. Các mức quy trình
+## 3. Bảy bước và cổng
+## 4. Bản đồ thư mục
+## 5. Tiền tố ID
+## 6. Vai và RACI
+## 7. Việc còn thiếu so với chuẩn
+## 8. Nhật ký vai đã thêm
+## Hình / sơ đồ
+```
+
+## A.33 Phân tích đối thủ — `competitive-analysis.md` (BA)
+
+```
+# Phân tích đối thủ: <thị trường/mảng tính năng>
+## 1. Phạm vi và ranh giới pháp lý
+## 2. Các sản phẩm được so sánh
+## 3. So sánh tính năng và hành vi
+## 4. Điểm mạnh, điểm yếu, khoảng trống
+## 5. Hệ quả cho phạm vi của ta
+## 6. Câu hỏi mở
+## Hình / sơ đồ
+```
+
+## A.34 Design token — `design-tokens.md` (Designer)
+
+```
+# Design token — <sản phẩm>
+## 1. Nguyên tắc
+## 2. Màu (sáng và tối) và tương phản WCAG 2.2
+## 3. Kiểu chữ
+## 4. Khoảng cách
+## 5. Bo góc
+## 6. Độ nổi (đổ bóng)
+## 7. Chuyển động
+## 8. Thuật ngữ Dùng / Không dùng
+## Hình / sơ đồ
+```
+
+## A.35 Mô hình dữ liệu — `data-model.md` (Data/DBA)
+
+```
+# Mô hình dữ liệu — <hệ thống>
+## 1. Phạm vi và nguyên tắc
+## 2. Thực thể
+## 3. Thuộc tính
+## 4. Quan hệ
+## 5. Phân loại dữ liệu cá nhân, thời hạn lưu
+## 6. Truy vết migration
+## Hình / sơ đồ
+```
+
+## A.36 Kế hoạch và biên bản UAT — `uat.md` (BA, PM)
+
+```
+# UAT: <bản phát hành/tính năng>   version: 0.1
+## 1. Phạm vi và mục tiêu
+## 2. Vai trò và trách nhiệm
+## 3. Tiêu chí vào
+## 4. Kịch bản
+## 5. Tiêu chí thoát
+## 6. Biên bản ký duyệt
+## Hình / sơ đồ
+```
+
+## A.37 Hướng dẫn sử dụng — `user-guide.md` (BA hoặc Designer)
+
+```
+# Hướng dẫn sử dụng — <sản phẩm>
+## 1. Giới thiệu
+## 2. Các việc thường làm
+## 3. Thuật ngữ
+## 4. Nhận trợ giúp
+## Hình / sơ đồ
+```
+
+## A.38 SLO — `slo.md` (SRE)
+
+```
+# SLO — <dịch vụ>   version: 0.1
+## 1. Phạm vi và người dùng
+## 2. SLI (số đo)
+## 3. Mục tiêu SLO và cửa sổ
+## 4. Ngân sách lỗi và chính sách
+## 5. Cảnh báo ánh xạ tới SLO
+## 6. Chủ sở hữu và rà soát
+## Hình / sơ đồ
+```
+
+## A.39 Kế hoạch dung lượng — `capacity-plan.md` (SRE)
+
+```
+# Kế hoạch dung lượng — <dịch vụ>
+## 1. Tải hiện tại
+## 2. Giả định tăng trưởng
+## 3. Headroom
+## 4. Giới hạn
+## 5. Hành động mở rộng
+## 6. Dự báo thời điểm chạm giới hạn
+## 7. Chu kỳ rà soát
+## Hình / sơ đồ
+```
+
+## A.40 Kế hoạch phát hành — `release-plan.md` (PM)
+
+```
+# Kế hoạch phát hành — <sản phẩm> <phiên bản>   version: 0.1
+## 1. Phạm vi
+## 2. Checklist go/no-go
+## 3. Triển khai
+## 4. Rollback
+## 5. Truyền thông
+## 6. Người phụ trách và liên hệ
+## 7. Kết quả
+## Hình / sơ đồ
+```
+
+## A.41 Báo cáo rà bảo mật — `security-review.md` (Security)
+
+```
+# Rà bảo mật — <chủ-đề>   Commit: <hash>   Người viết mã: <vai/phiên>   Người rà: Security
+## 1. Phạm vi
+## 2. Kiểm tra theo OWASP
+## 3. Phát hiện
+## 4. Kết luận
+## 5. Rủi ro chấp nhận
+## Hình / sơ đồ
+```
+
 # Phụ lục B. Câu giao việc mẫu
 
 Các câu dưới đây dùng trong phiên chính. Thay phần trong `< >`. Mỗi câu nêu vai, đầu vào, đầu ra, cổng và giới hạn. Gặp tình huống không có mẫu thì tự viết theo bảy phần ở mục 4.10.
@@ -2382,6 +2604,12 @@ Dùng trong ngày đầu tiên. Làm theo thứ tự.
 | `docs/02-architecture/sad.md`, `docs/02-architecture/adr/` | TA |
 | `src/` | Engineer |
 | `docs/03-design/` | Designer |
+| `docs/00-overview/context.md`, `process.md` | PM (soạn), stakeholder có quyền quyết định (duyệt) |
+| `docs/02-architecture/data-model.md`, `migrations/` | Data/DBA |
+| `docs/02-architecture/threat-models/` | Security |
+| `docs/10-operations/` (runbook, postmortem, SLO, kế hoạch dung lượng) | SRE |
+| `docs/01-business-analysis/competitive-analysis.md`, `uat.md` | BA |
+| `docs/09-user-guide/` | BA hoặc Designer |
 | `docs/<nhóm>/reports/` | Vai viết báo cáo |
 
 # Phụ lục F. Thuật ngữ

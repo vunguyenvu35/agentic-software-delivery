@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- New `templates/` folder (`vi/`, `en/`): 40 full, copy-ready document templates. Each has front matter, a guide block (purpose, writer, approver, save path, when to create and update, gate, standard, inputs, required figures, anti-patterns), per-section guidance with examples, and a definition of done.
+- 12 new templates for documents the book already named but had no template for: project context (A.30), master plan (A.31), process (A.32), competitive analysis (A.33), design tokens (A.34), data model (A.35), UAT plan and sign-off (A.36), user guide (A.37), SLO (A.38), capacity plan (A.39), release plan (A.40), security review (A.41).
+- Appendix A.0 is now a document register: for every document, who writes it, who approves it, where it is saved, which template, and which figures are required.
+- New section 5.3 (skeletons in the book, full templates in the repo) and 5.9 (required figures and diagrams: files in the repo, caption, referenced in text, readable at A4, no sensitive data, rendered before commit).
+- Sections 2.1, 5.2, Appendix E.3 updated; A.30 to A.41 skeletons added to Appendix A.
+
 ## v1.1.0 — 2026-12-10
 
 - Tool-agnostic wording: the root instruction file is called `AGENTS.md` and agent definitions live in `<agents folder>/`; Claude Code, Codex CLI, Gemini CLI and Cursor are named only as examples.

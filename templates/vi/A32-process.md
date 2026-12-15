@@ -1,0 +1,107 @@
+---
+id: DOC-PROCESS
+status: draft             # draft / review / approved
+date: AAAA-MM-DD
+author-role: PM
+sources: <quy trình stakeholder đã thống nhất ngày nào, chương 3, 4, 5 của sách, ISO/IEC/IEEE 29148 v.v.>
+links: <DOC-CONTEXT, DOC-MASTER-PLAN, ADR-NNN cho vai đã thêm>
+version: 0.1
+---
+
+<!-- HƯỚNG DẪN MẪU (xóa khối này khi hoàn thành)
+Mục đích: chốt cách dự án vận hành (mô hình, mức, cổng, thư mục, ID, vai) để agent không phải đoán quy trình và PM thấy được chỗ còn thiếu.
+Người viết: PM. Người duyệt: stakeholder có quyền quyết định. Người góp ý (C): BA, TA, Tester, Engineer.
+Lưu tại: docs/00-overview/process.md (một file; tăng `version` mỗi lần thay đổi được duyệt).
+Tạo khi: trước yêu cầu đầu tiên, cùng với AGENTS.md. Cập nhật khi: mô hình, cổng, điều kiện mức, thư mục, tiền tố ID hoặc vai đổi; bảng khoảng trống mỗi milestone.
+Cổng: cần có trước khi hạng mục nào thành "Selected"; mọi cổng trong E.1 kiểm theo quy tắc ghi ở đây. Cần status approved.
+Hình (bắt buộc): (1) sơ đồ luồng bảy bước kèm vai và cổng, (2) sơ đồ chọn mức (điều kiện nâng mức tới mức 0/1/2, đường nhanh). Sơ đồ là file SVG hoặc Mermaid trong repo, được render và kiểm trước khi commit.
+Chuẩn: PMBOK (điều chỉnh quy trình); bảng khoảng trống theo mục 5.7.
+Đầu vào: AGENTS.md, docs/00-overview/context.md, chương 2-5 và E.1 của sách. Độ dài: 90-110 dòng; điều chỉnh, không viết lại sách.
+Lỗi hay gặp: (1) Chép sách mà không đổi tên vai, cổng, đường dẫn cho khớp dự án. (2) Bảng khoảng trống ghi mọi thứ là "Hiện có" mà không nêu file. (3) Thêm vai mà không ghi vào mục 8. (4) Cổng mô tả bằng cảm nhận ("trông ổn") thay vì điều kiện kiểm được.
+-->
+
+# Quy trình — <tên dự án>   version: 0.1
+
+## 1. Mô hình vận hành
+<!-- [Bắt buộc] Điền đủ mọi dòng; PM không được tự đoán (mục 3.2). -->
+- Phát triển: <Scrum sprint 2 tuần | Kanban WIP=3 | theo milestone>; ưu tiên do <PO/chủ dự án> đặt.
+- Lỗi và vận hành: <Kanban/SLA>; việc chặn chen ngay, báo <người>.
+- Yêu cầu mới: PM phân loại, BA phân tích, vào backlog trạng thái "New"; chỉ làm hạng mục ở trạng thái "Selected".
+- Chen việc giữa chu kỳ: <không bao giờ | chỉ việc chặn | qua PM + chủ dự án>.
+- Nhịp làm việc: <planning/review/retro hoặc báo cáo tuần vào thứ X>.
+
+## 2. Các mức quy trình
+<!-- [Bắt buộc] Giữ ba mức và danh sách nâng mức; chỉnh con số (phút, dòng, file) theo dự án. -->
+| Mức | Ví dụ | Điều kiện | Luồng | Tài liệu |
+|---|---|---|---|---|
+| 0 Sửa nhanh | Lỗi chính tả, cấu hình không đổi hành vi | Dưới 30 phút; không ảnh hưởng hành vi, bảo mật, dữ liệu, API | Engineer, Tester, PM merge | Phiếu A28 + 1 dòng backlog |
+| 1 Việc nhỏ | Lỗi minor, chỉnh nhỏ | Nửa ngày; hành vi mô tả trong 1-3 câu | PM viết tiêu chí, Engineer viết test trước, Tester, PM merge | Phiếu A28 |
+| 2 Tính năng | Mọi việc còn lại | Cỡ M hoặc L, hoặc có điều kiện nâng mức | Bảy bước | Bộ tài liệu đầy đủ theo vai |
+
+Nâng lên mức 2 khi: đụng xác thực, phân quyền, thanh toán, dữ liệu cá nhân hoặc bí mật; đổi schema, migration, API, ABI hoặc định dạng lưu; đổi mặc định người dùng thấy hoặc cần stakeholder quyết; tiêu chí không viết được trong 1-3 câu; ước lượng vượt mức hoặc FAIL lần hai.
+Đường nhanh (mức 0): <đường dẫn cho phép, số dòng và file tối đa, danh sách loại file cho phép>. Bảng điểm (mục 4.12): <có dùng / không dùng>.
+
+## 3. Bảy bước và cổng
+<!-- [Bắt buộc] Mỗi bước một dòng; mỗi cổng là điều kiện script hoặc người rà kiểm được. Điều chỉnh từ mục 4.1 và E.1. -->
+| # | Vai | Tạo ra | Cổng sang bước sau (kiểm được) |
+|---|---|---|---|
+| 1 | BA | SRS, user story, RTM | SRS `approved`; mỗi REQ có tiêu chí chấp nhận |
+| 4 | Tester | Báo cáo test | PASS: 0 blocker/major, báo cáo đã lưu |
+
+Quy tắc: mọi thay đổi đi qua nhánh; chỉ PM merge; main luôn xanh; báo cáo ở `docs/<nhóm>/reports/` đặt tên `AAAA-MM-DD-<loại>-<chủ đề>.md`. Ngoại lệ quy tắc nhánh: <yêu cầu quyết định do stakeholder trả lời; cập nhật backlog do PM>.
+
+## 4. Bản đồ thư mục
+<!-- [Bắt buộc] Mỗi loại tài liệu một chỗ cố định; ghi thư mục đã đổi tên hoặc thêm (ví dụ 07-<tùy chỉnh>). -->
+| Thư mục | Tài liệu chính | Vai sở hữu | Mẫu |
+|---|---|---|---|
+| `docs/00-overview/` | context.md, process.md, thuật ngữ | PM | A30, A32 |
+| `docs/04-planning/` | master-plan.md, backlog.md, sổ rủi ro | PM | A22, A23, A31 |
+
+## 5. Tiền tố ID
+<!-- [Bắt buộc] Giữ tiền tố của sách; không thêm tiền tố mới nếu chưa có quyết định ghi lại. -->
+| Tiền tố | Ý nghĩa | Ví dụ |
+|---|---|---|
+| REQ- / RULE- / NFR- | Yêu cầu / quy tắc miền / yêu cầu phi chức năng | REQ-032 |
+| CR- / CD- / ADR- | Yêu cầu thay đổi / quyết định của stakeholder / quyết định kiến trúc | CD-02 |
+| DEF- / TC- / Q- / R / E1-05 | Lỗi / ca test / câu hỏi / rủi ro / task backlog | Q-03 |
+| US- / SDP- / TM- / MIG- / RB- / DOC- | Story / đặc tả màn hình / mô hình đe dọa / migration / runbook / tài liệu khác | DOC-PROCESS |
+
+## 6. Vai và RACI
+<!-- [Bắt buộc] Chỉ các vai đang hoạt động; mỗi dòng có đúng một A. -->
+| Hạng mục | PM | BA | Domain | Engineer | Tester |
+|---|---|---|---|---|---|
+| Yêu cầu thành spec | A | R | C | I | I |
+
+## 7. Việc còn thiếu so với chuẩn
+<!-- [Bắt buộc] Mỗi tài liệu chuẩn một dòng. "Hiện có" nêu file thật hoặc "Cần tạo" (đồng thời vào backlog). PM rà mỗi milestone. -->
+| Tài liệu chuẩn | Hiện có | Khoảng trống | Hạng mục backlog |
+|---|---|---|---|
+| SRS (29148) | spec/requirements.md | Chưa đánh số; chưa có ID REQ | E0-03 |
+| Ma trận truy vết | Cần tạo | Thiếu chiều REQ sang test | E0-04 |
+
+## 8. Nhật ký vai đã thêm
+<!-- [Bắt buộc nếu có thêm vai; nếu không ghi "không có"]. Mỗi vai một dòng, liên kết file A29. -->
+| Ngày | Vai | Quyết định (ADR-) | File định nghĩa | Kết luận ở retro |
+|---|---|---|---|---|
+| AAAA-MM-DD | Compliance | ADR-012 | .claude/agents/compliance.md | giữ |
+
+## Hình / sơ đồ
+<!-- [Bắt buộc] Hai hình: luồng bảy bước kèm cổng, và chọn mức/nâng mức. File nguồn trong repo (SVG hoặc Mermaid), đã render, có chú thích, được nhắc trong văn bản, đọc được ở khổ A4. -->
+![Hình 1. Bảy bước, vai và cổng](img/process-flow.svg)
+- File nguồn: img/process-flow.mmd (hoặc .svg)
+- Văn bản thay thế: <một câu mô tả hình thể hiện gì>
+
+![Hình 2. Chọn mức quy trình và đường nhanh](img/level-decision.svg)
+- File nguồn: img/level-decision.mmd (hoặc .svg)
+- Văn bản thay thế: <một câu mô tả hình thể hiện gì>
+
+## Điều kiện hoàn thành
+- [ ] Mô hình vận hành, người đặt ưu tiên và quy tắc chen việc đã viết.
+- [ ] Mức 0/1/2 có điều kiện và danh sách nâng mức đã chỉnh theo dự án.
+- [ ] Mỗi cổng là điều kiện kiểm được, không phải ý kiến.
+- [ ] Bản đồ thư mục và tiền tố ID khớp với những gì có trong repo.
+- [ ] RACI có đúng một A mỗi dòng.
+- [ ] Bảng khoảng trống nêu file thật hoặc "Cần tạo" kèm hạng mục backlog cho mọi tài liệu chuẩn.
+- [ ] Vai đã thêm được ghi nhật ký, hoặc ghi "không có".
+- [ ] Hình tồn tại dưới dạng file (nguồn SVG hoặc Mermaid + bản render), có chú thích, được nhắc trong văn bản, đọc được ở khổ A4.
+- [ ] Stakeholder đã duyệt (status approved); không còn "TBD".
