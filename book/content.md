@@ -2450,6 +2450,7 @@ fast-lane để PM merge. Thiếu điều kiện nào thì dừng và chuyển s
 - Mỗi vai một nhánh/worktree khi chạy song song.
 - Mọi thay đổi (mã, spec, test, tài liệu) đi qua nhánh; chỉ PM merge. Test viết trước nằm trên nhánh tính năng.
 - Nhánh chính luôn xanh; PM chạy toàn bộ test sau mỗi merge.
+- Khi đang làm chỉ chạy test theo đúng phạm vi thay đổi; toàn bộ test là một cổng (Tester PASS, merge), không phải vòng lặp (mục 4.7).
 - Mỗi agent chỉ đọc docs/00-overview/context.md và đúng các file được trỏ tới. Việc mức 0 đủ điều kiện thì đi đường nhanh, không gọi thêm agent (mục 4.11).
 - Không viết lại lịch sử git đã bàn giao; chỉ <vai> được cài/đổi công cụ môi trường.
 - Lỗi ngoài phạm vi: ghi backlog, không sửa lén.
@@ -2573,9 +2574,9 @@ Dùng trong ngày đầu tiên. Làm theo thứ tự.
 | Bảo mật | Threat model có cho tính năng nhạy cảm; quét CI sạch |
 | Migration | Plan có rollback đã thử; Data/DBA và SRE duyệt |
 | Production | Người duyệt; canary; rollback tự động theo SLO |
-| Mức 0–1 (việc nhỏ) | Không có điều kiện nâng mức; test có sẵn xanh; Tester (agent khác) xác nhận; phiếu việc nhỏ đã điền |
+| Mức 0–1 (việc nhỏ) | Không có điều kiện nâng mức; test theo đúng phạm vi thay đổi xanh, toàn bộ test xanh trước merge; Tester (agent khác) xác nhận; phiếu việc nhỏ đã điền |
 | Nhánh chính (sau mỗi merge) | Toàn bộ test xanh; không có test đỏ chờ code |
-| Đường nhanh (mức 0) | Script điều kiện đường nhanh qua; toàn bộ test và lint xanh; người khác merge; có trong lô rà mẫu hằng tuần |
+| Đường nhanh (mức 0) | Script điều kiện đường nhanh qua; test theo đúng phạm vi thay đổi xanh cục bộ, toàn bộ test và lint xanh trong CI trước merge; người khác merge; có trong lô rà mẫu hằng tuần |
 
 ## E.2 Mười bốn quy tắc vàng
 

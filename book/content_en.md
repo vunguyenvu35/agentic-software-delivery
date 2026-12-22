@@ -2457,6 +2457,7 @@ to merge. If any condition fails, stop and switch to B.14.
 - One branch/worktree per role when working in parallel.
 - Every change (code, spec, tests, docs) goes through a branch; only the PM merges. Tests written first live on the feature branch.
 - Main is always green; the PM runs the full suite after every merge.
+- Scope tests to the change while iterating; the full suite is a gate (Tester PASS, merge), not a loop (section 4.7).
 - Each agent reads only docs/00-overview/context.md and the files it is pointed to. Eligible level-0 items take the fast lane without calling more agents (section 4.11).
 - Never rewrite history that has been handed over; only <role> installs or changes environment tools.
 - Out-of-scope defects: log in the backlog, never fix silently.
@@ -2580,9 +2581,9 @@ Use it on the first day. Work in order.
 | Security | Threat model exists for sensitive features; CI scans clean |
 | Migration | Plan with a rehearsed rollback; approved by Data/DBA and SRE |
 | Production | Human approval; canary; automatic SLO-based rollback |
-| Levels 0–1 (small work) | No escalation condition; existing tests green; Tester (a different agent) confirms; small-work ticket filled in |
+| Levels 0–1 (small work) | No escalation condition; tests covering the changed scope green, full suite green before merge; Tester (a different agent) confirms; small-work ticket filled in |
 | Main branch (after every merge) | Full suite green; no red tests waiting for code |
-| Fast lane (level 0) | Fast-lane condition script passes; full suite and lint green; someone else merges; included in the weekly sampling batch |
+| Fast lane (level 0) | Fast-lane condition script passes; tests scoped to the change green locally, full suite and lint green in CI before merge; someone else merges; included in the weekly sampling batch |
 
 ## E.2 Fourteen golden rules
 
