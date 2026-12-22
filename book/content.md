@@ -453,6 +453,7 @@ Mức độ lỗi dùng bốn bậc: **blocker** (không dùng được, mất d
 - **Mọi thay đổi đi qua nhánh, kể cả spec, test và tài liệu**, và chỉ PM merge vào nhánh chính. Ngoại lệ duy nhất là phiếu quyết định do stakeholder trả lời và backlog do PM cập nhật; ngoại lệ này được ghi trong `docs/00-overview/process.md`.
 - **Test viết trước nằm trên nhánh tính năng**, không commit thẳng lên nhánh chính. Engineer làm tiếp trên chính nhánh đó; "test có trước code" được kiểm bằng thứ tự commit trên nhánh.
 - **Nhánh chính luôn xanh.** Sau mỗi merge, PM chạy toàn bộ test trên nhánh chính; đỏ thì dừng mọi merge khác cho tới khi sửa xong.
+- **Phạm vi test đi theo phạm vi thay đổi, không chạy cả codebase.** Khi đang làm, Engineer và Tester chỉ chạy các test phủ đúng module đã đổi (theo bản đồ test-impact của dự án, hoặc theo quy ước package/đường dẫn); chạy lại toàn bộ sau mỗi lần sửa là nguồn tốn token và thời gian lớn nhất. Toàn bộ test là một **cổng**, không phải vòng lặp: chỉ chạy một lần trước khi Tester PASS, và một lần nữa khi merge (cổng "nhánh chính luôn xanh" ở trên). Đánh dấu vùng ảnh hưởng chéo (parser dùng chung, xác thực, xử lý tiền) là "luôn chạy" trong bản đồ test-impact để không bị bỏ sót vì scoping.
 - Chạy song song: mỗi vai một nhánh hoặc `git worktree` riêng.
 - Mỗi bước dùng mẫu trong `docs/templates/`.
 - Lỗi phát hiện ngoài phạm vi: ghi vào backlog, không sửa lén.
@@ -486,7 +487,7 @@ PM gán mức khi tiếp nhận (câu B.0) và ghi vào mục backlog. Engineer 
 
 1. Có mục backlog và ID, dù chỉ một dòng.
 2. Làm trên nhánh riêng; người viết không tự merge.
-3. Toàn bộ test có sẵn phải xanh.
+3. Test phủ đúng phạm vi thay đổi phải xanh, toàn bộ test phải xanh trước khi merge (mục 4.7).
 4. Có người kiểm độc lập: Tester (agent khác) xác nhận PASS ở đường thường; ở đường nhanh là CI cộng rà mẫu theo lô (mục 4.11).
 5. Có dấu vết: phiếu việc nhỏ hoặc commit theo Conventional Commits trỏ về ID.
 
@@ -592,7 +593,7 @@ Một việc mức 0 được đi đường nhanh khi thỏa **tất cả** các
 | Không có điều kiện nâng mức nào (mục 4.8) | Diff không chạm thư mục cấm: xác thực, thanh toán, migration, API, cấu hình bảo mật |
 | Thay đổi nhỏ | Diff không vượt ngưỡng số dòng và số file do dự án đặt, ví dụ 30 dòng và 3 file |
 | Loại thay đổi được phép | Chỉ chạm loại file trong danh sách cho phép: tài liệu, chuỗi hiển thị, bản vá thư viện có lockfile, cấu hình không đổi hành vi |
-| Có test bao phủ, hoặc không phải mã chạy | Toàn bộ test và lint xanh; nếu đổi mã thì vùng bị sửa phải có test sẵn |
+| Có test bao phủ, hoặc không phải mã chạy | Test theo đúng phạm vi thay đổi xanh cục bộ; toàn bộ test và lint xanh trong CI trước khi merge; nếu đổi mã thì vùng bị sửa phải có test sẵn |
 
 Luồng đường nhanh:
 
@@ -603,7 +604,7 @@ Luồng đường nhanh:
 
 ![Hình 4.4. Đường nhanh: một agent làm, CI kiểm, merge một thao tác, rà mẫu theo lô](img/vi/fast.png)
 
-**Tám quy tắc giảm token cho mọi mức**
+**Mười quy tắc giảm token cho mọi mức**
 
 | # | Quy tắc | Vì sao tiết kiệm |
 |---|---|---|
@@ -615,12 +616,15 @@ Luồng đường nhanh:
 | 6 | Chọn model theo mức: model nhỏ và rẻ cho mức 0–1 và việc chạy lại test; model mạnh cho phân tích và thiết kế mức 2 | Việc đơn giản không cần model đắt nhất |
 | 7 | Gom việc cùng loại thành lô (mục 4.8) | Đọc ngữ cảnh một lần cho nhiều việc |
 | 8 | Giới hạn vòng sửa: FAIL lần thứ hai thì nâng mức, không thử tiếp | Tránh vòng lặp tốn token mà không hội tụ |
+| 9 | Test theo đúng phạm vi thay đổi; chỉ chạy toàn bộ test ở cổng Tester PASS và cổng merge (mục 4.7) | Ít log test phải đọc hơn, CI nhanh hơn, vẫn giữ an toàn hồi quy ở đúng cổng |
+| 10 | Giữ thứ tự prompt cố định mỗi lần gọi — `process.md`, rồi `context.md`, rồi các file câu giao việc trỏ tới, không đảo thứ tự hay chèn gì phía trước làm đổi — để các lần đọc lại trúng cache của model | Token cache rẻ hơn nhiều so với token mới; phần đầu prompt cố định thì lặp lại không tốn thêm |
 
 **Đo và đặt ngân sách**
 
 - Ghi số token của mỗi việc vào backlog (cột "Token"), lấy từ báo cáo chi phí của công cụ.
-- Sau khoảng 10 việc ở mỗi mức, lấy trung vị làm mốc. Ngân sách của mức bằng khoảng 2 lần trung vị.
-- Việc vượt ngân sách thì agent dừng và báo PM, như gặp điều kiện nâng mức. Nguyên nhân thường là yêu cầu mơ hồ hoặc phân mức sai.
+- **Trước khi làm việc đầu tiên, đặt một ngân sách tạm thời dựa trên số liệu ở Phụ lục H** (khoảng 1.700 nghìn token cho một việc mức 2 do cả đội làm, 300 nghìn cho mức 0–1 với một agent cộng một người kiểm), co giãn theo quy mô dự án, để các việc đầu tiên không chạy mà hoàn toàn không có trần.
+- Sau khoảng 10 việc ở mỗi mức, thay số tạm thời bằng số đo thật: lấy trung vị làm mốc, đặt ngân sách bằng khoảng 2 lần trung vị.
+- Việc vượt ngân sách thì dừng và báo PM, như gặp điều kiện nâng mức — **Engineer tự kiểm điều này trước khi viết báo cáo bàn giao**, không phải sau, để chặn một vòng sửa lỗi chạy mãi trước khi nó tới tay Tester. Nguyên nhân thường là yêu cầu mơ hồ hoặc phân mức sai.
 - Ở retro, xem token trung bình theo mức và tỉ lệ việc đi đường nhanh. Đường nhanh có lỗi lọt thì siết lại; vài tuần không có lỗi lọt thì có thể nới danh sách cho phép.
 
 ## 4.12 Chấm điểm để chọn cách làm (tham khảo)
@@ -747,6 +751,8 @@ Phụ lục A chỉ in **khung tiêu đề** của mỗi mẫu, dài chưa tới
 - **Điều kiện hoàn thành**: danh sách kiểm mà người duyệt hoặc script kiểm được.
 
 Sao các file này vào `docs/templates/` khi khởi động dự án (Chương 3). Nếu dự án sửa mẫu, ghi thay đổi vào `process.md`.
+
+**Giới hạn độ dài tài liệu theo mức.** SRS hay SAD ở mức 2 không nằm ngoài các quy tắc giảm token ở mục 4.11: chỉ giữ khối hướng dẫn khi đang nháp (bỏ khi `status: approved`), viết thân tài liệu bằng bảng và gạch đầu dòng ngắn thay vì văn xuôi, và tách tài liệu dài quá khoảng 3–4 trang thành nhiều file theo epic hoặc module thay vì một file phình mãi. Tài liệu đầu vào nhỏ hơn không chỉ viết nhanh hơn, mà mọi agent sau trong chuỗi đều phải đọc trọn nó.
 
 ## 5.4 Front-matter bắt buộc
 
@@ -962,7 +968,7 @@ Tester ký cổng phát hành khi: 0 lỗi blocker/critical · ma trận môi tr
 1. Chọn định dạng golden test và viết runner trước (task đầu tiên của Engineer: "runner đọc bảng, ca đầu tiên đỏ").
 2. Giao Tester + chuyên gia miền soạn bảng cho milestone đầu.
 3. Ghi DoR, DoD, NFR vào kế hoạch tổng.
-4. Bật CI chạy toàn bộ test trên mỗi PR.
+4. Bật CI chạy test theo đúng phạm vi thay đổi trên mỗi lần push, và chạy toàn bộ test một lần trước khi merge (mục 4.7).
 
 ## Checklist
 

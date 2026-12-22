@@ -455,6 +455,7 @@ Defect severity uses four levels: **blocker** (unusable, data loss, security fai
 - **Every change goes through a branch, including specs, tests and docs**, and only the PM merges into main. The only exceptions are decision requests answered by the stakeholder and the backlog updated by the PM; these exceptions are written down in `docs/00-overview/process.md`.
 - **Tests written first live on the feature branch**, never committed straight to main. The Engineer continues on that same branch; "tests before code" is checked by commit order on the branch.
 - **Main is always green.** After every merge the PM runs the full test suite on main; if it is red, all other merges stop until it is fixed.
+- **Scope tests to the change, not the whole codebase.** While iterating, the Engineer and Tester run only the tests covering the changed modules (by the project's test-impact mapping or package/path convention); re-running everything on every edit is what drives most of the token and time cost. The full suite is a **gate**, not a loop: it runs once before the Tester's PASS and once more at merge (the "main is always green" check above). Mark cross-cutting areas (shared parsers, auth, money handling) as "always run" in the test-impact map so scoping never skips them.
 - Parallel work: one branch or `git worktree` per role.
 - Every step uses the templates in `docs/templates/`.
 - Defects found outside the scope: log them in the backlog, never fix them silently.
@@ -488,7 +489,7 @@ The PM assigns the level at intake (instruction B.0) and records it in the backl
 
 1. A backlog item with an ID, even if it is one line.
 2. Work on a separate branch; the author never merges their own work.
-3. All existing tests green.
+3. Tests covering the changed scope green; the full suite green before merge (section 4.7).
 4. An independent checker: the Tester (a different agent) confirms PASS in the normal lane; in the fast lane it is CI plus batch sampling (section 4.11).
 5. A trail: a small-work ticket, or a Conventional Commit referencing the ID.
 
@@ -595,7 +596,7 @@ A level-0 item may take the fast lane when it meets **all** the conditions below
 | No escalation condition (section 4.8) | The diff touches no forbidden paths: authentication, payments, migrations, APIs, security configuration |
 | A small change | The diff stays under line and file limits the project sets, for example 30 lines and 3 files |
 | An allowed kind of change | Only file types on the allowlist: docs, display strings, library patches with a lockfile, configuration that does not change behaviour |
-| Covered by tests, or not running code | Full suite and lint green; changed code must already have tests covering it |
+| Covered by tests, or not running code | Tests scoped to the change green locally; full suite and lint green in CI before merge; changed code must already have tests covering it |
 
 The fast-lane flow:
 
@@ -606,7 +607,7 @@ The fast-lane flow:
 
 ![Figure 4.4. The fast lane: one agent works, CI checks, one-click merge, batch sampling](img/en/fast.png)
 
-**Eight token-saving rules for every level**
+**Ten token-saving rules for every level**
 
 | # | Rule | Why it saves tokens |
 |---|---|---|
@@ -618,12 +619,15 @@ The fast-lane flow:
 | 6 | Pick the model by level: a small, cheap model for levels 0–1 and test reruns; a strong model for level-2 analysis and design | Simple work does not need the most expensive model |
 | 7 | Batch work of the same kind (section 4.8) | One context read for several items |
 | 8 | Cap fix rounds: a second FAIL escalates instead of trying again | Avoids token-hungry loops that never converge |
+| 9 | Scope tests to the diff; run the full suite only at the Tester-PASS and merge gates (section 4.7) | Less test output for the agent to read, less CI time, same regression safety at the gates that matter |
+| 10 | Keep a fixed prompt order across calls — `process.md`, then `context.md`, then the files the instruction names, never reordered or prefixed with something that changes — so repeated reads hit the model's prompt cache | Cached tokens cost far less than fresh ones; a stable prefix is free to repeat |
 
 **Measure and set budgets**
 
 - Record each item's tokens in the backlog (a "Tokens" column), taken from the tool's cost report.
-- After about 10 items per level, take the median as the baseline. The level's budget is about twice the median.
-- An item that exceeds its budget makes the agent stop and report to the PM, as with an escalation condition. The cause is usually a vague request or a wrong level.
+- **Before the first item runs, set a provisional budget from Appendix H's numbers** (roughly 1,700k tokens for a level-2 item run by the full team, 300k for level 0–1 with one agent plus a checker), scaled to the project's size, so the first items are not left with no ceiling at all.
+- After about 10 items per level, replace the provisional figure with the measured one: take the median as the baseline, and set the budget at about twice the median.
+- An item that exceeds its budget stops and reports to the PM, as with an escalation condition — **the Engineer checks this before writing the handoff report**, not after, so a runaway fix round is caught before it reaches the Tester. The cause is usually a vague request or a wrong level.
 - At the retro, review average tokens per level and the share of items taking the fast lane. Tighten the fast lane if defects slipped through; after a few weeks without escaped defects, the allowlist may be widened.
 
 ## 4.12 Scoring work to choose the approach (reference)
@@ -750,6 +754,8 @@ Appendix A prints only the **heading skeleton** of each template, under a page l
 - **A definition of done**: a checklist that a reviewer or a script can verify.
 
 Copy these files into `docs/templates/` when starting a project (Chapter 3). If the project changes a template, record the change in `process.md`.
+
+**Cap document length by level.** A level-2 SRS or SAD is not exempt from the token-saving rules in 4.11: keep the guide block only while drafting (strip it once `status: approved`), write the body as tables and short bullets rather than prose, and split a document that grows past about 3–4 pages into one per epic or module instead of one ever-growing file. A smaller input document is not only faster to write; every later agent in the chain has to read it in full.
 
 ## 5.4 Mandatory front matter
 
@@ -965,7 +971,7 @@ The Tester signs off the release when: 0 blocker/critical defects · environment
 1. Choose a golden-test format and write the runner first (the Engineer's first task: "runner reads the table, first case red").
 2. Have the Tester + domain expert write the tables for the first milestone.
 3. Record DoR, DoD and NFRs in the master plan.
-4. Turn on CI running the full test suite on every PR.
+4. Turn on CI running the tests scoped to the change on every push, and the full suite once before merge (section 4.7).
 
 ## Checklist
 
