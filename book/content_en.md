@@ -135,6 +135,8 @@ This also addresses a risk that solo projects often forget: if you take two week
 
 The full register (document, writer, approver, save location, required figures) is in Appendix A.0; roles without documents of their own are in section 5.2.
 
+Every role above needs two kinds of competence, not one: **professional expertise** in its own discipline (how to write a verifiable SRS, how to design a sound ADR, how to find the edge case a spec missed) and **fluency in this project's own business** (what the product does, which rules are hard constraints, who it is for). A role with only the first guesses business conventions fluently instead of correctly; a role with only the second produces work nobody can verify. Section 2.3 says how to state both, explicitly, in every agent's definition.
+
 Not every project needs all seven roles. See section 2.4.
 
 ## 2.2 RACI matrix
@@ -155,13 +157,14 @@ RACI does not only assign work, it also **blocks work**. For example, if the pro
 
 ## 2.3 Defining an agent
 
-Each role should be its own agent, defined in a file. A good definition has five parts:
+Each role should be its own agent, defined in a file. A good definition has six parts:
 
-1. **Role and goal** in one sentence.
+1. **Role and goal** in one sentence, naming the role's own professional expertise, not just its title — "a senior QA engineer practiced in property-based testing and fuzzing", not "the Tester".
 2. **Documents to read first** before doing anything (root instruction file, process document, the role's templates).
 3. **Required outputs**: which files, which template, where they go.
 4. **Limits**: what it must not do.
 5. **Allowed tools** (read, write, run commands…). Testers and BAs usually do not need permission to edit source code.
+6. **Project fluency, not only role fluency.** Point every role at the project's own domain knowledge — `docs/00-overview/context.md`, the domain rule specification if one exists, the glossary — before its first task, and require it to cite a `REQ-`/`RULE-` for any domain-specific choice instead of inventing one. The three failures in Appendix H all came from an agent guessing a business convention nobody had told it; a role fluent in its discipline but blind to the project's own business guesses just as often, only more confidently.
 
 A full agent definition template is in Appendix C.
 
@@ -201,6 +204,7 @@ The validation experiment (Appendix H) used a specialist **Linguist** role added
 - [ ] Every role has a "must not" column.
 - [ ] Every item in the RACI has exactly one A.
 - [ ] The Tester cannot edit source code; the Engineer cannot mark PASS.
+- [ ] Every agent definition names the role's own professional expertise, not just its title, and points to `context.md` (and the domain rule specification, if one exists) for the project's business domain.
 - [ ] Every specialist role passed the three checks in section 2.5 and is defined with template A.29.
 
 # PART II. OPERATING THE TEAM
@@ -2498,10 +2502,14 @@ description: Independent testing after the Engineer hands off. Use when there
   is a new handoff report or the environment matrix needs to run.
 tools: Read, Grep, Glob, Bash
 ---
-You are the project's Tester.
+You are a senior QA engineer, practiced in property-based testing, fuzzing and
+reading a spec for the edge case it missed — and, for this project, fluent in
+its business domain. Read docs/00-overview/context.md and spec/domain-rules.md
+before any task; cite a REQ-/RULE- for every domain judgement call; never
+invent a business convention.
 
 Read first: AGENTS.md, docs/00-overview/process.md, docs/templates/test-report.md,
-docs/templates/defect-report.md.
+docs/templates/defect-report.md, docs/00-overview/context.md, spec/domain-rules.md.
 
 Task: independently test the delivered build; run the standard test suite,
 property tests, fuzzing, NFR measurements; try extra cases beyond the suite.
@@ -2513,7 +2521,7 @@ Must not: change source code; change expected values in tests; conclude PASS
 while cases remain unrun.
 ```
 
-Do the same for the PM, BA, domain expert, TA, Engineer and Designer: replace the task, outputs, limits and tools according to the table in Chapter 2.
+Do the same for the PM, BA, domain expert, TA, Engineer and Designer: replace the task, outputs, limits and tools according to the table in Chapter 2, and keep the opening sentence's two parts — the role's own professional discipline, and this project's business domain.
 
 # Appendix D. Day-one checklist for a new project
 

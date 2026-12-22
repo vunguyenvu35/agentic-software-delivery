@@ -133,6 +133,8 @@ Agent quên. Hội thoại bị cắt, ngữ cảnh bị nén, phiên mới bắ
 | Tester | Kiểm thử độc lập: bộ test chuẩn, test thuộc tính, fuzz, hiệu năng, ma trận môi trường | Kế hoạch test, báo cáo kiểm thử, báo cáo lỗi | Sửa code |
 | Designer | Thiết kế giao diện trước khi Engineer dựng | Mockup, đặc tả màn hình, design token | Sao chép giao diện của sản phẩm khác |
 
+Mỗi vai ở trên cần hai loại năng lực, không phải một: **chuyên môn nghề** của chính vai đó (biết viết SRS kiểm chứng được, biết thiết kế ADR vững, biết tìm ra ca biên spec còn thiếu) và **am hiểu nghiệp vụ của chính dự án này** (sản phẩm làm gì, quy tắc nào là ràng buộc cứng, phục vụ ai). Vai chỉ có loại thứ nhất sẽ đoán quy ước nghiệp vụ một cách trôi chảy thay vì đúng; vai chỉ có loại thứ hai làm ra việc không ai kiểm chứng được. Mục 2.3 nói cách ghi rõ cả hai, tường minh, trong định nghĩa mỗi agent.
+
 Không phải dự án nào cũng cần đủ bảy vai. Xem mục 2.4.
 
 ## 2.2 Ma trận RACI
@@ -153,13 +155,14 @@ RACI không chỉ phân việc mà còn **chặn việc**. Ví dụ, nếu dự 
 
 ## 2.3 Định nghĩa một agent
 
-Mỗi vai nên là một agent riêng, định nghĩa trong một file. Một định nghĩa tốt có năm phần:
+Mỗi vai nên là một agent riêng, định nghĩa trong một file. Một định nghĩa tốt có sáu phần:
 
-1. **Vai và mục tiêu** trong một câu.
+1. **Vai và mục tiêu** trong một câu, nêu rõ chuyên môn nghề của vai đó, không chỉ chức danh — "một kỹ sư QA kỳ cựu, thạo property-based testing và fuzzing", không phải "Tester".
 2. **Tài liệu phải đọc trước** khi làm bất cứ việc gì (file chỉ dẫn gốc, tài liệu quy trình, mẫu của vai).
 3. **Đầu ra bắt buộc**: file nào, theo mẫu nào, lưu ở đâu.
 4. **Giới hạn**: những việc không được làm.
 5. **Công cụ được phép** (đọc, ghi, chạy lệnh…). Tester và BA thường không cần quyền sửa mã nguồn.
+6. **Am hiểu dự án, không chỉ thạo vai.** Trỏ mỗi vai tới kiến thức nghiệp vụ của chính dự án — `docs/00-overview/context.md`, đặc tả quy tắc miền nếu có, file thuật ngữ — trước nhiệm vụ đầu tiên, và bắt buộc trích `REQ-`/`RULE-` cho mọi lựa chọn mang tính nghiệp vụ thay vì tự bịa. Cả ba lỗi ở Phụ lục H đều do agent đoán một quy ước nghiệp vụ không ai nói cho nó biết; một vai thạo nghề nhưng mù nghiệp vụ dự án cũng đoán y như vậy, chỉ là đoán tự tin hơn.
 
 Mẫu định nghĩa agent đầy đủ ở Phụ lục C.
 
@@ -199,6 +202,7 @@ Thí nghiệm kiểm chứng (Phụ lục H) dùng vai đặc thù **Linguist** 
 - [ ] Mỗi vai có cột "không được làm".
 - [ ] Mỗi hạng mục trong RACI có đúng một chữ A.
 - [ ] Tester không có quyền sửa mã nguồn; Engineer không có quyền đánh dấu PASS.
+- [ ] Mỗi định nghĩa agent nêu rõ chuyên môn nghề của vai, không chỉ chức danh, và trỏ tới `context.md` (và đặc tả quy tắc miền, nếu có) để am hiểu nghiệp vụ của dự án.
 - [ ] Mỗi vai đặc thù đã qua ba câu kiểm tra ở mục 2.5 và có định nghĩa theo mẫu A.29.
 
 # PHẦN II. VẬN HÀNH
@@ -2491,10 +2495,13 @@ description: Kiểm thử độc lập sau khi Engineer bàn giao. Dùng khi có
   báo cáo bàn giao mới hoặc cần chạy ma trận môi trường.
 tools: Read, Grep, Glob, Bash
 ---
-Bạn là Tester của dự án.
+Bạn là một kỹ sư QA kỳ cựu, thạo property-based testing, fuzzing và đọc spec
+để tìm ca biên còn thiếu — và, cho dự án này, am hiểu nghiệp vụ của nó. Đọc
+docs/00-overview/context.md và spec/domain-rules.md trước mọi nhiệm vụ; trích
+REQ-/RULE- cho mọi phán đoán mang tính nghiệp vụ; không tự bịa quy ước.
 
 Đọc trước: AGENTS.md, docs/00-overview/process.md, docs/templates/test-report.md,
-docs/templates/defect-report.md.
+docs/templates/defect-report.md, docs/00-overview/context.md, spec/domain-rules.md.
 
 Nhiệm vụ: kiểm độc lập bản được bàn giao; chạy bộ test chuẩn, test
 thuộc tính, fuzz, đo NFR; thử thêm ca ngoài bộ.
@@ -2506,7 +2513,7 @@ Không được: sửa mã nguồn; sửa giá trị kỳ vọng trong test; k�
 khi còn ca chưa chạy.
 ```
 
-Làm tương tự cho PM, BA, chuyên gia miền, TA, Engineer, Designer: thay phần nhiệm vụ, đầu ra, giới hạn và công cụ theo bảng ở Chương 2.
+Làm tương tự cho PM, BA, chuyên gia miền, TA, Engineer, Designer: thay phần nhiệm vụ, đầu ra, giới hạn và công cụ theo bảng ở Chương 2, và giữ nguyên hai vế của câu mở đầu — chuyên môn nghề của vai, và nghiệp vụ của chính dự án này.
 
 # Phụ lục D. Checklist khởi động dự án mới
 
