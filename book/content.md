@@ -752,8 +752,8 @@ tools/build-once.sh status        # khóa build, ai đã build, ai đang giữ k
 ```
 
 - **Chờ không tốn token.** Agent gọi lệnh rồi đợi; script in ra ai đang giữ khóa. Quá thời gian chờ (mặc định 30 phút) thì báo lỗi, và agent báo lại chứ không build ngoài script. Nếu công cụ agent giới hạn thời gian một lệnh, hãy chạy lệnh này ở chế độ nền.
-- **Agent chết giữa chừng không để lại khóa treo**: khóa được nhả khi lệnh nặng mà nó đã gọi kết thúc, không sớm hơn, nên hai việc nặng không bao giờ chồng nhau.
-- **Script chỉ xóa đầu ra do chính nó tạo.** Thư mục đầu ra đã có sẵn thì bị từ chối; hãy kiểm tra rồi dời nó đi một lần. Không trỏ `BUILD_OUT` vào `node_modules`, `.venv` hay dữ liệu.
+- **Agent chết giữa chừng không để lại khóa treo**: khóa được nhả khi lệnh nặng mà nó đã gọi kết thúc, kể cả khi script hoặc một trong các tiến trình giữ khóa bị kill.
+- **Script chỉ xóa đầu ra khi nó còn nguyên.** Script giữ mã kiểm của những gì nó đã để lại. Nếu sau đó có ai thêm hoặc sửa tệp, cả thư mục được chuyển vào `build-once/kept` trong thư mục git của worktree và script báo rõ vị trí; bạn xem rồi tự xóa. Đầu ra có sẵn từ trước lần chạy đầu tiên thì bị từ chối: hãy kiểm tra rồi dời nó đi một lần. Không trỏ `BUILD_OUT` vào `node_modules`, `.venv` hay dữ liệu.
 - **Thư viện nằm ngoài git phải được tính vào khóa.** Ví dụ thêm mã kiểm của `node_modules/.package-lock.json` vào `BUILD_TOOLCHAIN`; nếu không, thư viện đã đổi mà vẫn khớp bản build cũ.
 - **Ngôn ngữ build tăng dần tốt** (Rust, Go) có thể không lợi mấy khi chuyển đầu ra lớn qua lại. Khi đó chỉ dùng khóa (`run`) và dùng chung bộ nhớ đệm của trình biên dịch.
 - **Mã chưa commit thì không được cất vào kho**, vì không ai kiểm được bản đó ứng với mã nào.
@@ -763,6 +763,8 @@ tools/build-once.sh status        # khóa build, ai đã build, ai đang giữ k
 
 - Script chỉ có tác dụng khi mọi vai gọi build qua nó. Ghi quy tắc vào `AGENTS.md` và, nếu công cụ agent cho phép, chặn lệnh build trực tiếp bằng quyền hoặc hook.
 - Khóa có hiệu lực trên một máy, với cùng một tài khoản người dùng. CI chạy ở máy khác không bị ảnh hưởng; runner CI đặt trên chính máy này thì cũng phải gọi qua script.
+- Tệp do ai đó ghi vào thư mục đầu ra trong lúc đang build được tính là một phần của bản build. Hãy để tệp của bạn ở chỗ khác.
+- Khóa chỉ bao trùm chính lệnh nặng. Tiến trình mà lệnh để lại chạy nền không còn giữ khóa, nên đừng khởi chạy việc nặng theo cách đó.
 - Dùng chung bản build không làm mất tính độc lập của Tester: Tester vẫn tự chạy test và tự kết luận. Việc build được từ máy sạch do CI kiểm.
 - Bản phát hành lấy từ CI, không lấy từ kho trên máy cá nhân (mục 19.2).
 

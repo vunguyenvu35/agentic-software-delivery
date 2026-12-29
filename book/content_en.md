@@ -755,8 +755,8 @@ tools/build-once.sh status        # build key, who built it, who holds the lock
 ```
 
 - **Waiting costs no tokens.** The agent runs the command and waits; the script prints who holds the lock. After the time limit (30 minutes by default) it fails, and the agent reports that instead of building outside the script. If your agent tool limits how long a command may run, run this one in the background.
-- **An agent that dies midway leaves no stuck lock**: the lock is released once the heavy command it started has ended, not before, so two heavy jobs never overlap.
-- **The script deletes only outputs it made itself.** If the output folder already exists, it refuses; check the folder and move it away once. Never point `BUILD_OUT` at `node_modules`, `.venv` or data.
+- **An agent that dies midway leaves no stuck lock**: the lock is released once the heavy command it started has ended, even if the script or one of the processes holding the lock is killed.
+- **The script deletes an output only if it is unchanged.** It keeps a checksum of what it left there. If someone has since added or edited files, the whole folder is moved to `build-once/kept` in the worktree's git folder and the script says where; look through it and delete it yourself. An output that was there before the script's first run is refused: check it and move it away once. Never point `BUILD_OUT` at `node_modules`, `.venv` or data.
 - **Dependencies outside git must be part of the key.** For example, add a checksum of `node_modules/.package-lock.json` to `BUILD_TOOLCHAIN`; otherwise a changed dependency still matches the old build.
 - **Languages with good incremental builds** (Rust, Go) may gain little from passing on large outputs. For those, use only the lock (`run`) and share the compiler cache.
 - **Uncommitted source is never stored**, because nobody could tell which source that build matches.
@@ -766,6 +766,8 @@ tools/build-once.sh status        # build key, who built it, who holds the lock
 
 - The script only helps when every role builds through it. Put the rule in `AGENTS.md` and, if your agent tool allows it, block direct build commands with permissions or a hook.
 - The lock works on one machine, for one user account. CI on another machine is unaffected; a CI runner on this same machine must go through the script too.
+- Files that someone writes into the output folder while a build is running count as part of that build. Keep your own files elsewhere.
+- The lock covers the heavy command itself. A process it leaves in the background no longer holds the lock, so do not start heavy work that way.
 - Sharing the build does not cost the Tester its independence: the Tester still runs the tests and reaches the verdict alone. CI checks that the project builds from a clean machine.
 - Releases come from CI, not from the store on a personal machine (section 19.2).
 

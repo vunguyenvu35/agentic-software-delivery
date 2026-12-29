@@ -63,6 +63,29 @@ BUILD_WAIT=1 role x "$W/other" run true; ok "A killed script keeps the lock whil
 msg=$(cd "$W/other" && BUILD_WAIT=0 "$BO" run true 2>&1); case "$msg" in *"Holder: dead"*) r=yes ;; *) r=no ;; esac; ok "Its holder is still named" yes $r
 BUILD_WAIT=9 role x "$W/other" run true; ok "The lock is free once that command ends" 0 $?
 
+# files somebody else put into an output are kept, not deleted
+kept() { find "$W/main/.git" -name "$1" 2>/dev/null | wc -l | tr -d ' '; }
+cd "$W/main"; role eng "$W/main" build >/dev/null; echo mine >dist/mine-1
+echo k1 >app.txt; git commit -qam k1; role eng "$W/main" build >/dev/null; ok "Build works although somebody wrote into the output" 0 $?
+ok "Their file is kept" 1 "$(kept mine-1)"
+echo mine >dist/mine-2; role eng "$W/main" get >/dev/null; ok "get keeps their file too" 1 "$(kept mine-2)"
+ok "The output is the stored build again" no "$([ -e dist/mine-2 ] && echo yes || echo no)"
+
+# a failed build leaves files behind; the next one still works
+echo k2 >app.txt; sed 's#^BUILD_CMD="#&mkdir -p dist; echo part >dist/part; [ ! -f broken ] || exit 9; #' build-once.conf >c && mv c build-once.conf
+touch broken; git add -A; git commit -qm broken; role eng "$W/main" build >/dev/null; ok "A failed build reports its exit code" 9 $?
+git rm -qf broken; git commit -qm fixed; role eng "$W/main" build >/dev/null; ok "The build after it works" 0 $?
+
+# a job left in the background has to queue like everyone else
+role x "$W/other" run bash -c "(sleep 1; BUILD_WAIT=0 '$BO' run true; echo \$? >'$W/left') >/dev/null 2>&1 &"
+role y "$W/other" run sleep 3; ok "A leftover background job does not skip the queue" 75 "$(cat "$W/left")"
+
+# killing the process that holds the lock does not free it while the command runs
+(cd "$W/other" && exec "$BO" run sleep 4) 2>/dev/null & pid=$!; sleep 1
+kill -9 $(pgrep -P $pid); wait $pid 2>/dev/null
+BUILD_WAIT=1 role x "$W/other" run true; ok "Killing the lock's own process does not free it early" 75 $?
+BUILD_WAIT=9 role x "$W/other" run true; ok "It is free after the command" 0 $?
+
 # a background daemon must not keep the lock
 role x "$W/other" run bash -c 'sleep 20 >/dev/null 2>&1 & echo $! >'"$W/daemon"
 BUILD_WAIT=2 role x "$W/other" run true; ok "A background daemon does not keep the lock" 0 $?
