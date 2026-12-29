@@ -21,6 +21,7 @@ Figures (required): result chart (pass/fail by group) and defect-by-severity cha
 
 # Test report - <ID> r<N>
 - Build tested (commit): <full hash>   Date: YYYY-MM-DD   Environment: <OS, runtime, config>   Plan: DOC-TESTPLAN-NNN
+- Build: key <key> fetched with `tools/build-once.sh get`; matches the handoff report: <yes / no>
 
 ## 1. Verdict: PASS / FAIL (one-sentence reason)
 <!-- [Required] PASS only when the test plan exit criteria are met: 0 open blocker/major, all cases green. One sentence with figures. -->
@@ -68,6 +69,7 @@ Verdict: <PASS | FAIL>. Reason: <example: 118/120 cases passed, DEF-051 (major) 
 - [ ] Numbers in section 2 come from the Tester's own runs, with command and log file.
 - [ ] The verdict matches the plan exit criteria: PASS only with 0 open blocker/major.
 - [ ] Commit, date and environment are fully recorded.
+- [ ] Tested on the Engineer's build, key matching the handoff report; not rebuilt.
 - [ ] Every DEF- in section 3 has a defect report file.
 - [ ] Cases not run and REQ/RULE not covered each have a reason.
 - [ ] No "TBD" left; uncertain points are Q- IDs.

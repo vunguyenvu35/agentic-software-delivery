@@ -21,6 +21,7 @@ Hình: không bắt buộc, nhưng thay đổi UI phải có ảnh chụp/log b�
 
 # Bàn giao — <ID> r<N>
 - Nhánh: <feature/...>   Commit: <hash đầy đủ>   SDP: SDP-NNN   Môi trường đã chạy: <OS, runtime, phiên bản, cấu hình>
+- Bản build: khóa <key>   SHA-256 <...>   (chép từ `tools/build-once.sh build`; Tester lấy lại đúng bản này)
 - Tuyên bố: tài liệu này mô tả việc đã làm và bằng chứng tự kiểm. Nó không phải kết luận PASS; chỉ Tester kết luận PASS/FAIL.
 
 ## 1. Đã làm (theo REQ/task)
@@ -33,8 +34,8 @@ Hình: không bắt buộc, nhưng thay đổi UI phải có ảnh chụp/log b�
 <!-- [Required] Từ máy sạch: mỗi lệnh một dòng trong khối code, chạy được nguyên văn, không giả định biến môi trường chưa nêu. -->
 ```
 <lệnh cài đặt>
-<lệnh build>
-<lệnh chạy bộ test>
+tools/build-once.sh build
+tools/build-once.sh run <lệnh chạy bộ test>
 <lệnh lint/format>
 ```
 
@@ -68,6 +69,8 @@ Hình: không bắt buộc, nhưng thay đổi UI phải có ảnh chụp/log b�
 
 ## Điều kiện hoàn thành
 - [ ] Mục đầu ghi nhánh, commit đầy đủ, SDP và môi trường.
+- [ ] Nhánh đã cập nhật theo nhánh chính; bản build đã cất vào kho và khóa build được ghi ở mục đầu.
+- [ ] Danh mục mã (docs/02-architecture/code-map.md) khớp với phần công khai đã đổi, hoặc ghi "không đổi".
 - [ ] Không có chữ "PASS" hay "hoàn thành" mang nghĩa kết luận ở bất kỳ đâu.
 - [ ] Mọi lệnh ở mục 2 chạy được nguyên văn từ máy sạch.
 - [ ] Mỗi kết quả ở mục 3 có lệnh, mã thoát, số liệu thô và đường dẫn log.

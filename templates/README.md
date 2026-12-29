@@ -9,4 +9,6 @@ Every file has: front matter (id, status, date, author-role, sources, links), a 
 
 Figures rule / Quy tắc hình: a figure is a file in the repo (SVG/PNG, or Mermaid source plus render), has a caption, is referred to in the text, is readable at A4, and holds no sensitive data. See book section 5.9.
 
+`scripts/build-once.sh` + `build-once.conf`: one build at a time on a machine, reused from Engineer to Tester to PM (book section 4.13); check it with `scripts/test-build-once.sh`. / Mỗi thời điểm một build trên máy, dùng lại từ Engineer sang Tester rồi PM (mục 4.13); kiểm bằng `scripts/test-build-once.sh`.
+
 A01 (common front matter) is in Appendix A.1 of the book. / A01 (front-matter chung) nằm ở Phụ lục A.1 của sách.

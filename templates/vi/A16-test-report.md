@@ -21,6 +21,7 @@ Hình (bắt buộc): biểu đồ kết quả đạt/lỗi theo nhóm và biể
 
 # Báo cáo kiểm thử — <ID> r<N>
 - Bản kiểm (commit): <hash đầy đủ>   Ngày: AAAA-MM-DD   Môi trường: <OS, runtime, cấu hình>   Kế hoạch: DOC-TESTPLAN-NNN
+- Bản build: khóa <key> lấy bằng `tools/build-once.sh get`; khớp báo cáo bàn giao: <có / không>
 
 ## 1. Kết luận: PASS / FAIL (một câu lý do)
 <!-- [Required] PASS chỉ khi tiêu chí ra của kế hoạch test được thỏa: 0 blocker/major mở, mọi ca xanh. Một câu lý do kèm số liệu. -->
@@ -68,6 +69,7 @@ Kết luận: <PASS | FAIL>. Lý do: <ví dụ: 118/120 ca đạt, DEF-051 (majo
 - [ ] Số liệu ở mục 2 do Tester tự chạy, có lệnh và file log.
 - [ ] Kết luận khớp tiêu chí ra của kế hoạch: PASS chỉ khi 0 blocker/major mở.
 - [ ] Commit, ngày và môi trường được ghi đầy đủ.
+- [ ] Kiểm trên bản build của Engineer, khóa khớp báo cáo bàn giao; không tự build lại.
 - [ ] Mỗi DEF- ở mục 3 có file báo cáo lỗi.
 - [ ] Ca không chạy và REQ/RULE chưa phủ đều có lý do.
 - [ ] Không còn "TBD"; điểm chưa chắc là Q-.

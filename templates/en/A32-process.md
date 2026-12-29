@@ -39,6 +39,7 @@ Anti-patterns: (1) Copying the book without adapting role names, gates and paths
 | 2 Feature | Everything else | Size M or L, or any escalation condition | Seven steps | Full set by role |
 
 Escalation to level 2: authentication, authorisation, payments, personal data or secrets; schema, migration, API, ABI or stored format; user-visible default or stakeholder decision; criteria not writable in 1-3 sentences; estimate exceeds level or second FAIL.
+Repeated FAILs (section 4.5): on the second, escalate or split into 2-3 items; on the third, go back to the latest `good/<ID>` tag on a new branch and ask <decision owner>. The PM tags after each merge once the full suite is green.
 Fast lane (level 0): <allowed paths, max lines and files, allowlist of file types>. Score table (section 4.12): <used / not used>.
 
 ## 3. Seven steps and gates
@@ -49,6 +50,7 @@ Fast lane (level 0): <allowed paths, max lines and files, allowlist of file type
 | 4 | Tester | Test report | PASS: 0 blocker/major, report saved |
 
 Rules: every change on a branch; only the PM merges; main always green; reports in `docs/<group>/reports/` named `YYYY-MM-DD-<type>-<topic>.md`. Exceptions to branch rule: <decision requests answered by the stakeholder; backlog updates by the PM>.
+Builds (section 4.13): every build and heavy job runs through `tools/build-once.sh`, one at a time on the machine; the Engineer runs `build` at handoff, the Tester `get`, the PM `build` after merging (reused if the source is unchanged). Build command and outputs: `build-once.conf`. Maximum wait: <30 minutes>.
 
 ## 4. Folder map
 <!-- [Required] One fixed place per document type; record renamed or added folders (e.g. 07-<custom>). -->

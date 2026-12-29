@@ -47,7 +47,7 @@ Anti-patterns: (1) "Acceptance criteria" cell says "works well"; (2) an item wit
 | Size | Estimate | S ≤ 0.5 day / M ≤ 2 days / L ≤ 5 days; larger must be split |
 | Acceptance criteria | Verifiable done condition | measurable; point to TC- or a command |
 | Depends on | Items that must finish first | item ID, `CD-NNN`, `ADR-NNN`; a code task depends on its test task |
-| State | Lifecycle of section 3.2 | New / Triaged / Ready / Selected / In progress / Awaiting test / Done; side: Blocked (with reason), Cancelled (with reason) |
+| State | Lifecycle of section 3.2 | New / Triaged / Ready / Selected / In progress / Awaiting test / Done; side: Blocked (with reason), Cancelled (with reason), Split (with smaller-item IDs) |
 | Tokens | Tokens spent (section 4.11) | number from the tool's cost report; optional |
 
 ## 4. Requirement coverage

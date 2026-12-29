@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- New section 4.13, one build shared by three roles: a machine-wide lock allows one heavy job at a time, and the Tester and PM reuse the Engineer's build, identified by a key computed from source contents. Rules carried through 4.1, 4.7, 10.3, 12.4, 13, 19.2, templates A.12, A.16, A.32, instructions B.4 to B.6 and Appendices C to F. New Figure 4.6.
+- New `templates/scripts/build-once.sh`, `build-once.conf` and `test-build-once.sh`.
+- Section 4.5: limits for repeated FAILs. The second escalates or splits the item, the third goes back to the latest `good/<ID>` tag and asks the stakeholder. Section 4.11: a code map (`docs/02-architecture/code-map.md`) listing public functions. Carried through 10.3, 10.5, A.0, B.4, B.6, C.1, E.1, E.3, F and templates A.12, A.32. Ideas drawn from a comparison with arpit-deshmukh/AI-Multi-Agent-Development-System (reference 43).
 - New `templates/` folder (`vi/`, `en/`): 40 full, copy-ready document templates. Each has front matter, a guide block (purpose, writer, approver, save path, when to create and update, gate, standard, inputs, required figures, anti-patterns), per-section guidance with examples, and a definition of done.
 - 12 new templates for documents the book already named but had no template for: project context (A.30), master plan (A.31), process (A.32), competitive analysis (A.33), design tokens (A.34), data model (A.35), UAT plan and sign-off (A.36), user guide (A.37), SLO (A.38), capacity plan (A.39), release plan (A.40), security review (A.41).
 - Appendix A.0 is now a document register: for every document, who writes it, who approves it, where it is saved, which template, and which figures are required.

@@ -255,7 +255,7 @@ Không phải yêu cầu nào cũng đi cùng một đường. PM (hoặc BA) ph
 
 ### Vòng đời một việc trong backlog
 
-**Mới** → **Đã phân loại** (có loại, REQ, người yêu cầu) → **Sẵn sàng** (đạt Definition of Ready, mục 7.4) → **Được chọn** (theo quy tắc của mô hình) → **Đang làm** → **Chờ kiểm thử** → **Xong**. Trạng thái phụ: **Bị chặn** (ghi lý do, thường là một CD-xx), **Hủy** (ghi lý do, không xóa).
+**Mới** → **Đã phân loại** (có loại, REQ, người yêu cầu) → **Sẵn sàng** (đạt Definition of Ready, mục 7.4) → **Được chọn** (theo quy tắc của mô hình) → **Đang làm** → **Chờ kiểm thử** → **Xong**. Trạng thái phụ: **Bị chặn** (ghi lý do, thường là một CD-xx), **Hủy** (ghi lý do, không xóa), **Đã tách** (ghi ID các việc con, mục 4.5).
 
 Quy tắc cứng: **agent không bắt đầu làm một việc chưa ở trạng thái "Được chọn"**, dù việc đó trông nhỏ hay gấp. Việc gấp thật thì đi luồng nhanh hoặc quy trình sự cố, có người quyết.
 
@@ -411,7 +411,7 @@ Bốn điểm cần thống nhất khi dùng cấu trúc này:
 | 0 | Stakeholder | Ý tưởng | Gửi yêu cầu; quyết phạm vi, giấy phép, giá, mặc định | Change Request | CR đủ rõ để BA phân tích |
 | 1 | BA (+ chuyên gia miền, + Designer nếu có UI) | CR | Phân tích, viết yêu cầu, tiêu chí chấp nhận | SRS, user story, ma trận truy vết | SRS `approved`; mỗi yêu cầu có tiêu chí kiểm chứng được |
 | 2 | TA (bỏ qua nếu không đổi kiến trúc) | SRS | Thiết kế, hợp đồng module, chia việc | SAD, ADR, tài liệu giao diện | ADR `Accepted`; đổi API/ABI có tăng phiên bản |
-| 3 | Engineer | SRS + SAD + test | Lập kế hoạch, code theo TDD trên nhánh riêng | Kế hoạch cài đặt, mã, báo cáo bàn giao | Test xanh cục bộ, format/lint sạch, báo cáo bàn giao đủ |
+| 3 | Engineer | SRS + SAD + test | Lập kế hoạch, code theo TDD trên nhánh riêng | Kế hoạch cài đặt, mã, báo cáo bàn giao | Test xanh cục bộ, format/lint sạch, bản build đã cất vào kho (mục 4.13), báo cáo bàn giao đủ |
 | 4 | Tester | Báo cáo bàn giao | Kiểm thử độc lập | Báo cáo kiểm thử, báo cáo lỗi | PASS: 0 lỗi blocker/major còn mở. FAIL: về bước 3 |
 | 5 | PM | Báo cáo kiểm thử PASS | Tổng duyệt, cập nhật tài liệu quản lý, merge | Backlog, kế hoạch, ghi chú phát hành | Tài liệu cập nhật, CI xanh, nhật ký rà xong; sau merge toàn bộ test trên nhánh chính xanh |
 | 6 | PM → Stakeholder | Kết quả | Báo cáo ngắn | Báo cáo tiến độ | – |
@@ -442,9 +442,23 @@ Mẫu báo cáo bàn giao của Engineer (Phụ lục A) có hai mục đáng h�
 
 ## 4.5 Vòng lặp lỗi
 
-Tester FAIL thì gửi về Engineer kèm báo cáo lỗi có bước tái hiện, mức độ và ca test thất bại. Engineer sửa, gửi bàn giao vòng mới. Mỗi vòng đánh số `r1`, `r2`… nên lịch sử sửa lỗi nằm nguyên trong repo. Lặp tới khi PASS.
+Tester FAIL thì gửi về Engineer kèm báo cáo lỗi có bước tái hiện, mức độ và ca test thất bại. Engineer sửa, gửi bàn giao vòng mới. Mỗi vòng đánh số `r1`, `r2`… nên lịch sử sửa lỗi nằm nguyên trong repo. Lặp tới khi PASS, trong giới hạn ở bảng dưới.
 
 Mức độ lỗi dùng bốn bậc: **blocker** (không dùng được, mất dữ liệu, sai bảo mật), **major** (sai chức năng chính, có cách né khó), **minor** (sai phụ, có cách né dễ), **trivial** (thẩm mỹ, chữ).
+
+**Khi sửa mãi không đạt**
+
+Lặp vô hạn là cách tốn token nhất để không đi tới đâu. Số lần FAIL quyết định bước tiếp theo; review có điểm "chặn" lặp lại cũng tính là một lần FAIL.
+
+| Lần FAIL | Làm gì | Ai quyết |
+|---|---|---|
+| 1 | Engineer sửa theo báo cáo lỗi, bàn giao vòng mới | Engineer |
+| 2 | Dừng sửa. Việc mức 0–1 thì nâng mức (mục 4.8). Việc mức 2 thì **tách thành 2–3 việc nhỏ**, mỗi việc có ID, tiêu chí chấp nhận và cổng kiểm riêng | PM, cùng BA |
+| 3 (kể cả trong việc con) | **Quay về bản tốt gần nhất** rồi hỏi stakeholder: đổi hướng, giảm phạm vi hay dừng | PM trình phiếu A.24, stakeholder quyết |
+
+- **Tách không phải là xong.** Việc gốc chuyển trạng thái "Đã tách" và chỉ đóng khi mọi việc con PASS. Mỗi tiêu chí chấp nhận của việc gốc phải nằm trong ít nhất một việc con. Việc con giữ nguyên phạm vi đã được chọn nên vào thẳng "Được chọn". Việc bị bỏ qua thì ghi "Hủy" kèm lý do và người quyết, không ghi "Xong".
+- **Bản tốt là một tag trên nhánh chính.** Sau mỗi merge, khi toàn bộ test trên nhánh chính đã xanh, PM gắn tag `good/<ID>` và ghi khóa build vào nội dung tag, để lấy lại được cả bản build (mục 4.13).
+- **Quay về không viết lại lịch sử.** Tạo nhánh mới từ tag tốt gần nhất, giữ nguyên nhánh hỏng và báo cáo của nó để người sau biết cách nào đã thử. Nếu lỗi đã vào nhánh chính thì dùng `git revert`. Dữ liệu và migration không tự quay lại theo mã; làm theo mục rollback trong kế hoạch migration (A.19).
 
 ## 4.6 Vai phụ trợ
 
@@ -459,6 +473,7 @@ Mức độ lỗi dùng bốn bậc: **blocker** (không dùng được, mất d
 - **Nhánh chính luôn xanh.** Sau mỗi merge, PM chạy toàn bộ test trên nhánh chính; đỏ thì dừng mọi merge khác cho tới khi sửa xong.
 - **Phạm vi test đi theo phạm vi thay đổi, không chạy cả codebase.** Khi đang làm, Engineer và Tester chỉ chạy các test phủ đúng module đã đổi (theo bản đồ test-impact của dự án, hoặc theo quy ước package/đường dẫn); chạy lại toàn bộ sau mỗi lần sửa là nguồn tốn token và thời gian lớn nhất. Toàn bộ test là một **cổng**, không phải vòng lặp: chỉ chạy một lần trước khi Tester PASS, và một lần nữa khi merge (cổng "nhánh chính luôn xanh" ở trên). Đánh dấu vùng ảnh hưởng chéo (parser dùng chung, xác thực, xử lý tiền) là "luôn chạy" trong bản đồ test-impact để không bị bỏ sót vì scoping.
 - Chạy song song: mỗi vai một nhánh hoặc `git worktree` riêng.
+- **Song song khi đọc và viết, lần lượt khi build.** Mỗi thời điểm chỉ một việc nặng chạy trên máy; Tester và PM dùng lại bản build của Engineer (mục 4.13).
 - Mỗi bước dùng mẫu trong `docs/templates/`.
 - Lỗi phát hiện ngoài phạm vi: ghi vào backlog, không sửa lén.
 - Sơ đồ mới lưu trong `docs/02-architecture/diagrams/`, render xem lại trước khi commit.
@@ -613,15 +628,33 @@ Luồng đường nhanh:
 | # | Quy tắc | Vì sao tiết kiệm |
 |---|---|---|
 | 1 | Phân mức bằng bảng điều kiện, không bằng thảo luận | PM tra bảng một lượt, không cần agent phân tích |
-| 2 | Gói ngữ cảnh tối thiểu: mỗi agent đọc `docs/00-overview/context.md` (tóm tắt dự án, không quá một trang) và đúng các file câu giao việc trỏ tới | Không đọc cả thư mục `docs/` cho mỗi việc |
+| 2 | Gói ngữ cảnh tối thiểu: mỗi agent đọc `docs/00-overview/context.md` (tóm tắt dự án, không quá một trang) và đúng các file câu giao việc trỏ tới; cần tìm hàm có sẵn thì tra danh mục mã | Không đọc cả thư mục `docs/` cho mỗi việc |
 | 3 | Không gọi agent mới cho việc một agent làm trọn được | Mỗi lần gọi là một lần đọc lại ngữ cảnh |
 | 4 | Máy kiểm trước, agent kiểm sau: Tester đọc kết quả CI và diff, không phân tích lại từ đầu | Phần lặp lại giao cho máy, không tốn token |
 | 5 | Báo cáo ngắn: bàn giao không quá 15 dòng, ghi lệnh và kết quả, không chép lại spec | Agent sau có ít chữ phải đọc hơn |
 | 6 | Chọn model theo mức: model nhỏ và rẻ cho mức 0–1 và việc chạy lại test; model mạnh cho phân tích và thiết kế mức 2 | Việc đơn giản không cần model đắt nhất |
 | 7 | Gom việc cùng loại thành lô (mục 4.8) | Đọc ngữ cảnh một lần cho nhiều việc |
-| 8 | Giới hạn vòng sửa: FAIL lần thứ hai thì nâng mức, không thử tiếp | Tránh vòng lặp tốn token mà không hội tụ |
+| 8 | Giới hạn vòng sửa: FAIL lần thứ hai thì nâng mức hoặc tách việc, lần thứ ba thì quay về bản tốt và hỏi (mục 4.5) | Tránh vòng lặp tốn token mà không hội tụ |
 | 9 | Test theo đúng phạm vi thay đổi; chỉ chạy toàn bộ test ở cổng Tester PASS và cổng merge (mục 4.7) | Ít log test phải đọc hơn, CI nhanh hơn, vẫn giữ an toàn hồi quy ở đúng cổng |
 | 10 | Giữ thứ tự prompt cố định mỗi lần gọi — `process.md`, rồi `context.md`, rồi các file câu giao việc trỏ tới, không đảo thứ tự hay chèn gì phía trước làm đổi — để các lần đọc lại trúng cache của model | Token cache rẻ hơn nhiều so với token mới; phần đầu prompt cố định thì lặp lại không tốn thêm |
+
+**Danh mục mã: biết cái gì đã có mà không phải đọc hết mã**
+
+Agent mới thường đọc lại cả thư mục mã để tìm một hàm, hoặc viết lại hàm đã có. `docs/02-architecture/code-map.md` liệt kê phần công khai của từng module:
+
+```
+## auth/reset
+Việc: đặt lại mật khẩu bằng token dùng một lần   Yêu cầu: REQ-031…035
+| Hàm / lớp | Cách gọi | Trả về, lỗi, lưu ý |
+| create_reset_token | create_reset_token(email) -> None | bất đồng bộ; không báo email có tồn tại hay không |
+| consume_reset_token | consume_reset_token(token, new_password) -> Session | lỗi TokenExpired, TokenUsed |
+```
+
+- **Sinh bằng script từ mã nguồn** khi ngôn ngữ cho phép (công cụ sinh tài liệu API, file khai báo kiểu); agent chỉ viết dòng "Việc" và lưu ý. CI sinh lại và báo đỏ nếu danh mục lệch với mã.
+- Engineer cập nhật danh mục trong cùng PR với mã, và tra danh mục trước khi viết hàm mới.
+- Chỉ ghi phần module khác được gọi, không ghi hàm nội bộ. Dài quá khoảng 200 dòng thì tách mỗi module một file.
+- Danh mục chỉ để tìm. Trước khi sửa hoặc phụ thuộc vào một hàm, agent vẫn mở đúng file đó.
+- Dự án nhỏ, đọc hết mã trong vài phút, thì chưa cần danh mục.
 
 **Đo và đặt ngân sách**
 
@@ -681,6 +714,54 @@ Stakeholder có quyền yêu cầu một agent làm trọn một việc, bất k
 2. Agent vẫn giữ ba điều tối thiểu: làm trên nhánh, ghi quyết định thành file, test và CI xanh.
 3. Với việc chạm lớp phủ quyết, sách khuyến nghị thêm một lượt đọc diff độc lập trước khi lên production. Quyết định cuối vẫn thuộc về stakeholder.
 
+## 4.13 Một bản build, ba vai dùng chung
+
+Chạy song song giúp nhanh hơn ở phần đọc, viết và phân tích. Build thì ngược lại: Engineer, Tester và PM cùng build trên một máy sẽ tranh nhau CPU, bộ nhớ và ổ đĩa, có thể làm máy treo, và cả ba thường ra cùng một kết quả. Vì vậy có hai quy tắc đi cùng nhau:
+
+1. **Mỗi thời điểm chỉ một việc nặng được chạy trên máy.** Việc nặng gồm: build, biên dịch test, chạy toàn bộ test, đóng gói container, build cho máy giả lập. Khóa áp dụng cho cả máy, không phải cho từng worktree hay từng dự án.
+2. **Mã không đổi thì không build lại.** Engineer build một lần khi bàn giao; Tester và PM lấy lại đúng bản đó.
+
+![Hình 4.6. Một khóa build cho cả máy, một bản build đi từ Engineer sang Tester rồi PM](img/vi/build.png)
+
+**Ai được build, khi nào**
+
+| Vai | Lệnh | Đã có bản build | Chưa có bản build |
+|---|---|---|---|
+| Engineer | `build` khi bàn giao, sau khi đã commit; `run` cho build thử lúc đang code | Dùng lại | Build một lần, cất vào kho, ghi khóa vào báo cáo bàn giao |
+| Reviewer | Không build | Đọc diff | Đọc diff |
+| Tester | `get` trước khi kiểm; `run` để chạy test | Kiểm trên đúng bản đó | Trả bàn giao về Engineer, không tự build |
+| PM | `build` sau khi merge; `run` để chạy toàn bộ test | Dùng lại bản Tester đã PASS | Nhánh chính đã có thay đổi khác: build đúng một lần rồi chạy toàn bộ test trên bản mới |
+
+**Nhận ra "cùng một bản" bằng khóa build**
+
+Khóa build được tính từ nội dung mã nguồn, lệnh build và phiên bản công cụ, không tính từ mã commit. Nhờ vậy commit thêm báo cáo trong `docs/` không làm mất bản build, và merge một nhánh đã cập nhật theo nhánh chính cũng giữ nguyên khóa. Mỗi bản trong kho kèm người build, commit, thời điểm và mã SHA-256; mã này được kiểm lại mỗi lần lấy ra.
+
+Để PM dùng lại được bản build, **Engineer cập nhật nhánh theo nhánh chính trước khi bàn giao**. Nếu nhánh chính đổi trong lúc Tester kiểm, mã sau merge là mã mới, nên một lần build mới là cần thiết.
+
+**Script dùng ngay**
+
+Kho mẫu có sẵn `templates/scripts/build-once.sh` và file cấu hình `build-once.conf`. Chép script vào `tools/`, đặt file cấu hình ở gốc repo, sửa lệnh build và thư mục đầu ra cho dự án.
+
+```
+export BUILD_ROLE=engineer        # tester, pm
+tools/build-once.sh build         # dùng lại nếu có, chưa có thì chờ khóa rồi build
+tools/build-once.sh get           # chỉ lấy lại, không bao giờ build
+tools/build-once.sh run <lệnh nặng>   # build thử, toàn bộ test: chạy trong cùng khóa
+tools/build-once.sh status        # khóa build, ai đã build, ai đang giữ khóa
+```
+
+- **Chờ không tốn token.** Agent gọi lệnh rồi đợi; script in ra ai đang giữ khóa. Quá thời gian chờ (mặc định 30 phút) thì báo lỗi, và agent báo lại chứ không build ngoài script. Nếu công cụ agent giới hạn thời gian một lệnh, hãy chạy lệnh này ở chế độ nền.
+- **Agent chết giữa chừng không để lại khóa treo**: hệ điều hành tự nhả khóa khi tiến trình kết thúc.
+- **Mã chưa commit thì không được cất vào kho**, vì không ai kiểm được bản đó ứng với mã nào.
+- **Cần kiểu build khác** (debug, đo độ phủ) thì đặt `BUILD_PROFILE`; mỗi kiểu có khóa riêng và vẫn xếp hàng.
+
+**Giới hạn cần biết**
+
+- Script chỉ có tác dụng khi mọi vai gọi build qua nó. Ghi quy tắc vào `AGENTS.md` và, nếu công cụ agent cho phép, chặn lệnh build trực tiếp bằng quyền hoặc hook.
+- Khóa có hiệu lực trên một máy, với cùng một tài khoản người dùng. CI chạy ở máy khác không bị ảnh hưởng; runner CI đặt trên chính máy này thì cũng phải gọi qua script.
+- Dùng chung bản build không làm mất tính độc lập của Tester: Tester vẫn tự chạy test và tự kết luận. Việc build được từ máy sạch do CI kiểm.
+- Bản phát hành lấy từ CI, không lấy từ kho trên máy cá nhân (mục 19.2).
+
 ## Triển khai
 
 1. Chép bảng 4.1 và bảng mức ở mục 4.8 vào `docs/00-overview/process.md`, sửa tên vai và cổng cho dự án.
@@ -694,10 +775,13 @@ Stakeholder có quyền yêu cầu một agent làm trọn một việc, bất k
 - [ ] Mỗi cổng kiểm được bằng mắt hoặc script.
 - [ ] Chỉ Tester đánh dấu PASS, chỉ PM merge.
 - [ ] Vòng lỗi có đánh số và lưu báo cáo.
+- [ ] FAIL lần hai thì nâng mức hoặc tách việc, lần ba thì quay về tag `good/` gần nhất và hỏi stakeholder (mục 4.5).
+- [ ] Có danh mục mã khi mã đã quá lớn để đọc hết, và CI kiểm danh mục khớp với mã (mục 4.11).
 - [ ] Mỗi mục backlog có mức (0, 1, 2) và điều kiện nâng mức được ghi trong `docs/00-overview/process.md`.
 - [ ] Mỗi câu giao việc có đủ bảy phần ở mục 4.10.
 - [ ] Có `docs/00-overview/context.md`, script điều kiện đường nhanh trong CI, và cột Token trong backlog (mục 4.11).
 - [ ] Đã chọn cách chấm độ phức tạp của dự án (bảng ở mục 4.12 hoặc thang riêng) và ghi vào `docs/00-overview/process.md`.
+- [ ] Mọi vai build qua `build-once.sh`; Tester và PM dùng lại bản build của Engineer (mục 4.13).
 
 ## Lỗi thường gặp
 
@@ -707,6 +791,7 @@ Stakeholder có quyền yêu cầu một agent làm trọn một việc, bất k
 | Test xanh nhưng hành vi sai | Engineer sửa expected cho khớp code | Cấm sửa expected; spec gap phải báo |
 | Phiên chính tự code "cho nhanh" | Không có quy tắc điều phối | Ghi quy tắc vào file chỉ dẫn gốc; nhắc lại khi giao việc |
 | Hai agent ghi đè lên nhau | Chạy song song trên cùng nhánh | Mỗi vai một worktree |
+| Máy treo khi nhiều vai cùng làm | Mỗi vai tự build cùng một mã | Khóa build và bản build dùng chung (mục 4.13) |
 | Sửa một dòng mà mất nửa ngày làm tài liệu, rồi mọi người lách quy trình | Một quy trình cho mọi cỡ việc | Gán mức 0/1/2 khi tiếp nhận (mục 4.8) |
 | Agent làm lệch ý hoặc tự mở rộng phạm vi | Câu giao việc thiếu giới hạn, tiêu chí xong hoặc điều kiện dừng | Viết đủ bảy phần (mục 4.10) |
 
@@ -1214,7 +1299,7 @@ Phiên chính giao Engineer (câu B.4) trên worktree `feat/E3-07-reset-password
 
 1. Viết `SDP-021`: module đụng tới, endpoint mới, thứ tự (migration → service → API → UI → email), test sẽ chạy.
 2. Code theo TDD cho tới khi các ca của `E3-07` xanh; format, lint sạch; thêm log và metric (số email gửi, số lần đặt lại thành công, lỗi).
-3. Viết bàn giao `r1`. Mục "Spec gap" ghi: *REQ-033 không nói có gửi email thông báo "mật khẩu vừa được đổi" không.* Engineer không tự quyết; BA bổ sung REQ-035 (có gửi) sau khi hỏi PO, Tester thêm ca test.
+3. Cập nhật nhánh theo nhánh chính, commit, chạy `build-once.sh build` và viết bàn giao `r1` kèm khóa build. Mục "Spec gap" ghi: *REQ-033 không nói có gửi email thông báo "mật khẩu vừa được đổi" không.* Engineer không tự quyết; BA bổ sung REQ-035 (có gửi) sau khi hỏi PO, Tester thêm ca test.
 
 ### Bước 3.5. Review
 
@@ -1222,7 +1307,7 @@ Reviewer (agent khác, không chung ngữ cảnh với Engineer) ghi một đi�
 
 ### Bước 4. Kiểm thử và vòng lặp lỗi
 
-Tester kiểm độc lập vòng `r1`: chạy toàn bộ ca, thêm ca ngoài bộ, thử song song. Kết luận **FAIL**:
+Tester kiểm độc lập vòng `r1`: lấy bản build của Engineer bằng `build-once.sh get`, chạy toàn bộ ca, thêm ca ngoài bộ, thử song song. Kết luận **FAIL**:
 
 ```
 # DEF-051 — Link đặt lại dùng được hai lần khi bấm đồng thời
@@ -1233,11 +1318,11 @@ Tester kiểm độc lập vòng `r1`: chạy toàn bộ ca, thêm ca ngoài b�
 ## 4. Ca cần thêm: test đồng thời cho REQ-032
 ```
 
-Engineer sửa (đánh dấu token đã dùng bằng một câu lệnh cập nhật có điều kiện), viết bàn giao `r2` liệt kê `DEF-051` đã sửa. Tester kiểm `r2`: mọi ca xanh, giới hạn tốc độ đúng, không lỗi blocker/major. Kết luận **PASS**.
+Engineer sửa (đánh dấu token đã dùng bằng một câu lệnh cập nhật có điều kiện), build lại một lần vì mã đã đổi, viết bàn giao `r2` liệt kê `DEF-051` đã sửa. Tester kiểm `r2`: mọi ca xanh, giới hạn tốc độ đúng, không lỗi blocker/major. Kết luận **PASS**.
 
 ### Bước 5. Tổng duyệt, merge, phát hành
 
-PM kiểm cổng: SRS, ADR, RTM đã cập nhật; CI xanh; review đạt. PM merge, chạy lại toàn bộ test trên nhánh chính (xanh), chuyển `E3-07` sang **Chờ phát hành**, thêm dòng changelog.
+PM kiểm cổng: SRS, ADR, RTM đã cập nhật; CI xanh; review đạt. PM merge, dùng lại bản build `r2` vì khóa không đổi, chạy lại toàn bộ test trên nhánh chính (xanh), gắn tag `good/E3-07`, chuyển `E3-07` sang **Chờ phát hành**, thêm dòng changelog.
 
 Phát hành an toàn (Chương 19): mã lên production sau flag `reset_password` đang tắt. SRE bật cho 10% người dùng, theo dõi tỉ lệ gửi email thành công và lỗi trong 48 giờ, rồi bật 100%. SRE viết `RB-011` cho trường hợp dịch vụ gửi email lỗi: bước đầu tiên là tắt flag và hiện hướng dẫn liên hệ hỗ trợ.
 
@@ -1269,6 +1354,7 @@ Lần lượt giao subagent theo vai: BA (+Security, +Designer) → TA/Data nế
 đổi kiến trúc hoặc schema → Tester viết ca test → Engineer → Reviewer → Tester.
 Sau mỗi bước, kiểm cổng bằng file trong repo, không bằng lời subagent.
 FAIL thì giao Engineer sửa và chạy lại vòng tiếp theo (r2, r3…).
+FAIL lần hai: giao PM và BA tách việc. FAIL lần ba: quay về tag good/ gần nhất và hỏi tôi.
 Dừng và hỏi tôi khi: có CD-xx cần stakeholder quyết; ADR cần duyệt;
 migration hoặc phát hành production. Không tự làm thay vai nào.
 Cuối cùng, giao PM tổng duyệt và viết báo cáo cho người yêu cầu.
@@ -1359,6 +1445,7 @@ Agent phát hiện lỗi không thuộc task đang làm: ghi vào backlog, khôn
 
 - Mỗi vai một nhánh hoặc `git worktree`.
 - Hai việc chạm cùng file thì chạy tuần tự.
+- Build và các việc nặng khác luôn chạy lần lượt qua khóa build của máy (mục 4.13).
 - Merge chỉ qua PM, sau PASS và CI xanh.
 
 # Chương 13. Lỗi thường gặp và cách sửa
@@ -1381,6 +1468,7 @@ Agent phát hiện lỗi không thuộc task đang làm: ghi vào backlog, khôn
 | 14 | Nhánh chính đỏ, việc song song không qua được cổng | Test viết trước được commit thẳng lên nhánh chính | Test viết trước nằm trên nhánh tính năng; cổng "nhánh chính luôn xanh" (mục 4.7) |
 | 15 | Stakeholder phải trả lời câu hỏi kỹ thuật, duyệt "theo đề xuất" | Không tách câu hỏi nghiệp vụ và kỹ thuật; khuyến nghị không có căn cứ | Chỉ hỏi stakeholder việc nghiệp vụ; khuyến nghị phải có căn cứ (mục 8.7) |
 | 16 | Việc nhỏ tốn token như một tính năng | Gọi nhiều agent cho một việc; mỗi agent đọc lại toàn bộ tài liệu | Đường nhanh, gói ngữ cảnh tối thiểu và ngân sách token (mục 4.11) |
+| 17 | Máy quá tải khi Engineer, Tester, PM cùng làm | Mỗi vai tự build lại cùng một mã, cùng lúc | Khóa build cho cả máy; Tester và PM dùng lại bản build của Engineer (mục 4.13) |
 
 # PHẦN IV. MỞ RỘNG CHO SAAS VÀ HỆ THỐNG LỚN
 
@@ -1579,8 +1667,8 @@ Tối thiểu ba môi trường: **dev** (agent và kỹ sư thử thoải mái)
 ## 19.2 Pipeline
 
 1. PR → CI: build, lint, test, quét bảo mật.
-2. Merge → tự triển khai lên staging, chạy smoke test và test hồi quy.
-3. Phê duyệt (người) → triển khai production theo kiểu **canary** hoặc **từng phần trăm**.
+2. Merge → CI build một lần, tự triển khai bản đó lên staging, chạy smoke test và test hồi quy.
+3. Phê duyệt (người) → triển khai **đúng bản đã qua staging**, không build lại, lên production theo kiểu **canary** hoặc **từng phần trăm**.
 4. Theo dõi SLO trong cửa sổ quan sát; vượt ngưỡng thì **tự động rollback**.
 
 ## 19.3 Feature flag
@@ -1689,6 +1777,7 @@ Bảng này là sổ đăng ký chính thức của mọi tài liệu có mẫu.
 | SAD | A.7 | TA | PM (stakeholder xác nhận mục tiêu chất lượng) | `02-architecture/sad.md` | Bối cảnh, khối xây dựng, trình tự runtime, triển khai (đủ bốn) |
 | ADR | A.8 | TA, Engineer | Stakeholder | `02-architecture/adr/ADR-NNN.md` | Tùy chọn: phương án được chọn |
 | Hợp đồng giao diện (ICD) | A.9 | TA | PM | `02-architecture/icd-<tên>.md` | Sơ đồ trình tự luồng gọi |
+| Danh mục mã | Khung ở mục 4.11 | Engineer (sinh bằng script) | TA | `02-architecture/code-map.md` | – |
 | Mô hình dữ liệu | A.35 | Data/DBA | PM (Security duyệt dữ liệu cá nhân) | `02-architecture/data-model.md` | ERD |
 | Đặc tả màn hình | A.10 | Designer | PM | `03-design/screens/<màn>.md` | Mockup mọi trạng thái, bố cục có chú thích |
 | Design token | A.34 | Designer | PM (stakeholder duyệt màu thương hiệu) | `03-design/design-tokens.md` | Bảng màu sáng/tối, thang chữ |
@@ -1887,6 +1976,7 @@ RULE-NNN <tên quy tắc>
 ```
 # Bàn giao — <ID> r<N>
 - Nhánh:   Commit:   SDP:   Môi trường đã chạy:
+- Bản build: khóa, SHA-256 (từ build-once.sh)
 ## 1. Đã làm (theo REQ/task)
 ## 2. Cách build, chạy, kiểm (lệnh chép được)
 ## 3. Kết quả tự kiểm: số test, lint, benchmark — chưa phải xác nhận pass
@@ -1934,7 +2024,7 @@ RULE-NNN <tên quy tắc>
 
 ```
 # Báo cáo kiểm thử — <ID> r<N>
-- Bản kiểm (commit):   Ngày:   Môi trường:   Kế hoạch: <test plan>
+- Bản kiểm (commit):   Khóa build:   Ngày:   Môi trường:   Kế hoạch: <test plan>
 ## 1. Kết luận: PASS / FAIL (một câu lý do)
 ## 2. Số liệu: chạy / đạt / lỗi / bỏ qua theo nhóm
 ## 3. Lỗi mới, lỗi đã đóng, lỗi còn mở (theo mức độ)
@@ -2322,8 +2412,10 @@ trong docs/02-architecture/adr/README.md. Trạng thái để Proposed; stakehol
 ```
 Vai Engineer. Task <E1-05>. Trên worktree/nhánh riêng <feat/...>.
 Bước 1: viết docs/08-implementation/reports/<ngày>-sdp-<chủ-đề>.md theo mẫu SDP.
-Bước 2: code theo TDD cho tới khi ca golden <file> xanh; format + lint sạch.
-Bước 3: viết báo cáo bàn giao theo docs/templates/handoff-report.md.
+Bước 2: tra docs/02-architecture/code-map.md trước khi viết hàm mới; code theo TDD cho tới khi ca golden <file> xanh; format + lint sạch.
+Bước 3: cập nhật danh mục mã, cập nhật nhánh theo nhánh chính, commit, chạy `tools/build-once.sh build`.
+Bước 4: viết báo cáo bàn giao theo docs/templates/handoff-report.md, ghi khóa build.
+Build thử và chạy toàn bộ test: luôn qua `tools/build-once.sh run <lệnh>`.
 Không sửa giá trị kỳ vọng trong test; thấy test/spec sai thì ghi vào mục
 "Spec gap". Không tuyên bố xong; không merge.
 ```
@@ -2331,7 +2423,9 @@ Không sửa giá trị kỳ vọng trong test; thấy test/spec sai thì ghi v�
 ## B.5 Kiểm thử (Tester)
 
 ```
-Vai Tester. Đầu vào: báo cáo bàn giao <file>. Kiểm độc lập trên commit <sha>:
+Vai Tester. Đầu vào: báo cáo bàn giao <file>. Kiểm độc lập trên commit <sha>.
+Lấy bản build bằng `tools/build-once.sh get`, đối chiếu khóa với bàn giao; không có thì
+trả lại Engineer, không tự build. Chạy test qua `tools/build-once.sh run <lệnh>`:
 chạy toàn bộ golden + property; thử thêm ca ngoài bộ; fuzz <thời lượng>;
 đo NFR <...>. Viết báo cáo kiểm thử r<N> và báo cáo lỗi cho từng lỗi
 (mức độ, bước tái hiện, ca thất bại). Kết luận PASS chỉ khi 0 blocker/major.
@@ -2343,7 +2437,8 @@ Không sửa code.
 ```
 Vai PM. Báo cáo kiểm thử <file> kết luận PASS. Kiểm: tài liệu liên quan
 đã cập nhật, ma trận truy vết đủ, nhật ký pháp lý đã rà, CI xanh.
-Cập nhật backlog, kế hoạch (nếu lệch), rồi merge. Viết báo cáo ngắn cho
+Cập nhật backlog, kế hoạch (nếu lệch), rồi merge. Sau merge chạy `tools/build-once.sh build`
+(dùng lại bản đã PASS nếu mã không đổi), rồi toàn bộ test qua `run`; xanh thì gắn tag good/<ID> kèm khóa build. Viết báo cáo ngắn cho
 stakeholder: đã làm gì, kết quả test, việc còn mở, quyết định cần họ.
 ```
 
@@ -2452,9 +2547,13 @@ fast-lane để PM merge. Thiếu điều kiện nào thì dừng và chuyển s
 - Đổi hành vi: sửa spec → test → code trong cùng PR.
 - Chỉ Tester xác nhận PASS; chỉ PM merge vào main; Engineer không tự tuyên bố xong.
 - Mỗi vai một nhánh/worktree khi chạy song song.
+- Mọi build và việc nặng (toàn bộ test, container, máy giả lập) chạy qua tools/build-once.sh; mỗi thời điểm một việc. Cấm gọi lệnh build trực tiếp.
+- Engineer build một lần khi bàn giao (`build`); Tester chỉ lấy lại (`get`); PM dùng lại sau merge (`build`). Hết giờ chờ thì báo, không build ngoài script (mục 4.13).
 - Mọi thay đổi (mã, spec, test, tài liệu) đi qua nhánh; chỉ PM merge. Test viết trước nằm trên nhánh tính năng.
 - Nhánh chính luôn xanh; PM chạy toàn bộ test sau mỗi merge.
 - Khi đang làm chỉ chạy test theo đúng phạm vi thay đổi; toàn bộ test là một cổng (Tester PASS, merge), không phải vòng lặp (mục 4.7).
+- FAIL lần hai: nâng mức hoặc tách việc. FAIL lần ba: quay về tag good/ gần nhất bằng nhánh mới, rồi hỏi stakeholder (mục 4.5).
+- Tra docs/02-architecture/code-map.md trước khi viết hàm mới; đổi phần công khai của module thì cập nhật danh mục trong cùng PR.
 - Mỗi agent chỉ đọc docs/00-overview/context.md và đúng các file được trỏ tới. Việc mức 0 đủ điều kiện thì đi đường nhanh, không gọi thêm agent (mục 4.11).
 - Không viết lại lịch sử git đã bàn giao; chỉ <vai> được cài/đổi công cụ môi trường.
 - Lỗi ngoài phạm vi: ghi backlog, không sửa lén.
@@ -2503,13 +2602,13 @@ REQ-/RULE- cho mọi phán đoán mang tính nghiệp vụ; không tự bịa qu
 Đọc trước: AGENTS.md, docs/00-overview/process.md, docs/templates/test-report.md,
 docs/templates/defect-report.md, docs/00-overview/context.md, spec/domain-rules.md.
 
-Nhiệm vụ: kiểm độc lập bản được bàn giao; chạy bộ test chuẩn, test
+Nhiệm vụ: kiểm độc lập bản được bàn giao, lấy bằng tools/build-once.sh get; chạy bộ test chuẩn, test
 thuộc tính, fuzz, đo NFR; thử thêm ca ngoài bộ.
 
 Đầu ra bắt buộc: docs/05-quality/reports/<ngày>-test-report-<chủ-đề>-r<N>.md và một
 báo cáo lỗi cho mỗi lỗi. Kết luận PASS chỉ khi 0 lỗi blocker/major.
 
-Không được: sửa mã nguồn; sửa giá trị kỳ vọng trong test; kết luận PASS
+Không được: tự build bản để kiểm; sửa mã nguồn; sửa giá trị kỳ vọng trong test; kết luận PASS
 khi còn ca chưa chạy.
 ```
 
@@ -2529,6 +2628,7 @@ Dùng trong ngày đầu tiên. Làm theo thứ tự.
 - [ ] Chép các mẫu Phụ lục A vào `docs/templates/`.
 - [ ] Viết `docs/00-overview/process.md` (bảng bảy bước, bảng mức 0/1/2, danh mục tài liệu theo vai, quy tắc nhánh và merge, vai được thay đổi môi trường).
 - [ ] Viết `docs/00-overview/context.md` (tóm tắt dự án, không quá một trang) và script điều kiện đường nhanh trong CI (mục 4.11).
+- [ ] Chép `build-once.sh` vào `tools/`, điền `build-once.conf`, chạy thử `build` rồi `get` ở hai worktree (mục 4.13).
 
 **Phân tích**
 
@@ -2573,8 +2673,8 @@ Dùng trong ngày đầu tiên. Làm theo thứ tự.
 |---|---|
 | ① BA → TA/Engineer | SRS `approved`; mỗi yêu cầu có tiêu chí chấp nhận kiểm chứng được; REQ có ID |
 | ② TA → Engineer | ADR `Accepted`; đổi API/ABI có ghi và tăng phiên bản |
-| ③ Engineer → Tester | Nhánh riêng; test xanh cục bộ; format/lint sạch; báo cáo bàn giao đủ |
-| ④ Tester → PM/Engineer | PASS: mọi ca xanh, 0 blocker/major, báo cáo đã lưu. FAIL: báo cáo lỗi tái hiện được |
+| ③ Engineer → Tester | Nhánh riêng; test xanh cục bộ; format/lint sạch; bản build đã cất, khóa ghi trong bàn giao; báo cáo bàn giao đủ |
+| ④ Tester → PM/Engineer | PASS: kiểm trên đúng khóa build của bàn giao, mọi ca xanh, 0 blocker/major, báo cáo đã lưu. FAIL: báo cáo lỗi tái hiện được |
 | ⑤ PM → nhánh chính | Tài liệu, backlog, kế hoạch cập nhật; nhật ký pháp lý rà; CI xanh |
 | ⑥ PM → Stakeholder | Báo cáo: đã làm gì, kết quả test, việc mở, quyết định cần họ |
 | Review (hệ thống lớn) | Reviewer khác Engineer; 0 điểm "chặn" |
@@ -2582,10 +2682,10 @@ Dùng trong ngày đầu tiên. Làm theo thứ tự.
 | Migration | Plan có rollback đã thử; Data/DBA và SRE duyệt |
 | Production | Người duyệt; canary; rollback tự động theo SLO |
 | Mức 0–1 (việc nhỏ) | Không có điều kiện nâng mức; test theo đúng phạm vi thay đổi xanh, toàn bộ test xanh trước merge; Tester (agent khác) xác nhận; phiếu việc nhỏ đã điền |
-| Nhánh chính (sau mỗi merge) | Toàn bộ test xanh; không có test đỏ chờ code |
+| Nhánh chính (sau mỗi merge) | Toàn bộ test xanh; không có test đỏ chờ code; đã gắn tag `good/<ID>` |
 | Đường nhanh (mức 0) | Script điều kiện đường nhanh qua; test theo đúng phạm vi thay đổi xanh cục bộ, toàn bộ test và lint xanh trong CI trước merge; người khác merge; có trong lô rà mẫu hằng tuần |
 
-## E.2 Mười bốn quy tắc vàng
+## E.2 Mười lăm quy tắc vàng
 
 1. Phiên chính điều phối, không làm thay.
 2. Không spec không code; không test không merge.
@@ -2601,6 +2701,7 @@ Dùng trong ngày đầu tiên. Làm theo thứ tự.
 12. Quy trình theo cỡ việc: việc nhỏ đi luồng rút gọn, nhưng không bỏ test và người kiểm độc lập.
 13. Nhánh chính luôn xanh: test viết trước nằm trên nhánh tính năng.
 14. Máy kiểm được thì để máy kiểm: việc nhỏ đi đường nhanh, agent chỉ dành cho phần cần phán đoán.
+15. Một máy, mỗi thời điểm một build; một mã nguồn, một bản build cho cả Engineer, Tester và PM.
 
 ## E.3 Ai sở hữu file nào
 
@@ -2619,6 +2720,7 @@ Dùng trong ngày đầu tiên. Làm theo thứ tự.
 | `src/` | Engineer |
 | `docs/03-design/` | Designer |
 | `docs/00-overview/context.md`, `process.md` | PM (soạn), stakeholder có quyền quyết định (duyệt) |
+| `docs/02-architecture/code-map.md` | Engineer |
 | `docs/02-architecture/data-model.md`, `migrations/` | Data/DBA |
 | `docs/02-architecture/threat-models/` | Security |
 | `docs/10-operations/` (runbook, postmortem, SLO, kế hoạch dung lượng) | SRE |
@@ -2649,6 +2751,9 @@ Dùng trong ngày đầu tiên. Làm theo thứ tự.
 | Spike | Thí nghiệm ngắn để kiểm một giả định rủi ro |
 | Clean-room | Tách người hiểu nguồn tham khảo khỏi người viết code để tránh sao chép |
 | Worktree | Bản làm việc git riêng cho từng vai khi chạy song song |
+| Bản tốt (`good/<ID>`) | Tag trên nhánh chính sau merge khi toàn bộ test xanh; điểm để quay về khi sửa không đạt |
+| Danh mục mã | File liệt kê hàm và lớp công khai của từng module, sinh từ mã nguồn |
+| Khóa build | Mã nhận dạng tính từ nội dung mã nguồn, lệnh build và phiên bản công cụ; cùng khóa là cùng bản build |
 | SLI / SLO | Số đo chất lượng dịch vụ / mục tiêu cho số đo đó |
 | Ngân sách lỗi | Mức lỗi được phép trong kỳ, bằng 100% − SLO |
 | Runbook | Hướng dẫn từng bước cho một thao tác vận hành |
@@ -2762,6 +2867,7 @@ Hai bài học chung từ các nguồn trên: nhiều agent không tự động 
 | 40 | Walden Yan (Cognition), "Don't Build Multi-Agents", 06/2025, cognition.ai/blog/dont-build-multi-agents | Ch. 4 |
 | 41 | Walden Yan (Cognition), "Multi-Agents: What's Actually Working", 04/2026, cognition.com/blog/multi-agents-working | Ch. 4, 7 |
 | 42 | Harrison Chase (LangChain), "How and when to build multi-agent systems", 06/2025, blog.langchain.com | Ch. 4 |
+| 43 | Arpit Deshmukh, "AI Multi-Agent Development System", github.com/arpit-deshmukh/AI-Multi-Agent-Development-System | Ch. 4 |
 
 # Phụ lục H. Kết quả kiểm chứng phương pháp
 

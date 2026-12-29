@@ -257,7 +257,7 @@ Not every request takes the same path. The PM (or BA) classifies every new reque
 
 ### The lifecycle of a backlog item
 
-**New** → **Triaged** (type, REQ and requester recorded) → **Ready** (meets the Definition of Ready, section 7.4) → **Selected** (according to the model's rules) → **In progress** → **Awaiting test** → **Done**. Side states: **Blocked** (with the reason, often a CD-xx), **Cancelled** (with the reason, never deleted).
+**New** → **Triaged** (type, REQ and requester recorded) → **Ready** (meets the Definition of Ready, section 7.4) → **Selected** (according to the model's rules) → **In progress** → **Awaiting test** → **Done**. Side states: **Blocked** (with the reason, often a CD-xx), **Cancelled** (with the reason, never deleted), **Split** (with the IDs of the smaller items, section 4.5).
 
 Hard rule: **an agent never starts an item that is not in the "Selected" state**, however small or urgent it looks. Truly urgent work goes through the fast lane or the incident process, with a human decision.
 
@@ -413,7 +413,7 @@ Four points to agree on when using this structure:
 | 0 | Stakeholder | An idea | Submits the request; decides scope, licensing, price, defaults | Change Request | CR clear enough for the BA to analyse |
 | 1 | BA (+ domain expert, + Designer if there is UI) | CR | Analyses, writes requirements and acceptance criteria | SRS, user stories, traceability matrix | SRS `approved`; every requirement has verifiable criteria |
 | 2 | TA (skipped if architecture is unchanged) | SRS | Designs, defines module contracts, splits the work | SAD, ADR, interface documents | ADR `Accepted`; API/ABI changes bump the version |
-| 3 | Engineer | SRS + SAD + tests | Plans, codes with TDD on a separate branch | Implementation plan, code, handoff report | Tests green locally, format/lint clean, complete handoff report |
+| 3 | Engineer | SRS + SAD + tests | Plans, codes with TDD on a separate branch | Implementation plan, code, handoff report | Tests green locally, format/lint clean, build stored (section 4.13), complete handoff report |
 | 4 | Tester | Handoff report | Tests independently | Test report, defect reports | PASS: no open blocker/major defects. FAIL: back to step 3 |
 | 5 | PM | PASS test report | Final review, updates management documents, merges | Backlog, plan, release notes | Documents updated, CI green, logs reviewed; after merge the full suite on main is green |
 | 6 | PM → Stakeholder | The result | Short report | Status report | – |
@@ -444,9 +444,23 @@ The Engineer's handoff template (Appendix A) has two sections worth copying:
 
 ## 4.5 The defect loop
 
-When the Tester returns FAIL, the Engineer gets defect reports with reproduction steps, severity and the failing test cases. The Engineer fixes them and submits a new handoff round. Rounds are numbered `r1`, `r2`… so the full fix history stays in the repository. Repeat until PASS.
+When the Tester returns FAIL, the Engineer gets defect reports with reproduction steps, severity and the failing test cases. The Engineer fixes them and submits a new handoff round. Rounds are numbered `r1`, `r2`… so the full fix history stays in the repository. Repeat until PASS, within the limits in the table below.
 
 Defect severity uses four levels: **blocker** (unusable, data loss, security failure), **major** (core function broken, hard workaround), **minor** (secondary function broken, easy workaround), **trivial** (cosmetic, wording).
+
+**When fixes keep failing**
+
+Looping without limit is the most expensive way to get nowhere. The number of FAILs decides the next step; a repeated "blocking" point in review counts as a FAIL too.
+
+| FAIL | What to do | Who decides |
+|---|---|---|
+| 1st | The Engineer fixes it from the defect report and hands off a new round | Engineer |
+| 2nd | Stop fixing. A level 0–1 item escalates (section 4.8). A level 2 item is **split into 2–3 smaller items**, each with its own ID, acceptance criteria and gate | PM, with the BA |
+| 3rd (including inside a smaller item) | **Go back to the last good version**, then ask the stakeholder: change direction, reduce scope or stop | PM submits an A.24 request, the stakeholder decides |
+
+- **Split does not mean done.** The original item moves to "Split" and closes only when every smaller item passes. Each of its acceptance criteria must appear in at least one smaller item. The smaller items stay within the scope already selected, so they go straight to "Selected". A skipped item is recorded as "Cancelled" with the reason and who decided it, never as "Done".
+- **A good version is a tag on main.** After each merge, once the full suite on main is green, the PM adds the tag `good/<ID>` and writes the build key in the tag message, so the build can be recovered too (section 4.13).
+- **Going back does not rewrite history.** Create a new branch from the last good tag, and keep the failed branch and its reports so others know what was tried. If the defect is already on main, use `git revert`. Data and migrations do not go back with the code; follow the rollback section of the migration plan (A.19).
 
 ## 4.6 Supporting roles
 
@@ -461,6 +475,7 @@ Defect severity uses four levels: **blocker** (unusable, data loss, security fai
 - **Main is always green.** After every merge the PM runs the full test suite on main; if it is red, all other merges stop until it is fixed.
 - **Scope tests to the change, not the whole codebase.** While iterating, the Engineer and Tester run only the tests covering the changed modules (by the project's test-impact mapping or package/path convention); re-running everything on every edit is what drives most of the token and time cost. The full suite is a **gate**, not a loop: it runs once before the Tester's PASS and once more at merge (the "main is always green" check above). Mark cross-cutting areas (shared parsers, auth, money handling) as "always run" in the test-impact map so scoping never skips them.
 - Parallel work: one branch or `git worktree` per role.
+- **Parallel for reading and writing, one at a time for building.** Only one heavy job runs on the machine at a time; the Tester and PM reuse the Engineer's build (section 4.13).
 - Every step uses the templates in `docs/templates/`.
 - Defects found outside the scope: log them in the backlog, never fix them silently.
 - New diagrams go in `docs/02-architecture/diagrams/` and are rendered and reviewed before commit.
@@ -616,15 +631,33 @@ The fast-lane flow:
 | # | Rule | Why it saves tokens |
 |---|---|---|
 | 1 | Assign levels with the condition table, not by discussion | The PM checks the table once; no agent analysis needed |
-| 2 | Minimal context pack: each agent reads `docs/00-overview/context.md` (a project summary of one page at most) and exactly the files the instruction points to | No reading the whole `docs/` folder for every item |
+| 2 | Minimal context pack: each agent reads `docs/00-overview/context.md` (a project summary of one page at most) and exactly the files the instruction points to; to find existing functions, check the code map | No reading the whole `docs/` folder for every item |
 | 3 | Do not call a new agent for work one agent can finish | Every call rereads the context |
 | 4 | Machines check first, agents second: the Tester reads CI results and the diff instead of re-analysing from scratch | Repeatable checks go to the machine at no token cost |
 | 5 | Short reports: a handoff of 15 lines at most, with commands and results, never a copy of the spec | The next agent has less to read |
 | 6 | Pick the model by level: a small, cheap model for levels 0–1 and test reruns; a strong model for level-2 analysis and design | Simple work does not need the most expensive model |
 | 7 | Batch work of the same kind (section 4.8) | One context read for several items |
-| 8 | Cap fix rounds: a second FAIL escalates instead of trying again | Avoids token-hungry loops that never converge |
+| 8 | Cap fix rounds: a second FAIL escalates or splits the item, a third goes back to the last good version and asks (section 4.5) | Avoids token-hungry loops that never converge |
 | 9 | Scope tests to the diff; run the full suite only at the Tester-PASS and merge gates (section 4.7) | Less test output for the agent to read, less CI time, same regression safety at the gates that matter |
 | 10 | Keep a fixed prompt order across calls — `process.md`, then `context.md`, then the files the instruction names, never reordered or prefixed with something that changes — so repeated reads hit the model's prompt cache | Cached tokens cost far less than fresh ones; a stable prefix is free to repeat |
+
+**The code map: know what exists without reading all the code**
+
+A new agent often rereads the whole source folder to find one function, or rewrites a function that already exists. `docs/02-architecture/code-map.md` lists the public part of each module:
+
+```
+## auth/reset
+Purpose: password reset with single-use tokens   Requirements: REQ-031…035
+| Function / class | How to call it | Returns, errors, notes |
+| create_reset_token | create_reset_token(email) -> None | async; never reveals whether the email exists |
+| consume_reset_token | consume_reset_token(token, new_password) -> Session | raises TokenExpired, TokenUsed |
+```
+
+- **Generate it from the source with a script** where the language allows (API documentation tools, type declaration files); agents write only the "Purpose" line and the notes. CI regenerates it and turns red if the map no longer matches the code.
+- The Engineer updates the map in the same PR as the code, and checks it before writing a new function.
+- List only what other modules may call, not internal functions. Beyond about 200 lines, split it into one file per module.
+- The map is only for finding things. Before changing or depending on a function, the agent still opens the actual file.
+- A small project whose code can be read in a few minutes does not need a map yet.
 
 **Measure and set budgets**
 
@@ -684,6 +717,54 @@ The stakeholder may ask for one agent to do an item end to end, whatever its sco
 2. The agent still keeps three minimums: work on a branch, record decisions in files, tests and CI green.
 3. For work that hits the veto layer, the book recommends one independent read of the diff before production. The final decision still belongs to the stakeholder.
 
+## 4.13 One build, shared by three roles
+
+Working in parallel speeds up reading, writing and analysis. Building is the opposite: when the Engineer, Tester and PM build on one machine at once, they fight over CPU, memory and disk, can freeze the machine, and usually all produce the same result. So two rules go together:
+
+1. **Only one heavy job runs on the machine at a time.** Heavy jobs are: builds, compiling tests, full test-suite runs, container packaging, simulator builds. The lock covers the whole machine, not one worktree or one project.
+2. **If the source has not changed, do not build again.** The Engineer builds once at handoff; the Tester and PM reuse that exact build.
+
+![Figure 4.6. One build lock for the machine, one build passed from Engineer to Tester to PM](img/en/build.png)
+
+**Who may build, and when**
+
+| Role | Command | A build is stored | No build is stored |
+|---|---|---|---|
+| Engineer | `build` at handoff, after committing; `run` for trial builds while coding | Reuse it | Build once, store it, write the key in the handoff report |
+| Reviewer | Does not build | Reads the diff | Reads the diff |
+| Tester | `get` before testing; `run` to run tests | Test that exact build | Return the handoff to the Engineer; never build it |
+| PM | `build` after merging; `run` for the full suite | Reuse the build the Tester passed | Main had other changes: build exactly once, then run the full suite on the new build |
+
+**The build key tells whether it is "the same build"**
+
+The build key is computed from the source contents, the build command and the tool versions, not from the commit hash. Committing a report in `docs/` therefore keeps the build valid, and so does merging a branch that is already up to date with main. Every stored build records who built it, the commit, the time and a SHA-256 checksum, which is checked again on every reuse.
+
+For the PM to reuse the build, **the Engineer updates the branch from main before handing off**. If main changes while the Tester is testing, the merged source is new source, so one new build is needed.
+
+**A ready-made script**
+
+The template folder includes `templates/scripts/build-once.sh` and its configuration file `build-once.conf`. Copy the script into `tools/`, put the configuration file at the repository root, and set your build command and output folder.
+
+```
+export BUILD_ROLE=engineer        # tester, pm
+tools/build-once.sh build         # reuse if stored; otherwise wait for the lock and build
+tools/build-once.sh get           # reuse only, never builds
+tools/build-once.sh run <heavy command>   # trial builds, full suite: under the same lock
+tools/build-once.sh status        # build key, who built it, who holds the lock
+```
+
+- **Waiting costs no tokens.** The agent runs the command and waits; the script prints who holds the lock. After the time limit (30 minutes by default) it fails, and the agent reports that instead of building outside the script. If your agent tool limits how long a command may run, run this one in the background.
+- **An agent that dies midway leaves no stuck lock**: the operating system releases it when the process ends.
+- **Uncommitted source is never stored**, because nobody could tell which source that build matches.
+- **For another kind of build** (debug, coverage) set `BUILD_PROFILE`; each kind has its own key and still queues.
+
+**Limits to know**
+
+- The script only helps when every role builds through it. Put the rule in `AGENTS.md` and, if your agent tool allows it, block direct build commands with permissions or a hook.
+- The lock works on one machine, for one user account. CI on another machine is unaffected; a CI runner on this same machine must go through the script too.
+- Sharing the build does not cost the Tester its independence: the Tester still runs the tests and reaches the verdict alone. CI checks that the project builds from a clean machine.
+- Releases come from CI, not from the store on a personal machine (section 19.2).
+
 ## Put it into practice
 
 1. Copy table 4.1 and the level table in section 4.8 into `docs/00-overview/process.md` and adapt role names and gates to your project.
@@ -697,10 +778,13 @@ The stakeholder may ask for one agent to do an item end to end, whatever its sco
 - [ ] Every gate can be checked by eye or by script.
 - [ ] Only the Tester marks PASS; only the PM merges.
 - [ ] Defect rounds are numbered and their reports kept.
+- [ ] A second FAIL escalates or splits the item; a third goes back to the latest `good/` tag and asks the stakeholder (section 4.5).
+- [ ] There is a code map once the code is too large to read in full, and CI checks that it matches the code (section 4.11).
 - [ ] Every backlog item has a level (0, 1, 2), and the escalation conditions are written in `docs/00-overview/process.md`.
 - [ ] Every delegation instruction has the seven parts in section 4.10.
 - [ ] There is a `docs/00-overview/context.md`, a fast-lane condition script in CI, and a Tokens column in the backlog (section 4.11).
 - [ ] The project's way of rating complexity is chosen (the table in section 4.12 or its own scale) and recorded in `docs/00-overview/process.md`.
+- [ ] Every role builds through `build-once.sh`; the Tester and PM reuse the Engineer's build (section 4.13).
 
 ## Common mistakes
 
@@ -710,6 +794,7 @@ The stakeholder may ask for one agent to do an item end to end, whatever its sco
 | Tests green but behaviour wrong | The Engineer edited expected values to match the code | Forbid editing expected values; spec gaps must be reported |
 | Main session codes "to save time" | No coordination rule | Put the rule in the root instruction file; restate it when delegating |
 | Two agents overwrite each other | Parallel work on the same branch | One worktree per role |
+| The machine freezes when several roles work at once | Each role builds the same source itself | A build lock and a shared build (section 4.13) |
 | A one-line fix takes half a day of paperwork, then people bypass the process | One process for every size of work | Assign level 0/1/2 at intake (section 4.8) |
 | The agent drifts from the intent or widens the scope | The instruction lacks limits, done criteria or stop conditions | Write all seven parts (section 4.10) |
 
@@ -1217,7 +1302,7 @@ The main session delegates to the Engineer (instruction B.4) on worktree `feat/E
 
 1. Write `SDP-021`: modules touched, new endpoint, order (migration → service → API → UI → email), tests to run.
 2. Code with TDD until `E3-07`'s cases are green; format and lint clean; add logs and metrics (emails sent, successful resets, errors).
-3. Write handoff `r1`. The "Spec gap" section notes: *REQ-033 does not say whether to send a "your password was changed" notification.* The Engineer does not decide; the BA adds REQ-035 (send it) after asking the PO, and the Tester adds a test case.
+3. Update the branch from main, commit, run `build-once.sh build` and write handoff `r1` with the build key. The "Spec gap" section notes: *REQ-033 does not say whether to send a "your password was changed" notification.* The Engineer does not decide; the BA adds REQ-035 (send it) after asking the PO, and the Tester adds a test case.
 
 ### Step 3.5. Review
 
@@ -1225,7 +1310,7 @@ The Reviewer (a separate agent that shares no context with the Engineer) records
 
 ### Step 4. Testing and the defect loop
 
-The Tester independently tests round `r1`: runs every case, adds cases beyond the suite, tries concurrency. Conclusion **FAIL**:
+The Tester independently tests round `r1`: fetches the Engineer's build with `build-once.sh get`, runs every case, adds cases beyond the suite, tries concurrency. Conclusion **FAIL**:
 
 ```
 # DEF-051 — Reset link can be used twice when submitted concurrently
@@ -1236,11 +1321,11 @@ The Tester independently tests round `r1`: runs every case, adds cases beyond th
 ## 4. Case to add: concurrency test for REQ-032
 ```
 
-The Engineer fixes it (marks the token used with a single conditional update statement) and writes handoff `r2` listing `DEF-051` as fixed. The Tester tests `r2`: all cases green, rate limiting correct, no blocker/major defects. Conclusion **PASS**.
+The Engineer fixes it (marks the token used with a single conditional update statement) and rebuilds once because the source changed, and writes handoff `r2` listing `DEF-051` as fixed. The Tester tests `r2`: all cases green, rate limiting correct, no blocker/major defects. Conclusion **PASS**.
 
 ### Step 5. Final review, merge, release
 
-The PM checks the gate: SRS, ADR and RTM updated; CI green; review passed. The PM merges, reruns the full suite on main (green), moves `E3-07` to **Awaiting release**, adds a changelog line.
+The PM checks the gate: SRS, ADR and RTM updated; CI green; review passed. The PM merges, reuses the `r2` build because the key is unchanged, reruns the full suite on main (green), tags it `good/E3-07`, moves `E3-07` to **Awaiting release**, adds a changelog line.
 
 Safe release (Chapter 19): the code reaches production behind the `reset_password` flag, switched off. The SRE enables it for 10% of users, watches the email success rate and errors for 48 hours, then enables it for 100%. The SRE writes `RB-011` for the case where the email provider fails: the first step is to switch the flag off and show instructions to contact support.
 
@@ -1272,6 +1357,7 @@ Delegate to subagents by role in turn: BA (+Security, +Designer) → TA/Data if
 architecture or schema changes → Tester writes test cases → Engineer → Reviewer → Tester.
 After each step, check the gate using files in the repo, not the subagent's words.
 On FAIL, have the Engineer fix it and run the next round (r2, r3…).
+Second FAIL: have the PM and BA split the item. Third FAIL: go back to the latest good/ tag and ask me.
 Stop and ask me when: a CD-xx needs a stakeholder decision; an ADR needs approval;
 a migration or production release is due. Never do any role's work yourself.
 Finally, have the PM do the final review and write the report for the requester.
@@ -1362,6 +1448,7 @@ When an agent finds a defect outside the current task: log it in the backlog, ne
 
 - One branch or `git worktree` per role.
 - Two tasks touching the same files run one after the other.
+- Builds and other heavy jobs always run one at a time through the machine build lock (section 4.13).
 - Merges only go through the PM, after PASS and green CI.
 
 # Chapter 13. Common mistakes and how to fix them
@@ -1384,6 +1471,7 @@ When an agent finds a defect outside the current task: log it in the backlog, ne
 | 14 | Main is red and parallel work cannot pass its gate | Tests written first were committed straight to main | Tests written first live on the feature branch; "main is always green" gate (section 4.7) |
 | 15 | The stakeholder must answer technical questions and approves "as recommended" | Business and technical questions not separated; recommendations without evidence | Ask the stakeholder business questions only; recommendations need evidence (section 8.7) |
 | 16 | Small work costs as many tokens as a feature | Several agents called for one item; each rereads every document | Fast lane, minimal context pack and token budgets (section 4.11) |
+| 17 | The machine is overloaded when the Engineer, Tester and PM work together | Each role rebuilds the same source at the same time | One build lock for the machine; the Tester and PM reuse the Engineer's build (section 4.13) |
 
 # PART IV. SCALING TO SAAS AND LARGE SYSTEMS
 
@@ -1582,8 +1670,8 @@ At least three environments: **dev** (agents and engineers experiment freely), *
 ## 19.2 The pipeline
 
 1. PR → CI: build, lint, test, security scan.
-2. Merge → automatic deployment to staging, smoke and regression tests.
-3. Approval (human) → production deployment as a **canary** or **progressive percentage rollout**.
+2. Merge → CI builds once and deploys that build to staging automatically; smoke and regression tests.
+3. Approval (human) → production deployment of **the same build that passed staging**, never rebuilt, as a **canary** or **progressive percentage rollout**.
 4. Watch SLOs during an observation window; on breach, **roll back automatically**.
 
 ## 19.3 Feature flags
@@ -1692,6 +1780,7 @@ This table is the official register of every document that has a template. Each 
 | SAD | A.7 | TA | PM (stakeholder confirms quality goals) | `02-architecture/sad.md` | Context, building blocks, runtime sequence, deployment (all four) |
 | ADR | A.8 | TA, Engineer | Stakeholder | `02-architecture/adr/ADR-NNN.md` | Optional: chosen option |
 | Interface contract (ICD) | A.9 | TA | PM | `02-architecture/icd-<tên>.md` | Call-flow sequence diagram |
+| Code map | Skeleton in section 4.11 | Engineer (script-generated) | TA | `02-architecture/code-map.md` | – |
 | Data model | A.35 | Data/DBA | PM (Security approves personal data) | `02-architecture/data-model.md` | ERD |
 | Screen specification | A.10 | Designer | PM | `03-design/screens/<màn>.md` | Mockup of every state, annotated layout |
 | Design tokens | A.34 | Designer | PM (stakeholder approves brand colors) | `03-design/design-tokens.md` | Light/dark swatches, type scale |
@@ -1890,6 +1979,7 @@ RULE-NNN <rule name>
 ```
 # Handoff — <ID> r<N>
 - Branch:   Commit:   SDP:   Environment run on:
+- Build: key, SHA-256 (from build-once.sh)
 ## 1. Done (by REQ/task)
 ## 2. How to build, run and check (copy-pasteable commands)
 ## 3. Self-check results: tests, lint, benchmarks — not a PASS confirmation
@@ -1937,7 +2027,7 @@ RULE-NNN <rule name>
 
 ```
 # Test report — <ID> r<N>
-- Build tested (commit):   Date:   Environment:   Plan: <test plan>
+- Build tested (commit):   Build key:   Date:   Environment:   Plan: <test plan>
 ## 1. Verdict: PASS / FAIL (one-sentence reason)
 ## 2. Figures: run / passed / failed / skipped by group
 ## 3. New defects, closed defects, open defects (by severity)
@@ -2326,8 +2416,10 @@ Update the table in docs/02-architecture/adr/README.md. Leave the status as Prop
 ```
 Role: Engineer. Task <E1-05>. On a separate worktree/branch <feat/...>.
 Step 1: write docs/08-implementation/reports/<date>-sdp-<topic>.md using the SDP template.
-Step 2: code with TDD until golden cases <file> are green; format + lint clean.
-Step 3: write the handoff report using docs/templates/handoff-report.md.
+Step 2: check docs/02-architecture/code-map.md before writing new functions; code with TDD until golden cases <file> are green; format + lint clean.
+Step 3: update the code map, update the branch from main, commit, run `tools/build-once.sh build`.
+Step 4: write the handoff report using docs/templates/handoff-report.md, with the build key.
+Trial builds and full-suite runs: always through `tools/build-once.sh run <command>`.
 Never change expected values in tests; if a test/spec looks wrong, record it under
 "Spec gaps". Do not declare the work done; do not merge.
 ```
@@ -2335,7 +2427,9 @@ Never change expected values in tests; if a test/spec looks wrong, record it und
 ## B.5 Testing (Tester)
 
 ```
-Role: Tester. Input: handoff report <file>. Test independently on commit <sha>:
+Role: Tester. Input: handoff report <file>. Test independently on commit <sha>.
+Fetch the build with `tools/build-once.sh get` and compare its key with the handoff; if there
+is none, return it to the Engineer, do not build. Run tests through `tools/build-once.sh run <command>`:
 run all golden + property tests; try extra cases beyond the suite; fuzz for <duration>;
 measure NFRs <...>. Write test report r<N> and a defect report for each defect
 (severity, reproduction steps, failing case). Conclude PASS only with 0 blocker/major.
@@ -2347,7 +2441,9 @@ Do not change code.
 ```
 Role: PM. Test report <file> concludes PASS. Check: related documents updated,
 traceability matrix complete, legal log reviewed, CI green.
-Update the backlog and the plan (if anything slipped), then merge. Write a short
+Update the backlog and the plan (if anything slipped), then merge. After merging run
+`tools/build-once.sh build` (reuses the passed build if the source is unchanged), then the
+full suite through `run`; when green, tag good/<ID> with the build key. Write a short
 report for the stakeholder: what was done, test results, open items, decisions needed.
 ```
 
@@ -2459,9 +2555,13 @@ to merge. If any condition fails, stop and switch to B.14.
 - Behaviour change: update spec → tests → code in the same PR.
 - Only the Tester declares PASS; only the PM merges into main; the Engineer never declares done.
 - One branch/worktree per role when working in parallel.
+- Every build and heavy job (full suite, containers, simulators) runs through tools/build-once.sh, one at a time. Never call the build command directly.
+- The Engineer builds once at handoff (`build`); the Tester only reuses (`get`); the PM reuses after merging (`build`). If the wait times out, report it; never build outside the script (section 4.13).
 - Every change (code, spec, tests, docs) goes through a branch; only the PM merges. Tests written first live on the feature branch.
 - Main is always green; the PM runs the full suite after every merge.
 - Scope tests to the change while iterating; the full suite is a gate (Tester PASS, merge), not a loop (section 4.7).
+- Second FAIL: escalate or split the item. Third FAIL: go back to the latest good/ tag on a new branch, then ask the stakeholder (section 4.5).
+- Check docs/02-architecture/code-map.md before writing a new function; when a module's public part changes, update the map in the same PR.
 - Each agent reads only docs/00-overview/context.md and the files it is pointed to. Eligible level-0 items take the fast lane without calling more agents (section 4.11).
 - Never rewrite history that has been handed over; only <role> installs or changes environment tools.
 - Out-of-scope defects: log in the backlog, never fix silently.
@@ -2511,13 +2611,13 @@ invent a business convention.
 Read first: AGENTS.md, docs/00-overview/process.md, docs/templates/test-report.md,
 docs/templates/defect-report.md, docs/00-overview/context.md, spec/domain-rules.md.
 
-Task: independently test the delivered build; run the standard test suite,
+Task: independently test the delivered build, fetched with tools/build-once.sh get; run the standard test suite,
 property tests, fuzzing, NFR measurements; try extra cases beyond the suite.
 
 Required output: docs/05-quality/reports/<date>-test-report-<topic>-r<N>.md and one
 defect report per defect. Conclude PASS only with 0 blocker/major defects.
 
-Must not: change source code; change expected values in tests; conclude PASS
+Must not: build the version under test; change source code; change expected values in tests; conclude PASS
 while cases remain unrun.
 ```
 
@@ -2537,6 +2637,7 @@ Use it on the first day. Work in order.
 - [ ] Copy the Appendix A templates into `docs/templates/`.
 - [ ] Write `docs/00-overview/process.md` (seven-step table, level 0/1/2 table, documents by role, branch and merge rules, the role allowed to change the environment).
 - [ ] Write `docs/00-overview/context.md` (a project summary of one page at most) and the fast-lane condition script in CI (section 4.11).
+- [ ] Copy `build-once.sh` into `tools/`, fill in `build-once.conf`, try `build` then `get` from two worktrees (section 4.13).
 
 **Analysis**
 
@@ -2581,8 +2682,8 @@ Use it on the first day. Work in order.
 |---|---|
 | ① BA → TA/Engineer | SRS `approved`; every requirement has verifiable acceptance criteria; REQs have IDs |
 | ② TA → Engineer | ADR `Accepted`; API/ABI changes recorded with a version bump |
-| ③ Engineer → Tester | Separate branch; tests green locally; format/lint clean; complete handoff report |
-| ④ Tester → PM/Engineer | PASS: all cases green, 0 blocker/major, report saved. FAIL: reproducible defect reports |
+| ③ Engineer → Tester | Separate branch; tests green locally; format/lint clean; build stored and its key in the handoff; complete handoff report |
+| ④ Tester → PM/Engineer | PASS: tested on the handoff's build key, all cases green, 0 blocker/major, report saved. FAIL: reproducible defect reports |
 | ⑤ PM → main branch | Documents, backlog and plan updated; legal log reviewed; CI green |
 | ⑥ PM → Stakeholder | Report: what was done, test results, open items, decisions needed |
 | Review (large systems) | Reviewer different from the Engineer; 0 "blocking" points |
@@ -2590,10 +2691,10 @@ Use it on the first day. Work in order.
 | Migration | Plan with a rehearsed rollback; approved by Data/DBA and SRE |
 | Production | Human approval; canary; automatic SLO-based rollback |
 | Levels 0–1 (small work) | No escalation condition; tests covering the changed scope green, full suite green before merge; Tester (a different agent) confirms; small-work ticket filled in |
-| Main branch (after every merge) | Full suite green; no red tests waiting for code |
+| Main branch (after every merge) | Full suite green; no red tests waiting for code; tagged `good/<ID>` |
 | Fast lane (level 0) | Fast-lane condition script passes; tests scoped to the change green locally, full suite and lint green in CI before merge; someone else merges; included in the weekly sampling batch |
 
-## E.2 Fourteen golden rules
+## E.2 Fifteen golden rules
 
 1. The main session coordinates; it does not do the work.
 2. No spec, no code; no tests, no merge.
@@ -2609,6 +2710,7 @@ Use it on the first day. Work in order.
 12. Size the process to the work: small work takes a reduced flow, but never skips tests or an independent checker.
 13. Main is always green: tests written first live on the feature branch.
 14. If a machine can check it, let the machine check it: small work takes the fast lane; agents are for what needs judgement.
+15. One machine, one build at a time; one source, one build for the Engineer, Tester and PM.
 
 ## E.3 Who owns which file
 
@@ -2627,6 +2729,7 @@ Use it on the first day. Work in order.
 | `src/` | Engineer |
 | `docs/03-design/` | Designer |
 | `docs/00-overview/context.md`, `process.md` | PM (drafts), stakeholder with decision rights (approves) |
+| `docs/02-architecture/code-map.md` | Engineer |
 | `docs/02-architecture/data-model.md`, `migrations/` | Data/DBA |
 | `docs/02-architecture/threat-models/` | Security |
 | `docs/10-operations/` (runbooks, postmortems, SLO, capacity plan) | SRE |
@@ -2657,6 +2760,9 @@ Use it on the first day. Work in order.
 | Spike | A short experiment to test a risky assumption |
 | Clean-room | Separating those who study a reference source from those who write code, to avoid copying |
 | Worktree | A separate git working copy per role for parallel work |
+| Good version (`good/<ID>`) | A tag on main after a merge with the full suite green; the point to go back to when fixes fail |
+| Code map | A file listing the public functions and classes of each module, generated from the source |
+| Build key | An identifier computed from source contents, build command and tool versions; same key, same build |
 | SLI / SLO | Service-quality measurement / target for that measurement |
 | Error budget | Allowed failure in a period, equal to 100% − SLO |
 | Runbook | Step-by-step instructions for an operational procedure |
@@ -2770,6 +2876,7 @@ Two shared lessons from these sources: more agents are not automatically better 
 | 40 | Walden Yan (Cognition), "Don't Build Multi-Agents", 06/2025, cognition.ai/blog/dont-build-multi-agents | Ch. 4 |
 | 41 | Walden Yan (Cognition), "Multi-Agents: What's Actually Working", 04/2026, cognition.com/blog/multi-agents-working | Ch. 4, 7 |
 | 42 | Harrison Chase (LangChain), "How and when to build multi-agent systems", 06/2025, blog.langchain.com | Ch. 4 |
+| 43 | Arpit Deshmukh, "AI Multi-Agent Development System", github.com/arpit-deshmukh/AI-Multi-Agent-Development-System | Ch. 4 |
 
 # Appendix H. Validation results
 

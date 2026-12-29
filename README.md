@@ -24,6 +24,7 @@ This handbook shows how to run a software project with AI agents organised like 
 - **Gates checked by files.** Work moves on only when its output file passes the gate. Only the Tester declares PASS; only the PM merges.
 - **You are the stakeholder.** Agents never settle scope, pricing, defaults or irreversible actions for you. Business questions come to you as decision requests; technical questions stay with the team.
 - **Size the process to the work.** Levels 0/1/2, a fast lane for small work a machine can check, token budgets, and a reference scoring table for choosing 1 agent, 2 agents or a full team.
+- **One build at a time, reused across roles.** A machine-wide lock stops agents from building at once; the Tester and PM reuse the Engineer's build.
 
 ### What's inside
 
@@ -86,6 +87,7 @@ book/
   audit2.py         Edition parity check
   sim/              Reasoned (not measured) token-impact estimate, see book/sim/README.md
 templates/          40 full document templates, one file each (vi/, en/)
+  scripts/          build-once.sh: one build at a time, reused across roles
 slides/             Slide decks (PDF)
 dist/               The book as PDF and Word, both editions
 QUICKSTART.md       Fewest files, in order, to apply the process to a real repo
@@ -112,6 +114,7 @@ Cuốn cẩm nang này hướng dẫn vận hành dự án phần mềm với đ
 - **Cổng kiểm bằng file.** Chỉ sang bước sau khi file đầu ra đạt cổng. Chỉ Tester xác nhận PASS, chỉ PM merge.
 - **Bạn là stakeholder.** Agent không tự chốt phạm vi, giá, hành vi mặc định hay thao tác khó đảo ngược. Câu hỏi nghiệp vụ đến với bạn qua phiếu quyết định; câu hỏi kỹ thuật do đội tự quyết.
 - **Quy trình theo cỡ việc.** Mức 0/1/2, đường nhanh cho việc nhỏ máy kiểm được, ngân sách token, và bảng chấm điểm tham khảo để chọn 1 agent, 2 agent hay cả đội.
+- **Mỗi thời điểm một build, các vai dùng chung.** Khóa toàn máy không cho nhiều agent build cùng lúc; Tester và PM dùng lại bản build của Engineer.
 
 ### Kiểm chứng
 
@@ -132,7 +135,7 @@ Rất hoan nghênh góp ý, sửa lỗi và chia sẻ kinh nghiệm áp dụng t
 ## License
 
 - Book content (text, templates, diagrams, slides): [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). You may share and adapt it, including commercially, as long as you give credit.
-- Build scripts (`*.js`, `*.py`): MIT License.
+- Scripts (`*.js`, `*.py`, `*.sh`): MIT License.
 
 ## Citation
 

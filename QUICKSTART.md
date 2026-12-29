@@ -33,6 +33,14 @@ cp templates/vi/A17-defect-report.md  docs/05-quality/
 
 Chỉ thêm `A07-sad.md` + `A08-adr.md` nếu việc đổi kiến trúc (mục 4.2 — không thì bỏ qua bước TA). Chỉ thêm `A24-decision-request.md` khi thật sự có câu hỏi nghiệp vụ cần hỏi stakeholder.
 
+**Nếu nhiều vai chạy trên cùng một máy**: thêm khóa build để máy không quá tải, và để Tester, PM dùng lại bản build của Engineer (mục 4.13):
+
+```bash
+mkdir -p tools
+cp templates/scripts/build-once.sh   tools/
+cp templates/scripts/build-once.conf .     # sửa lệnh build và thư mục đầu ra
+```
+
 ## Tầng 2 — mở cổng CI (ít tốn công nhất)
 
 Quy tắc test theo scope (mục 4.7, 4.11) cần một dòng CI, không cần hạ tầng riêng. Ý tưởng tối thiểu:

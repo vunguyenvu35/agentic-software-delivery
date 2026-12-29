@@ -290,6 +290,34 @@ def fig_swim(L):
     s.text(380, s.h - 10, T("Một tính năng = một ID (E3-07), một nhánh, một bộ tài liệu; mọi file mang ID đó.", "One feature = one ID (E3-07), one branch, one document set; every file carries the ID.")[L], 11, 400, GRAY, "middle", italic=True)
     return s
 
+# ---------------------------------------------------------------- F10 one build, inherited
+def fig_build(L):
+    s = S(760, 330)
+    s.rect(20, 14, 720, 40, ORANGE_L, ORANGE, 1.4)
+    s.text(380, 39, T("Khóa build của máy: mỗi thời điểm chỉ một việc nặng được chạy, ai đến sau thì chờ", "Machine build lock: one heavy job at a time, everyone else waits")[L], 12, 700, ORANGE, "middle")
+    cols = [
+        ("Engineer", "build", T(["Commit xong thì build", "một lần, cất vào kho,", "ghi khóa vào bàn giao"], ["Commits, builds once,", "stores the build, writes", "the key in the handoff"]), BLUE, BLUE_L),
+        ("Tester", "get", T(["Lấy đúng bản đó để kiểm;", "không có thì trả lại,", "không tự build"], ["Tests that exact build;", "if missing, sends it back,", "never builds"]), GREEN, GREEN_L),
+        ("PM", "build", T(["Sau merge: mã không đổi", "thì dùng lại; có đổi", "thì build đúng một lần"], ["After merge: same source,", "reuse; changed source,", "exactly one new build"]), BLUE, BLUE_L),
+    ]
+    bw, gap, y = 220, 30, 76
+    for i, (role, cmd, lab, c, f) in enumerate(cols):
+        x = 20 + i * (bw + gap); m = x + bw / 2
+        s.rect(x, y, bw, 112, f, c, 1.6)
+        s.num(x + 20, y + 20, i + 1, c)
+        s.text(x + 38, y + 25, role, 13, 700, INK)
+        s.text(x + bw - 12, y + 25, "build-once " + cmd, 10.5, 700, c, "end", font=MONO)
+        s.lines(m, y + 54, lab[L], 11.5, 18, "middle", INK)
+        if i < 2: s.arrow(x + bw, y + 56, x + bw + gap - 2, y + 56)
+        if i == 0: s.arrow(m, y + 112, m, 238, c)
+        else: s.arrow(m, 238, m, y + 114, c)
+        s.text(m + 10, 218, [T("cất", "store"), T("lấy lại", "reuse"), T("lấy lại", "reuse")][i][L], 11, 700, c)
+    s.rect(20, 240, 720, 52, SOFT, LINE, 1.4)
+    s.text(380, 262, T("Kho bản build dùng chung cho mọi worktree trên máy", "Build store shared by every worktree on the machine")[L], 12.5, 700, INK, "middle")
+    s.text(380, 280, T("khóa = nội dung mã nguồn + lệnh build + phiên bản công cụ", "key = source contents + build command + tool versions")[L], 11, 400, GRAY, "middle")
+    s.text(380, 316, T("Mã không đổi thì khóa không đổi: ba vai, một lần build.", "Same source, same key: three roles, one build.")[L], 11.5, 400, INK, "middle", italic=True)
+    return s
+
 # ---------------------------------------------------------------- F9 results chart
 def fig_results(L):
     s = S(760, 300)
@@ -316,7 +344,7 @@ def fig_results(L):
     return s
 
 FIGS = {"team": fig_team, "docs": fig_docs, "branch": fig_branch, "route": fig_route, "fast": fig_fast,
-        "deleg": fig_deleg, "decide": fig_decide, "swim": fig_swim, "results": fig_results}
+        "deleg": fig_deleg, "decide": fig_decide, "swim": fig_swim, "results": fig_results, "build": fig_build}
 
 if __name__ == "__main__":
     base = os.path.dirname(os.path.abspath(__file__))

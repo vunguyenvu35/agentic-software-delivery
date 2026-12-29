@@ -21,6 +21,7 @@ Figures: none required, but UI changes must include evidence screenshots/logs (b
 
 # Handoff - <ID> r<N>
 - Branch: <feature/...>   Commit: <full hash>   SDP: SDP-NNN   Environment run on: <OS, runtime, versions, config>
+- Build: key <key>   SHA-256 <...>   (copied from `tools/build-once.sh build`; the Tester reuses this exact build)
 - Statement: this document describes work done and self-check evidence. It is not a PASS conclusion; only the Tester concludes PASS/FAIL.
 
 ## 1. Done (by REQ/task)
@@ -33,8 +34,8 @@ Figures: none required, but UI changes must include evidence screenshots/logs (b
 <!-- [Required] From a clean machine: one command per line in a code block, runnable verbatim, no unstated environment variables. -->
 ```
 <install command>
-<build command>
-<test command>
+tools/build-once.sh build
+tools/build-once.sh run <test command>
 <lint/format command>
 ```
 
@@ -68,6 +69,8 @@ Figures: none required, but UI changes must include evidence screenshots/logs (b
 
 ## Definition of Done
 - [ ] Header lists branch, full commit, SDP and environment.
+- [ ] The branch is up to date with main; the build is stored and its key is in the header.
+- [ ] The code map (docs/02-architecture/code-map.md) matches the public parts changed, or "no change" is written.
 - [ ] The word "PASS" or "done" as a conclusion appears nowhere.
 - [ ] Every command in section 2 runs verbatim from a clean machine.
 - [ ] Every result in section 3 has command, exit code, raw numbers and log path.

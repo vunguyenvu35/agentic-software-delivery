@@ -39,6 +39,7 @@ Lỗi hay gặp: (1) Chép sách mà không đổi tên vai, cổng, đường d
 | 2 Tính năng | Mọi việc còn lại | Cỡ M hoặc L, hoặc có điều kiện nâng mức | Bảy bước | Bộ tài liệu đầy đủ theo vai |
 
 Nâng lên mức 2 khi: đụng xác thực, phân quyền, thanh toán, dữ liệu cá nhân hoặc bí mật; đổi schema, migration, API, ABI hoặc định dạng lưu; đổi mặc định người dùng thấy hoặc cần stakeholder quyết; tiêu chí không viết được trong 1-3 câu; ước lượng vượt mức hoặc FAIL lần hai.
+Khi FAIL lặp lại (mục 4.5): lần hai thì nâng mức hoặc tách thành 2-3 việc; lần ba thì quay về tag `good/<ID>` gần nhất bằng nhánh mới và hỏi <người quyết>. PM gắn tag sau mỗi merge khi toàn bộ test xanh.
 Đường nhanh (mức 0): <đường dẫn cho phép, số dòng và file tối đa, danh sách loại file cho phép>. Bảng điểm (mục 4.12): <có dùng / không dùng>.
 
 ## 3. Bảy bước và cổng
@@ -49,6 +50,7 @@ Nâng lên mức 2 khi: đụng xác thực, phân quyền, thanh toán, dữ li
 | 4 | Tester | Báo cáo test | PASS: 0 blocker/major, báo cáo đã lưu |
 
 Quy tắc: mọi thay đổi đi qua nhánh; chỉ PM merge; main luôn xanh; báo cáo ở `docs/<nhóm>/reports/` đặt tên `AAAA-MM-DD-<loại>-<chủ đề>.md`. Ngoại lệ quy tắc nhánh: <yêu cầu quyết định do stakeholder trả lời; cập nhật backlog do PM>.
+Build (mục 4.13): mọi build và việc nặng chạy qua `tools/build-once.sh`, mỗi thời điểm một việc trên máy; Engineer `build` khi bàn giao, Tester `get`, PM `build` sau merge (dùng lại nếu mã không đổi). Lệnh build và đầu ra: `build-once.conf`. Thời gian chờ tối đa: <30 phút>.
 
 ## 4. Bản đồ thư mục
 <!-- [Bắt buộc] Mỗi loại tài liệu một chỗ cố định; ghi thư mục đã đổi tên hoặc thêm (ví dụ 07-<tùy chỉnh>). -->
