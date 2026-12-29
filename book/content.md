@@ -47,6 +47,8 @@ Hầu hết mọi người bắt đầu theo **cách một**: mở một phiên,
 
 **Cách hai** là cách cuốn sách này dạy: dựng một đội agent theo vai (PM, BA, Kiến trúc, Engineer, Tester, Designer…), mỗi vai có đầu vào, đầu ra và giới hạn; công việc đi qua một quy trình có cổng; mọi kết quả nằm trong file của repo.
 
+Cách hai không có nghĩa là việc nào cũng cần cả đội. **Đường mặc định** (mục 4.9) là một agent viết, một agent kiểm với ngữ cảnh sạch, và mọi quyết định của stakeholder được ghi thành file. Cả đội chỉ vào cuộc khi việc chạm vùng sai thì đắt hoặc cần bằng chứng cho kiểm toán (mục 4.8). Thí nghiệm ở Phụ lục H và các nghiên cứu ở G.7 cùng cho thấy: thêm agent không tự làm code đúng hơn; điều làm kết quả đáng tin là người kiểm độc lập và quyết định không bị đoán.
+
 ## 1.2 Bạn là stakeholder
 
 Phía con người trong mô hình này gọi chung là **stakeholder**: người có quyền lợi với kết quả và đứng ngoài đội agent. Stakeholder không viết spec, không viết test, không trực tiếp chia việc. Stakeholder mang hai vai, có thể do một người hoặc nhiều người đảm nhận:
@@ -416,11 +418,11 @@ Bốn điểm cần thống nhất khi dùng cấu trúc này:
 | 5 | PM | Báo cáo kiểm thử PASS | Tổng duyệt, cập nhật tài liệu quản lý, merge | Backlog, kế hoạch, ghi chú phát hành | Tài liệu cập nhật, CI xanh, nhật ký rà xong; sau merge toàn bộ test trên nhánh chính xanh |
 | 6 | PM → Stakeholder | Kết quả | Báo cáo ngắn | Báo cáo tiến độ | – |
 
-Quy trình bảy bước chạy cho một việc **đã được chọn** theo mô hình vận hành (mục 3.2). Trước bước 1, yêu cầu được PM phân loại và vào backlog; BA có thể phân tích sớm để việc đạt Definition of Ready, nhưng Engineer chỉ bắt đầu khi việc ở trạng thái "Được chọn".
+Bảy bước đủ đội là đường cho việc rủi ro cao (điều kiện ở mục 4.8); phần lớn tính năng đi đường mặc định ở mục 4.9, với cùng các cổng nhưng ít vai hơn. Quy trình bảy bước chạy cho một việc **đã được chọn** theo mô hình vận hành (mục 3.2). Trước bước 1, yêu cầu được PM phân loại và vào backlog; BA có thể phân tích sớm để việc đạt Definition of Ready, nhưng Engineer chỉ bắt đầu khi việc ở trạng thái "Được chọn".
 
 ## 4.2 Lối tắt hợp lệ
 
-Thay đổi không đụng kiến trúc thì **bỏ qua bước 2 (TA)**, và BA ghi lý do vào spec. Việc nhỏ đi luồng rút gọn theo mức ở mục 4.8; việc nhỏ máy kiểm được thì đi đường nhanh ở mục 4.11. Ngoài các lối tắt này thì không có lối tắt nào khác: không bỏ người kiểm độc lập (Tester, hoặc CI ở đường nhanh), không để Engineer merge.
+Thay đổi không đụng kiến trúc thì **bỏ qua bước 2 (TA)**, và BA ghi lý do vào spec. Việc nhỏ đi luồng rút gọn theo mức ở mục 4.8; tính năng không chạm điều kiện đủ đội đi đường mặc định ở mục 4.9; việc nhỏ máy kiểm được thì đi đường nhanh ở mục 4.11. Ngoài các lối tắt này thì không có lối tắt nào khác: không bỏ người kiểm độc lập (Tester, hoặc CI ở đường nhanh), không để Engineer merge.
 
 ## 4.3 Vì sao cổng quan trọng với agent
 
@@ -439,6 +441,13 @@ Mẫu báo cáo bàn giao của Engineer (Phụ lục A) có hai mục đáng h�
 
 - **"Kết quả tự kiểm — chưa phải xác nhận pass."** Ngay trong mẫu, Engineer được nhắc rằng mình không có quyền tuyên bố xong.
 - **"Spec gap / mâu thuẫn phát hiện — không sửa expected tự ý."** Engineer thấy test sai thì báo, không tự sửa giá trị kỳ vọng để test xanh.
+
+**Người kiểm phải độc lập thật, không chỉ là thêm một agent.** Một agent cùng model, đọc cùng ghi chú với Engineer, thường lặp lại đúng điểm mù của Engineer; ở thí nghiệm trong Phụ lục H, cổng kiểm bằng agent không bắt thêm lỗi nào. Độc lập đến từ bốn điều:
+
+- **Ngữ cảnh sạch.** Tester hoặc người review không đọc hội thoại, ghi chú suy luận hay bản nháp của Engineer; chỉ đọc spec, diff, báo cáo bàn giao và kết quả CI. Kinh nghiệm công bố của Cognition (G.7) cho thấy agent review đi sâu hơn khi không chia sẻ ngữ cảnh với agent viết.
+- **Test chấp nhận có trước code, do vai khác Engineer viết từ spec** (mục 7.3). Engineer không sửa giá trị kỳ vọng.
+- **Khác model khi rủi ro cao.** Với việc chạm điều kiện đủ đội (mục 4.8), dùng model khác cho vai review khi công cụ cho phép (khác cỡ hoặc khác nhà cung cấp) để lỗi hai bên ít trùng nhau. Ghi model đã dùng vào báo cáo kiểm thử.
+- **Máy kiểm trước.** CI, test ẩn, test thuộc tính và fuzz không có điểm mù chung với agent nào.
 
 ## 4.5 Vòng lặp lỗi
 
@@ -488,7 +497,7 @@ Bảy bước là cho tính năng. Bắt một lỗi chính tả đi qua CR, SRS
 |---|---|---|---|---|
 | **0. Sửa nhanh** | Lỗi chính tả, sửa chuỗi hiển thị, đổi cấu hình không đổi hành vi, nâng bản vá của thư viện | Dưới khoảng 30 phút; không đổi hành vi người dùng thấy; không đụng bảo mật, dữ liệu, API | Engineer sửa, chạy test có sẵn → Tester xác nhận nhanh (chạy test, đọc diff) → PM merge | Phiếu việc nhỏ (A.28) trong mô tả PR + một dòng backlog |
 | **1. Việc nhỏ** | Lỗi minor, chỉnh một hành vi nhỏ đã rõ, thêm một trường vào form có sẵn | Tối đa nửa ngày; hành vi mong muốn nói được trong 1–3 câu; không có điều kiện nâng mức nào bên dưới | PM ghi tiêu chí chấp nhận vào phiếu (thay cho SRS) → Engineer viết test đỏ trước, rồi sửa → Tester kiểm độc lập → PM merge | Phiếu việc nhỏ (A.28), gộp yêu cầu, tiêu chí, bàn giao và kết quả kiểm |
-| **2. Tính năng** | Mọi thứ còn lại | Cỡ M, L hoặc có bất kỳ điều kiện nâng mức nào | Đủ bảy bước (mục 4.1) | Đủ bộ tài liệu theo vai |
+| **2. Tính năng** | Mọi thứ còn lại | Cỡ M, L hoặc có bất kỳ điều kiện nâng mức nào | Mặc định: một agent viết, một agent kiểm (mục 4.9). Đủ bảy bước (mục 4.1) khi có điều kiện ở "Khi nào cần đủ đội" bên dưới | Phiếu quyết định, spec ngắn, báo cáo bàn giao và kiểm thử; đủ bộ tài liệu theo vai khi đủ đội |
 
 ### Điều kiện nâng mức
 
@@ -501,6 +510,18 @@ Có **bất kỳ** điều nào dưới đây thì việc lên ngay mức 2, dù
 - Ước lượng vượt mức hiện tại, hoặc FAIL lần thứ hai.
 
 PM gán mức khi tiếp nhận (câu B.0) và ghi vào mục backlog. Engineer hoặc Tester phát hiện điều kiện nâng mức giữa chừng thì **dừng và báo PM để nâng mức**. Không ai tự hạ mức một việc; hạ mức phải qua PM và ghi lý do.
+
+### Khi nào cần đủ đội
+
+Việc mức 2 đi đường mặc định (mục 4.9), trừ khi có **bất kỳ** điều nào dưới đây. Khi đó việc đi đủ bảy bước:
+
+- Đụng xác thực, phân quyền, thanh toán, dữ liệu cá nhân hoặc bí mật.
+- Đổi schema, migration, API, ABI hoặc định dạng dữ liệu lưu trữ.
+- Cần bằng chứng cho kiểm toán hoặc tuân thủ: truy vết từ yêu cầu tới test và người duyệt.
+- Dự án nhiều người, sống lâu, có quy ước nghiệp vụ riêng mà một agent khó giữ hết trong ngữ cảnh.
+- Tổng điểm ở mục 4.12 từ 9 trở lên, hoặc việc đã FAIL lần thứ hai ở đường mặc định.
+
+Lý do không để đủ đội làm mặc định: ở Phụ lục H, đủ đội không ra code đúng hơn một agent được phép hỏi, mà tốn khoảng 5 lần token và 12 lần thời gian. Đủ đội đáng tiền ở chỗ truy vết và các vai có chuyên môn riêng, nên dành nó cho chỗ sai thì đắt. PM ghi lý do chọn đủ đội vào mục backlog.
 
 ### Năm điều không bỏ, kể cả ở mức 0
 
@@ -518,19 +539,19 @@ Nhiều việc mức 0 cùng loại (ví dụ năm lỗi chính tả, ba bản v
 
 Sửa nóng trên production không đi theo mức nào ở trên mà theo quy trình sự cố (Chương 15): giảm thiểu trước, có người duyệt từng lệnh. Tài liệu được bổ sung sau, trong postmortem, kèm task đưa bản sửa về đủ quy trình (test, review).
 
-## 4.9 Biến thể gọn: một agent có ghi quyết định
+## 4.9 Đường mặc định: một agent viết, một agent kiểm
 
-Với dự án nhỏ, công cụ cá nhân hoặc giai đoạn thử nghiệm, đội agent đầy đủ có thể quá đắt. Thí nghiệm ở Phụ lục H cho thấy một agent làm một mình, **được phép dừng lại hỏi** và **lưu câu hỏi cùng câu trả lời thành file**, đạt độ đúng ngang đội agent (80/80 ca ẩn) và giữ được phần lớn khả năng truy vết (4,5/5), với khoảng 1/5 chi phí.
+Đây là đường mặc định cho việc mức 2 không có điều kiện ở mục "Khi nào cần đủ đội" (4.8), và cho mọi dự án nhỏ, công cụ cá nhân hoặc giai đoạn thử nghiệm. Thí nghiệm ở Phụ lục H cho thấy một agent làm một mình, **được phép dừng lại hỏi** và **lưu câu hỏi cùng câu trả lời thành file**, đạt độ đúng ngang đội agent (80/80 ca ẩn) và giữ được phần lớn khả năng truy vết (4,5/5), với khoảng 1/5 chi phí.
 
-Biến thể gọn giữ năm điều:
+Đường mặc định giữ năm điều:
 
 1. Mỗi yêu cầu có ID trong backlog.
 2. Trước khi code, agent ghi câu hỏi cho stakeholder vào phiếu quyết định (A.24) và dừng chờ trả lời; không tự đoán quy ước nghiệp vụ.
 3. Câu trả lời được ghi vào chính phiếu đó, có người quyết và ngày.
-4. Code và test trên nhánh riêng; một agent khác (hoặc một phiên khác) chạy lại test và đọc diff trước khi merge.
+4. Code và test trên nhánh riêng; một agent khác **với ngữ cảnh sạch** (không đọc hội thoại hay ghi chú suy luận của agent viết, chỉ đọc spec, diff và báo cáo bàn giao) chạy lại test và đọc diff trước khi merge. Các quy tắc độc lập ở mục 4.4 áp dụng nguyên vẹn.
 5. Giả định không hỏi được thì ghi rõ là giả định và đưa vào danh sách cần xác nhận.
 
-Chuyển sang đội agent đầy đủ khi: dự án có nhiều người, sống lâu, có quy ước nghiệp vụ riêng hoặc cần bằng chứng cho kiểm toán; hoặc khi số phiếu quyết định và số lỗi lọt bắt đầu tăng.
+Chuyển một việc sang đủ đội khi có điều kiện ở mục "Khi nào cần đủ đội" (4.8). Chuyển cả dự án sang đủ đội làm mặc định khi số lỗi lọt ở đường mặc định bắt đầu tăng; ghi quyết định đó vào `docs/00-overview/process.md`.
 
 ## 4.10 Viết câu giao việc
 
@@ -675,6 +696,7 @@ Việc: đặt lại mật khẩu bằng token dùng một lần   Yêu cầu: R
 **Đo và đặt ngân sách**
 
 - Ghi số token của mỗi việc vào backlog (cột "Token"), lấy từ báo cáo chi phí của công cụ.
+- **Ghi cả số phút người duyệt** (cột "Phút duyệt"): thời gian stakeholder và người review đọc phiếu, spec, ADR và diff của việc đó. Agent sinh tài liệu gần như miễn phí, người đọc thì không. Khi số phút duyệt trung bình của một mức tăng nhanh hơn số việc, cắt bớt tài liệu ở mức đó trước, không bỏ người kiểm.
 - **Trước khi làm việc đầu tiên, đặt một ngân sách tạm thời dựa trên số liệu ở Phụ lục H** (khoảng 1.700 nghìn token cho một việc mức 2 do cả đội làm, 300 nghìn cho mức 0–1 với một agent cộng một người kiểm), co giãn theo quy mô dự án, để các việc đầu tiên không chạy mà hoàn toàn không có trần.
 - Sau khoảng 10 việc ở mỗi mức, thay số tạm thời bằng số đo thật: lấy trung vị làm mốc, đặt ngân sách bằng khoảng 2 lần trung vị.
 - Việc vượt ngân sách thì dừng và báo PM, như gặp điều kiện nâng mức — **Engineer tự kiểm điều này trước khi viết báo cáo bàn giao**, không phải sau, để chặn một vòng sửa lỗi chạy mãi trước khi nó tới tay Tester. Nguyên nhân thường là yêu cầu mơ hồ hoặc phân mức sai.
@@ -708,13 +730,13 @@ Tổng điểm (0–12) làm tròn lên bậc Fibonacci gần nhất, để đi�
 |---|---|---|
 | 0–2 | 1–2 | 1 agent, CI kiểm (đường nhanh nếu script qua, mục 4.11) |
 | 3–5 | 3–5 | 1 agent làm, 1 agent kiểm |
-| 6–8 | 8 | Đội rút gọn: BA + Engineer + Tester |
+| 6–8 | 8 | Đường mặc định (mục 4.9): 1 agent viết, 1 agent kiểm với ngữ cảnh sạch, có phiếu quyết định |
 | 9–12 | 13 | Đủ đội, bảy bước |
 | Lớn hơn khả năng một việc | 21 trở lên | Chưa làm; BA tách thành việc nhỏ hơn rồi chấm lại |
 
 ![Hình 4.5. Chọn cách làm: lớp phủ quyết trước, điểm độ phức tạp sau](img/vi/route.png)
 
-**Điểm đo độ phức tạp, không đo rủi ro.** Một dòng sửa cách làm tròn tiền trong thanh toán chỉ được khoảng 1 điểm, nhưng sai thì mất tiền thật. Vì vậy sách khuyến nghị giữ các điều kiện nâng mức ở mục 4.8 như một lớp phủ quyết đứng trên điểm số: đụng thanh toán, bảo mật, dữ liệu cá nhân, schema, API, hoặc cần stakeholder quyết thì ít nhất có một người kiểm độc lập, dù tổng điểm thấp.
+**Điểm đo độ phức tạp, không đo rủi ro.** Một dòng sửa cách làm tròn tiền trong thanh toán chỉ được khoảng 1 điểm, nhưng sai thì mất tiền thật. Vì vậy sách khuyến nghị giữ các điều kiện nâng mức ở mục 4.8 như một lớp phủ quyết đứng trên điểm số: đụng thanh toán, bảo mật, dữ liệu cá nhân, schema, API, hoặc cần stakeholder quyết thì ít nhất có một người kiểm độc lập, dù tổng điểm thấp; chạm điều kiện ở "Khi nào cần đủ đội" (mục 4.8) thì đi đủ đội.
 
 **Hiệu chỉnh theo dự án**
 
@@ -837,33 +859,16 @@ Hook ghi lại mọi lần chặn. PM đối chiếu danh sách đó với backl
 3. Việc được mở dần theo ngân sách ngày. Thả tất cả cùng lúc chỉ làm trần lại bị chạm ngay đầu tuần.
 4. Việc bị hoãn hai tuần liên tiếp thì đưa lại stakeholder: tách nhỏ, giảm phạm vi hoặc hủy.
 
-**Script dùng ngay**
+**Dựng cho công cụ của bạn**
 
-`templates/scripts/usage-guard.py` gồm đồng hồ đo và hook cho Claude Code. Với công cụ khác, giữ nguyên ba lớp và thay phần đọc nhật ký và phần chặn. Chép script vào `~/.claude/usage-guard/`. Script tự đọc số thật và giờ đặt lại hạn mức qua lệnh `claude -p "/usage"`, lệnh này không tốn token:
+Ba lớp và bảng mức ở trên không phụ thuộc công cụ. Phần đọc số và phần chặn thì phụ thuộc: công cụ lưu nhật ký ở đâu, báo hạn mức thế nào, có hook chạy trước mỗi lần gọi công cụ hay không. Phụ lục C.3 có bản dựng sẵn cho Claude Code (`templates/scripts/usage-guard.py`). Với công cụ khác, giữ nguyên ba lớp và bảng mức, chỉ thay phần đọc số và phần chặn.
 
-```
-usage-guard.py status        # mức dùng tuần, nhịp, chia theo dự án, vai và model
-usage-guard.py deferred      # các lần gọi đã bị chặn
-usage-guard.py calibrate 60 --resets "2027-01-03 19:00"   # nhập tay, chỉ khi không đọc được số
-```
-
-Sau đó khai báo hook trong `~/.claude/settings.json` để áp dụng cho mọi dự án:
-
-```
-"hooks": { "PreToolUse": [ {
-  "matcher": "*",
-  "hooks": [ { "type": "command", "timeout": 30,
-    "command": "/usr/bin/python3 \"$HOME/.claude/usage-guard/usage-guard.py\" hook" } ]
-} ] }
-```
-
-Để việc đang dở được làm nốt trong khoảng 75% đến 80%, ghi `[finish <ID>]` vào câu giao việc hoặc tin nhắn. Để mở lại sau khi chạm trần, stakeholder ghi giờ hết hạn vào `~/.claude/usage-guard/allow-until`; agent không bao giờ tự tạo file này.
+Để việc đang dở được làm nốt trong khoảng 75% đến 80%, ghi `[finish <ID>]` vào câu giao việc hoặc tin nhắn. Để mở lại sau khi chạm trần, stakeholder ghi giờ hết hạn vào một file chỉ stakeholder được tạo; agent không bao giờ tự tạo file này.
 
 **Giới hạn cần biết**
 
-- **Giữa hai lần đọc, số phần trăm là ước tính.** Script đọc số thật nhiều nhất 10 phút một lần (2 phút một lần từ mức 70%), ở giữa thì cộng thêm token trong nhật ký của máy. Nếu lệnh bị đăng xuất hoặc lỗi, script tiếp tục ước tính và cảnh báo sau 6 giờ; đăng nhập lại bằng `claude auth login`.
-- **Trần áp dụng cho từng tài khoản.** Đổi tài khoản thì script dùng số và giờ đặt lại của tài khoản mới. App trên máy và lệnh `claude` có thể đăng nhập khác tài khoản; khi đó script không đọc được số của tài khoản trong app và sẽ báo. Tài khoản chưa có số nào thì không bị chặn.
-- **Cách đọc số phụ thuộc vào cách công cụ lưu dữ liệu**, có thể đổi ở phiên bản sau. Kiểm lại bằng `status` sau khi cập nhật công cụ.
+- **Giữa hai lần đọc số thật, mức dùng là ước tính** từ nhật ký trên máy. Càng gần trần thì càng đọc số thật dày hơn.
+- **Trần áp dụng cho từng tài khoản**, không cho từng máy hay từng dự án.
 - **Phiên chính không bao giờ bị dừng**, để còn ghi việc hoãn và trao đổi với bạn. Agent đang làm vẫn chạy tiếp trong khoảng 75% đến 80%. Chặn từ 75% là để chừa chỗ cho cả hai.
 - **Script lỗi thì cho qua và báo ra.** Đồng hồ hỏng không nên làm dừng mọi dự án, nhưng phải xử lý cảnh báo đó.
 
@@ -910,7 +915,7 @@ Mục 4.13 gom nhiều vai lại dùng chung một bản build *trên cùng mộ
 - [ ] Có danh mục mã khi mã đã quá lớn để đọc hết, và CI kiểm danh mục khớp với mã (mục 4.11).
 - [ ] Mỗi mục backlog có mức (0, 1, 2) và điều kiện nâng mức được ghi trong `docs/00-overview/process.md`.
 - [ ] Mỗi câu giao việc có đủ bảy phần ở mục 4.10.
-- [ ] Có `docs/00-overview/context.md`, script điều kiện đường nhanh trong CI, và cột Token trong backlog (mục 4.11).
+- [ ] Có `docs/00-overview/context.md`, script điều kiện đường nhanh trong CI, và cột Token, Phút duyệt trong backlog (mục 4.11).
 - [ ] Đã chọn cách chấm độ phức tạp của dự án (bảng ở mục 4.12 hoặc thang riêng) và ghi vào `docs/00-overview/process.md`.
 - [ ] Mọi vai build qua `build-once.sh`; Tester và PM dùng lại bản build của Engineer (mục 4.13).
 - [ ] Mức dùng hằng tuần có trần cho mọi dự án, có hook thực thi và có chỗ giữ việc bị hoãn (mục 4.14).
@@ -1041,6 +1046,26 @@ Quy tắc chung cho mọi hình:
 7. Agent vẽ xong phải **render và xem lại** trước khi commit; người duyệt kiểm hình là một mục trong điều kiện hoàn thành của mỗi mẫu.
 
 Nếu một hình không có gì để thêm cho một tài liệu cụ thể, mẫu cho phép ghi "không áp dụng" kèm lý do, nhưng với hình đánh dấu bắt buộc thì không được bỏ trống.
+
+## 5.10 Dùng chung với công cụ spec có sẵn
+
+Các công cụ phát triển theo spec như GitHub Spec Kit và Kiro (G.7) đã chuẩn hóa vài file cho mỗi việc và có lệnh sinh sẵn. Không cần chọn giữa sách và công cụ: dùng công cụ để sinh và giữ spec, dùng sách cho phần công cụ không có.
+
+| Sách | Spec Kit | Kiro | Ghi chú |
+|---|---|---|---|
+| `process.md` và quy tắc trong `AGENTS.md` | `constitution.md` | File steering | Nguyên tắc không đổi theo từng việc |
+| Phiếu việc nhỏ (A.28) hoặc SRS (A.3) kèm tiêu chí chấp nhận | `spec.md` | `requirements.md` | Giữ ID `REQ-` trong file của công cụ để truy vết |
+| Phiếu quyết định (A.24) | Bước làm rõ (clarify), câu trả lời ghi vào `spec.md` | Không có | Sách thêm người quyết, ngày, và tách câu hỏi nghiệp vụ khỏi câu hỏi kỹ thuật |
+| SAD, ADR (A.7, A.8) | `plan.md` | `design.md` | ADR vẫn là file riêng khi quyết định cần sống lâu hơn tính năng |
+| Kế hoạch cài đặt (A.11) | `tasks.md` | `tasks.md` | |
+| Báo cáo bàn giao, báo cáo kiểm thử (A.12, A.16) | Không có | Không có | Phần sách bổ sung: bằng chứng kiểm độc lập |
+
+Cách dùng chung:
+
+- Chạy công cụ theo luồng của nó tới bước tạo task. Trước khi code, đối chiếu điều kiện ở mục 4.8 để biết việc đi đường mặc định hay đủ đội.
+- Giữ ba thứ công cụ không làm: phiếu quyết định có người quyết, người kiểm độc lập với ngữ cảnh sạch (mục 4.4), báo cáo bàn giao và kiểm thử trong repo.
+- Không giữ hai bản của cùng một nội dung. Đã có `spec.md` thì không viết thêm SRS cho cùng việc; trỏ ID về file đó.
+- Tên file và lệnh của công cụ đổi nhanh. Bảng trên được đối chiếu vào tháng 12/2026.
 
 ## Triển khai
 
@@ -1885,6 +1910,7 @@ Theo dõi chi phí agent theo task hoặc theo milestone như một NFR của qu
 - Tỉ lệ task bị trả về ở cổng BA (cao → CR chưa rõ).
 - Số "spec gap" phát hiện ở bước Engineer.
 - Lỗi lọt qua Tester, phát hiện ở production.
+- Số phút người duyệt mỗi việc, theo mức (tăng nhanh hơn số việc → quy trình sinh nhiều chữ hơn mức người đọc được; cắt tài liệu ở mức đó).
 - Mức dùng tuần so với nhịp đều, và tỉ lệ việc bị hoãn vì chạm trần (cao → chọn quá nhiều việc, hoặc dùng model lớn hơn mức cần).
 
 ## 21.3 Rà soát định kỳ
@@ -1893,9 +1919,9 @@ Cuối mỗi milestone, PM soạn một bản retro ngắn: điều gì chạy t
 
 # Lời kết
 
-Agent không thay thế kỷ luật kỹ thuật; nó khiến kỷ luật trở nên rẻ. Những việc mà một người làm một mình thường bỏ qua vì tốn công (spec có ID, ADR, báo cáo kiểm thử, sổ rủi ro, ma trận truy vết) giờ chỉ tốn vài phút. Đổi lại, bạn có một dự án mà bất kỳ ai, người hay agent, mở repo ra là hiểu và làm tiếp được.
+Agent không thay thế kỷ luật kỹ thuật; nó khiến kỷ luật trở nên rẻ. Những việc mà một người làm một mình thường bỏ qua vì tốn công (spec có ID, ADR, báo cáo kiểm thử, sổ rủi ro, ma trận truy vết) giờ chỉ tốn vài phút để viết. Phần không rẻ đi là thời gian bạn đọc và duyệt chúng, nên hãy đo nó như đo token (mục 4.11). Đổi lại, bạn có một dự án mà bất kỳ ai, người hay agent, mở repo ra là hiểu và làm tiếp được.
 
-Hãy bắt đầu nhỏ: một file chỉ dẫn gốc, năm vai, bảy bước cho tính năng và luồng rút gọn cho việc nhỏ, vài mẫu cốt lõi. Chạy một yêu cầu qua đủ quy trình. Sau đó điều chỉnh cho dự án của bạn và ghi điều chỉnh đó lại, vì đó cũng là một quyết định đáng có ADR.
+Hãy bắt đầu nhỏ: một file chỉ dẫn gốc, đường mặc định một agent viết và một agent kiểm, phiếu quyết định, vài mẫu cốt lõi. Dành đủ đội và bảy bước cho việc chạm điều kiện ở mục 4.8. Sau đó điều chỉnh cho dự án của bạn và ghi điều chỉnh đó lại, vì đó cũng là một quyết định đáng có ADR.
 
 # Phụ lục A. Bộ mẫu tài liệu theo vai
 
@@ -2304,7 +2330,7 @@ Dùng cho mức 0 và mức 1 (mục 4.8). Đặt trong mô tả PR; nếu khôn
 
 ```
 # <ID> — <tiêu đề>   Mức: 0 Sửa nhanh / 1 Việc nhỏ   Đường: nhanh / thường
-- Người yêu cầu:   Loại: lỗi minor / chỉnh nhỏ / bảo trì   Nhánh:   Token:
+- Người yêu cầu:   Loại: lỗi minor / chỉnh nhỏ / bảo trì   Nhánh:   Token:   Phút duyệt:
 - Điểm (nếu dùng, mục 4.12):   Stakeholder chọn một agent: có / không, rủi ro chấp nhận:
 ## 1. Vấn đề (1–3 câu)                                        — PM
 ## 2. Tiêu chí chấp nhận (1–3 dòng, kiểm được)                 — PM (mức 1)
@@ -2777,6 +2803,46 @@ Thêm dòng `model:` vào mọi định nghĩa; thiếu dòng này thì agent ch
 
 Làm tương tự cho PM, BA, chuyên gia miền, TA, Engineer, Designer: thay phần nhiệm vụ, đầu ra, giới hạn và công cụ theo bảng ở Chương 2, và giữ nguyên hai vế của câu mở đầu — chuyên môn nghề của vai, và nghiệp vụ của chính dự án này.
 
+## C.3 Bộ chuyển cho Claude Code
+
+Chương 4 viết theo nguyên tắc, không theo công cụ. Phần dưới đây là chi tiết chỉ đúng với Claude Code, được tách riêng để thay được khi dùng công cụ khác.
+
+| Phần | Nguyên tắc ở | Với Claude Code | Với công cụ khác |
+|---|---|---|---|
+| Định nghĩa agent, dòng `model:` | 2.3, 4.11 | `.claude/agents/<vai>.md` (C.2) | Thư mục định nghĩa agent của công cụ |
+| Chặn lệnh build trực tiếp | 4.13 | Quyền hoặc hook `PreToolUse` | Quyền hoặc cơ chế tương đương; không có thì chỉ ghi quy tắc vào `AGENTS.md` |
+| Trần hằng tuần | 4.14 | `usage-guard.py` và hook, bên dưới | Giữ ba lớp, thay phần đọc số và phần chặn |
+
+`build-once.sh` (mục 4.13) là shell thuần, dùng được với mọi công cụ.
+
+**Trần hằng tuần với Claude Code**
+
+`templates/scripts/usage-guard.py` gồm đồng hồ đo và hook cho Claude Code. Chép script vào `~/.claude/usage-guard/`. Script tự đọc số thật và giờ đặt lại hạn mức qua lệnh `claude -p "/usage"`, lệnh này không tốn token:
+
+```
+usage-guard.py status        # mức dùng tuần, nhịp, chia theo dự án, vai và model
+usage-guard.py deferred      # các lần gọi đã bị chặn
+usage-guard.py calibrate 60 --resets "2027-01-03 19:00"   # nhập tay, chỉ khi không đọc được số
+```
+
+Sau đó khai báo hook trong `~/.claude/settings.json` để áp dụng cho mọi dự án:
+
+```
+"hooks": { "PreToolUse": [ {
+  "matcher": "*",
+  "hooks": [ { "type": "command", "timeout": 30,
+    "command": "/usr/bin/python3 \"$HOME/.claude/usage-guard/usage-guard.py\" hook" } ]
+} ] }
+```
+
+Để việc đang dở được làm nốt trong khoảng 75% đến 80%, ghi `[finish <ID>]` vào câu giao việc hoặc tin nhắn. Để mở lại sau khi chạm trần, stakeholder ghi giờ hết hạn vào `~/.claude/usage-guard/allow-until`; agent không bao giờ tự tạo file này.
+
+**Giới hạn riêng của bản này**
+
+- **Giữa hai lần đọc, số phần trăm là ước tính.** Script đọc số thật nhiều nhất 10 phút một lần (2 phút một lần từ mức 70%), ở giữa thì cộng thêm token trong nhật ký của máy. Nếu lệnh bị đăng xuất hoặc lỗi, script tiếp tục ước tính và cảnh báo sau 6 giờ; đăng nhập lại bằng `claude auth login`.
+- **Trần áp dụng cho từng tài khoản.** Đổi tài khoản thì script dùng số và giờ đặt lại của tài khoản mới. App trên máy và lệnh `claude` có thể đăng nhập khác tài khoản; khi đó script không đọc được số của tài khoản trong app và sẽ báo. Tài khoản chưa có số nào thì không bị chặn.
+- **Cách đọc số phụ thuộc vào cách công cụ lưu dữ liệu**, có thể đổi ở phiên bản sau. Kiểm lại bằng `status` sau khi cập nhật công cụ.
+
 # Phụ lục D. Checklist khởi động dự án mới
 
 Dùng trong ngày đầu tiên. Làm theo thứ tự.
@@ -2792,7 +2858,7 @@ Dùng trong ngày đầu tiên. Làm theo thứ tự.
 - [ ] Viết `docs/00-overview/process.md` (bảng bảy bước, bảng mức 0/1/2, danh mục tài liệu theo vai, quy tắc nhánh và merge, vai được thay đổi môi trường).
 - [ ] Viết `docs/00-overview/context.md` (tóm tắt dự án, không quá một trang) và script điều kiện đường nhanh trong CI (mục 4.11).
 - [ ] Chép `build-once.sh` vào `tools/`, điền `build-once.conf`, chạy thử `build` rồi `get` ở hai worktree (mục 4.13).
-- [ ] Cài `usage-guard.py` một lần cho mỗi máy, đăng nhập bằng `claude auth login`, khai báo hook và kiểm để `status` khớp số trong app (mục 4.14).
+- [ ] Cài `usage-guard.py` một lần cho mỗi máy, đăng nhập bằng `claude auth login`, khai báo hook và kiểm để `status` khớp số trong app (mục 4.14; với Claude Code xem Phụ lục C.3).
 
 **Phân tích**
 
@@ -2862,7 +2928,7 @@ Dùng trong ngày đầu tiên. Làm theo thứ tự.
 9. Ghi rõ phần chưa kiểm.
 10. Lỗi ngoài phạm vi: ghi backlog, không sửa lén.
 11. Chỉ làm việc đã được chọn theo mô hình vận hành.
-12. Quy trình theo cỡ việc: việc nhỏ đi luồng rút gọn, nhưng không bỏ test và người kiểm độc lập.
+12. Quy trình theo cỡ việc và rủi ro: mặc định một agent viết, một agent kiểm với ngữ cảnh sạch; đủ đội khi chạm điều kiện ở mục 4.8. Không bỏ test và người kiểm độc lập.
 13. Nhánh chính luôn xanh: test viết trước nằm trên nhánh tính năng.
 14. Máy kiểm được thì để máy kiểm: việc nhỏ đi đường nhanh, agent chỉ dành cho phần cần phán đoán.
 15. Một máy, mỗi thời điểm một build; một mã nguồn, một bản build cho cả Engineer, Tester và PM.
@@ -3008,7 +3074,7 @@ Danh mục dưới đây gồm các chuẩn, sách và trang tài liệu mà ph�
 |---|---|---|
 | 33 | Anthropic, Claude Code — Create custom subagents, code.claude.com/docs/en/sub-agents | Ch. 2; C.2 |
 | 34 | Anthropic, Claude Code — tài liệu tổng quan (CLAUDE.md, quyền, hooks), code.claude.com/docs | Ch. 1, 3, 20; C.1 |
-| 44 | Anthropic, Claude Code — Hooks reference, code.claude.com/docs/en/hooks | Ch. 4 |
+| 44 | Anthropic, Claude Code — Hooks reference, code.claude.com/docs/en/hooks | Ch. 4; C.3 |
 | 35 | Anthropic, "How and when to use subagents in Claude Code", 2026, claude.com/blog | Ch. 1, 2 |
 
 ## G.7 Liên hệ với các cách làm khác
@@ -3021,12 +3087,15 @@ Danh mục dưới đây gồm các chuẩn, sách và trang tài liệu mà ph�
 | BMAD Method | Framework mã nguồn mở: bộ agent theo vai và quy trình agile, co giãn từ sửa lỗi đến hệ thống lớn | Vai, tài liệu theo vai, luồng theo cỡ việc | Là bộ công cụ cài vào môi trường lập trình; sách là cẩm nang vận hành, không phụ thuộc công cụ |
 | Anthropic, hệ thống nghiên cứu nhiều agent | Một agent điều phối, nhiều agent con chạy song song; tốn token hơn hẳn, chỉ đáng dùng khi việc có giá trị cao | Phiên chính điều phối; chi phí token là ràng buộc thật | Bài toán nghiên cứu, đọc song song, không phải viết code |
 | Cognition (Devin) | Năm 2025 khuyên tránh nhiều agent vì ngữ cảnh bị phân mảnh; năm 2026 ghi nhận cách chạy được: một agent sửa code, agent review độc lập đọc diff với ngữ cảnh sạch | Engineer là người duy nhất sửa code; Tester kiểm độc lập, không tự chấm | Tập trung vào kiến trúc agent; sách thêm lớp quản trị cho người ra yêu cầu |
+| GitHub Spec Kit, Kiro (2025–2026) | Phát triển theo spec: mỗi việc vài file (spec hoặc requirements, plan hoặc design, tasks) do agent sinh rồi làm theo | Spec trước code; tài liệu là đầu vào của agent | Không có vai stakeholder, phiếu quyết định hay người kiểm độc lập; nhẹ hơn nhiều. Mục 5.10 ánh xạ hai bên |
+| MAST, CooperBench (2025–2026) | Nghiên cứu lỗi của hệ nhiều agent và đo nhiều agent cùng viết code | Lỗi đến từ cách tổ chức và khâu kiểm, không chỉ từ model | Là đo lường, không đưa quy trình. Hai agent cùng viết code thành công ít hơn khoảng 30% so với một agent làm cả hai việc; sách lấy đó làm lý do cho đường mặc định (mục 4.9) |
+| DORA 2025, METR (2025–2026) | Khảo sát và thử nghiệm có đối chứng về năng suất khi dùng AI | Đo trước khi tin | AI đi cùng thông lượng cao hơn nhưng hệ thống kém ổn định hơn; cảm nhận "nhanh hơn" không khớp số đo. Sách đo token, phút duyệt và lỗi lọt (mục 4.11, 21.2) |
 
 **Sách kế thừa:** đội theo vai, điều phối tập trung, review độc lập, chọn số agent theo giá trị của việc.
 
 **Sách bổ sung:** góc nhìn của stakeholder (bảng quyền quyết định, phiếu quyết định, tách câu hỏi nghiệp vụ và kỹ thuật); cổng kiểm bằng file và truy vết REQ/RULE; mức quy trình, đường nhanh, bảng điểm và ngân sách token; một thí nghiệm tự kiểm chứng có ghi rõ giới hạn (Phụ lục H).
 
-Hai bài học chung từ các nguồn trên: nhiều agent không tự động tốt hơn một agent; và chất lượng phụ thuộc vào việc mỗi agent nhận đúng ngữ cảnh hơn là vào số agent. Đó là lý do sách giữ nguyên tắc một agent sửa code và gói ngữ cảnh tối thiểu (mục 4.11).
+Ba bài học chung từ các nguồn trên: nhiều agent không tự động tốt hơn một agent; chất lượng phụ thuộc vào việc mỗi agent nhận đúng ngữ cảnh hơn là vào số agent; và khi agent viết rẻ đi, chi phí dời sang phía người đọc và người kiểm, nên phải đo cả thời gian duyệt. Đó là lý do sách giữ nguyên tắc một agent sửa code và gói ngữ cảnh tối thiểu (mục 4.11).
 
 | # | Tài liệu | Dùng ở |
 |---|---|---|
@@ -3038,6 +3107,13 @@ Hai bài học chung từ các nguồn trên: nhiều agent không tự động 
 | 41 | Walden Yan (Cognition), "Multi-Agents: What's Actually Working", 04/2026, cognition.com/blog/multi-agents-working | Ch. 4, 7 |
 | 42 | Harrison Chase (LangChain), "How and when to build multi-agent systems", 06/2025, blog.langchain.com | Ch. 4 |
 | 43 | Arpit Deshmukh, "AI Multi-Agent Development System", github.com/arpit-deshmukh/AI-Multi-Agent-Development-System | Ch. 4 |
+| 45 | GitHub, Spec Kit, github.com/github/spec-kit | Ch. 5 |
+| 46 | Amazon, Kiro — Specs, kiro.dev/docs/specs | Ch. 5 |
+| 47 | Birgitta Böckeler, "Understanding Spec-Driven-Development: Kiro, spec-kit, and Tessl", 2025, martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html | Ch. 4, 5 |
+| 48 | Cemri và cộng sự, "Why Do Multi-Agent LLM Systems Fail?", NeurIPS 2025 (Datasets and Benchmarks), arXiv:2503.13657 | Ch. 1, 4 |
+| 49 | "CooperBench: Why Coding Agents Cannot be Your Teammates Yet", Stanford và SAP Labs, ICLR 2026, arXiv:2601.13295 | Ch. 1, 4 |
+| 50 | Google Cloud DORA, "2025 State of AI-assisted Software Development", dora.dev | Ch. 21 |
+| 51 | METR, "Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity", 07/2025, và bản cập nhật 24/02/2026, metr.org/blog | Ch. 21 |
 
 # Phụ lục H. Kết quả kiểm chứng phương pháp
 
@@ -3057,7 +3133,7 @@ Phương pháp trong sách đã được kiểm chứng ngày 04/12/2026 bằng 
 
 - Phương pháp không làm code đúng hơn khi một agent đơn lẻ được phép hỏi lại; các cổng kiểm thử độc lập không bắt được lỗi nào ở bài toán nhỏ này.
 - Giá trị đo được nằm ở **truy vết quyết định** và **chặn việc tự quyết thay stakeholder**. Ba ca sai duy nhất đều do tự đoán. Nếu stakeholder chọn cách đọc không mặc định ("lẻ", "ngàn"), nhóm C sẽ sai 34/68 ca chữ.
-- Chi phí khoảng 5 lần token và 12 lần thời gian so với một agent. Dùng đội agent đầy đủ cho sản phẩm sống lâu, nhiều người, có quy ước nghiệp vụ hoặc cần kiểm toán; dùng biến thể gọn (mục 4.9) cho việc nhỏ.
+- Chi phí khoảng 5 lần token và 12 lần thời gian so với một agent. Dùng đội agent đầy đủ cho sản phẩm sống lâu, nhiều người, có quy ước nghiệp vụ hoặc cần kiểm toán; dùng đường mặc định (mục 4.9) cho phần còn lại.
 
 **Những sửa đổi trong sách xuất phát từ thí nghiệm:**
 
@@ -3068,7 +3144,24 @@ Phương pháp trong sách đã được kiểm chứng ngày 04/12/2026 bằng 
 | 3 | Phiếu quyết định hỏi stakeholder cả chi tiết kỹ thuật (mã hóa, kiểu ngoại lệ) | 8.7, 11.1, A.24 |
 | 4 | Khuyến nghị trong phiếu sai với lựa chọn của stakeholder ở 2 điểm, dễ được duyệt "theo đề xuất" | 8.7, A.24 |
 | 5 | Ranh giới vai mờ khi cài công cụ; agent viết lại lịch sử git | 20.1, C.1 |
-| 6 | Một agent có ghi quyết định giữ phần lớn giá trị với 1/5 chi phí | 4.9 |
+| 6 | Một agent có ghi quyết định giữ phần lớn giá trị với 1/5 chi phí | 4.8, 4.9 (thành đường mặc định) |
 | 7 | Cần quy trình thêm vai đặc thù (đã thử với vai Linguist) | 2.5, A.29 |
 
 **Giới hạn của kiểm chứng:** một bài toán nhỏ, chạy một lần, cùng một họ model; người chạy thí nghiệm kiêm stakeholder; chưa đo bảo trì dài hạn và phần SaaS (Phần IV). Kết quả đủ cho chia sẻ nội bộ và cộng đồng, chưa đủ cho một nghiên cứu khoa học.
+
+**Kế hoạch kiểm chứng tiếp theo (chưa chạy).** Thí nghiệm trên chưa đủ để chọn đường mặc định một cách chắc chắn; mục 4.8 và 4.9 dựa trên nó cùng các nghiên cứu ở G.7. Lần kiểm chứng sau được thiết kế để trả lời ba câu mà lần này chưa trả lời được: đủ đội có bắt thêm lỗi ở việc rủi ro cao không, người duyệt tốn bao nhiêu thời gian, và sách so với một công cụ spec có sẵn thì thế nào.
+
+| Mục | Thiết kế |
+|---|---|
+| Bài toán | Một dự án cỡ vừa đã có mã và test (vài nghìn dòng), sửa trên mã có sẵn chứ không viết mới; 6 việc: 2 mức 0, 2 mức 1, 2 mức 2, trong đó 1 việc chạm điều kiện đủ đội |
+| Lỗi cài sẵn | Người chuẩn bị cài trước khoảng 10 lỗi đã biết vào spec mơ hồ và mã cũ; đo số lỗi mỗi nhóm bắt được |
+| Nhóm | A: đủ đội. B: đường mặc định (mục 4.9). C: Spec Kit theo luồng chuẩn của nó. D: như B, nhưng người kiểm dùng model khác |
+| Số lần chạy | Ít nhất 3 lần mỗi nhóm, cùng model cho vai viết |
+| Stakeholder | Một người khác người chạy thí nghiệm, trả lời theo bản quyết định viết trước và giữ kín với các nhóm |
+| Chỉ số | Test ẩn đạt, lỗi cài sẵn bị bắt, lỗi lọt, token, thời gian agent, phút người duyệt, điểm người mới hiểu dự án |
+
+Sách sẽ đổi theo kết quả:
+
+- Nếu A không bắt thêm lỗi so với B, kể cả ở việc chạm điều kiện đủ đội, thu hẹp mục "Khi nào cần đủ đội" (4.8) về các trường hợp cần kiểm toán.
+- Nếu D bắt nhiều lỗi hơn B, đưa "khác model khi rủi ro cao" (mục 4.4) từ khuyến nghị thành quy tắc.
+- Nếu C ngang B về độ đúng và rẻ hơn, khuyến nghị dùng công cụ spec làm nền và chỉ giữ phần bổ sung ở mục 5.10.

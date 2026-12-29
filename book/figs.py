@@ -158,13 +158,13 @@ def fig_route(L):
     s.lines(380, 132, T(["Chạm lớp phủ quyết?", "thanh toán · bảo mật · dữ liệu cá nhân", "schema · API · cần stakeholder quyết"], ["Hits the veto layer?", "payments · security · personal data", "schemas · APIs · stakeholder decision"])[L], 11, 15, "middle", INK, first_bold=True)
     s.arrow(560, 150, 604, 150, ORANGE)
     s.text(582, 142, T("Có", "Yes")[L], 11, 700, ORANGE, "middle")
-    s.box(606, 116, 140, 68, [T("Có người kiểm", "Independent")[L], T("độc lập, tối thiểu", "checker; at least")[L], T("đội rút gọn", "a reduced team")[L]], fill=ORANGE_L, stroke=ORANGE, size=11)
+    s.box(606, 116, 140, 68, [T("Người kiểm", "Independent")[L], T("độc lập; đủ đội", "checker; full team")[L], T("khi chạm mục 4.8", "per section 4.8")[L]], fill=ORANGE_L, stroke=ORANGE, size=11)
     s.arrow(380, 214, 380, 240)
     s.text(390, 232, T("Không", "No")[L], 11, 700, GREEN)
     s.box(210, 242, 340, 48, [T("Chấm 6 tiêu chí, mỗi tiêu chí 0–2", "Score 6 criteria, 0–2 each")[L], T("tổng làm tròn lên bậc Fibonacci", "round the total up to a Fibonacci step")[L]], fill=BLUE_L, stroke=BLUE, size=12)
     steps = [("1–2", T(["1 agent", "CI kiểm", "đường nhanh"], ["1 agent", "CI checks", "fast lane"]), "#9DB8EE"),
              ("3–5", T(["1 agent làm", "1 agent kiểm"], ["1 agent does", "1 agent checks"]), "#7A9FE6"),
-             ("8", T(["Đội rút gọn", "BA, Engineer,", "Tester"], ["Reduced team", "BA, Engineer,", "Tester"]), "#5B86DD"),
+             ("8", T(["Mặc định", "1 viết, 1 kiểm", "+ phiếu quyết định"], ["Default path", "1 writes, 1 checks", "+ decision requests"]), "#5B86DD"),
              ("13", T(["Đủ đội", "bảy bước"], ["Full team", "seven steps"]), BLUE),
              ("21+", T(["Tách nhỏ", "rồi chấm lại"], ["Split first,", "then rescore"]), "#14213D")]
     bw, gap, x0, y0 = 132, 12, 22, 330

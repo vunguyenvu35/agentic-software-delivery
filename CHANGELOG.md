@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Default path inverted after comparing the book with current practice (Spec Kit, Kiro, BMAD, Cognition, Claude Code agent teams) and research (MAST, CooperBench, DORA 2025, METR). Level 2 work now takes the default path of section 4.9 (one agent writes, one agent checks with a clean context, decisions recorded); the full seven-step team is kept for the new list "When the full team is needed" in section 4.8. Carried through 1.1, 4.1, 4.2, 4.12 (and Figure 4.5), the Afterword, E.2 rule 12 and Appendix H.
+- Section 4.4: what makes a checker truly independent (clean context, acceptance tests from the spec before code, a different model when the risk is high, machines first).
+- Reviewer minutes measured next to tokens: sections 4.11 and 21.2, the small work ticket in Appendix A and a "Review min" column in template A.22.
+- New Appendix C.3, Claude Code adapter: the usage-guard script, hook and Claude-specific limits moved out of section 4.14, which now keeps only tool-agnostic principles.
+- New section 5.10: mapping the book's documents onto Spec Kit and Kiro files, and what to keep from the book when using them.
+- G.7: rows for spec-driven tools, multi-agent research and productivity studies; references 45 to 51.
+- Appendix H: design of a second, larger validation (seeded defects, several runs, an independent stakeholder, Spec Kit as a baseline, reviewer minutes), marked as not yet run.
+
 - New section 4.13, one build shared by three roles: a machine-wide lock allows one heavy job at a time, and the Tester and PM reuse the Engineer's build, identified by a key computed from source contents. Rules carried through 4.1, 4.7, 10.3, 12.4, 13, 19.2, templates A.12, A.16, A.32, instructions B.4 to B.6 and Appendices C to F. New Figure 4.6.
 - New `templates/scripts/build-once.sh`, `build-once.conf` and `test-build-once.sh`.
 - New section 4.14, a weekly ceiling for the whole account: 80% of the weekly limit for all projects, a meter and a hook that stop handing out work, a Cost Controller role, a "Deferred" backlog state and one weekly plan after the reset. Carried through 3.2, 4.11, 12.2, 13, 14.1, 14.2, 20.4, 21.2, A.0, A.22, new B.16, C.1, D, E.2, E.3, F, G.6 and templates A.22, A.32. New Figure 4.7.

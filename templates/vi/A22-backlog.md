@@ -29,9 +29,9 @@ Lỗi thường gặp: (1) ô "Tiêu chí chấp nhận" ghi "chạy tốt"; (2)
 
 ## 2. Danh sách việc theo epic
 <!-- [Bắt buộc] Mỗi epic một tiêu đề `### E<n> — <tên>`; mỗi việc một dòng. ID = E<epic>-<số>, không dùng lại. -->
-| ID | Mô tả | Loại | Mức | REQ | Người yêu cầu | Vai | MS/Sprint | MoSCoW | Cỡ | Tiêu chí chấp nhận | Phụ thuộc | Trạng thái | Token |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| E3-07 | Người dùng đặt lại mật khẩu qua email | tính năng | 2 | REQ-031…034 | PO | EN | S5 | Must | L | Ca TC-031..034 xanh; link hết hạn sau 30 phút | E3-06 | Chờ kiểm thử | 180k |
+| ID | Mô tả | Loại | Mức | REQ | Người yêu cầu | Vai | MS/Sprint | MoSCoW | Cỡ | Tiêu chí chấp nhận | Phụ thuộc | Trạng thái | Token | Phút duyệt |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| E3-07 | Người dùng đặt lại mật khẩu qua email | tính năng | 2 | REQ-031…034 | PO | EN | S5 | Must | L | Ca TC-031..034 xanh; link hết hạn sau 30 phút | E3-06 | Chờ kiểm thử | 180k | 25 |
 
 ## 3. Định nghĩa cột
 | Cột | Ý nghĩa | Giá trị cho phép |
@@ -49,6 +49,7 @@ Lỗi thường gặp: (1) ô "Tiêu chí chấp nhận" ghi "chạy tốt"; (2)
 | Phụ thuộc | Việc phải xong trước | ID việc, `CD-NNN`, `ADR-NNN`; task code phụ thuộc task test |
 | Trạng thái | Vòng đời mục 3.2 | Mới / Đã phân loại / Sẵn sàng / Được chọn / Đang làm / Chờ kiểm thử / Xong; phụ: Bị chặn (kèm lý do), Hủy (kèm lý do), Đã tách (kèm ID việc con), Hoãn (kèm ngày đặt lại hạn mức tuần, mục 4.14) |
 | Token | Số token đã dùng (mục 4.11) | số, lấy từ báo cáo chi phí công cụ; tùy chọn |
+| Phút duyệt | Thời gian người đọc và duyệt phiếu, spec, ADR, diff của việc (mục 4.11) | số phút, người duyệt tự ghi; tùy chọn |
 
 ## 4. Kiểm phủ yêu cầu
 <!-- [Bắt buộc] Mỗi REQ có ít nhất một việc; kiểm bằng script. -->

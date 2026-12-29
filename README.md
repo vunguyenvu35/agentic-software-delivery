@@ -20,6 +20,7 @@ This handbook shows how to run a software project with AI agents organised like 
 ### Core ideas
 
 - **One agent, one role.** PM, BA, domain expert, TA, Engineer, Tester, Designer. Each role has its own inputs, outputs, limits, and things it must not do.
+- **Default: one writer, one clean-context checker.** Most work goes through one agent that writes and one that checks without sharing its context, with decisions recorded. The full seven-step team is kept for work that touches payments, security, personal data, schemas or APIs, or needs audit evidence.
 - **The repository is the memory.** Specs, decisions, test plans and reports are files. A new agent reads them and understands the project without any chat history.
 - **Gates checked by files.** Work moves on only when its output file passes the gate. Only the Tester declares PASS; only the PM merges.
 - **You are the stakeholder.** Agents never settle scope, pricing, defaults or irreversible actions for you. Business questions come to you as decision requests; technical questions stay with the team.
@@ -46,7 +47,7 @@ The method was tested on a small sample project: one job, three ways of working,
 | Tokens used (thousands) | 1,737 | 328 | 203 |
 | Newcomer understanding | 5/5 | 4.5/5 | 3/5 |
 
-The agent team did not produce more correct code than a single agent allowed to ask questions. Its value was traceable decisions and stopping agents from guessing, at about 5× the token cost. That result shaped the fast lane and the scoring table. Limits: one small problem, one run, one model family. Details in Appendix H.
+The agent team did not produce more correct code than a single agent allowed to ask questions. Its value was traceable decisions and stopping agents from guessing, at about 5× the token cost. That result shaped the fast lane, the scoring table and the default path. A second, larger validation (several runs, seeded defects, reviewer minutes, Spec Kit as a baseline) is designed in Appendix H but not yet run. Limits: one small problem, one run, one model family. Details in Appendix H.
 
 ### Download
 
@@ -112,6 +113,7 @@ Cuốn cẩm nang này hướng dẫn vận hành dự án phần mềm với đ
 ### Ý chính
 
 - **Mỗi agent một vai.** PM, BA, chuyên gia miền, TA, Engineer, Tester, Designer. Mỗi vai có đầu vào, đầu ra, giới hạn và những việc không được làm.
+- **Mặc định: một người viết, một người kiểm với ngữ cảnh sạch.** Phần lớn việc đi qua một agent viết và một agent kiểm không chia sẻ ngữ cảnh, có ghi quyết định. Đủ đội bảy bước dành cho việc chạm thanh toán, bảo mật, dữ liệu cá nhân, schema, API hoặc cần bằng chứng kiểm toán.
 - **Repo là bộ nhớ.** Spec, quyết định, kế hoạch test, báo cáo đều là file. Agent mới đọc file là hiểu dự án.
 - **Cổng kiểm bằng file.** Chỉ sang bước sau khi file đầu ra đạt cổng. Chỉ Tester xác nhận PASS, chỉ PM merge.
 - **Bạn là stakeholder.** Agent không tự chốt phạm vi, giá, hành vi mặc định hay thao tác khó đảo ngược. Câu hỏi nghiệp vụ đến với bạn qua phiếu quyết định; câu hỏi kỹ thuật do đội tự quyết.
@@ -120,7 +122,7 @@ Cuốn cẩm nang này hướng dẫn vận hành dự án phần mềm với đ
 
 ### Kiểm chứng
 
-Phương pháp được thử trên một dự án mẫu nhỏ: cùng một bài, ba cách làm, chấm bằng 80 ca test ẩn viết trước khi chạy. Đội agent theo sách và một agent được phép hỏi đều đạt 80/80; agent không được hỏi đạt 77/80, sai đúng ở những chỗ tự đoán. Đội agent giúp quyết định có dấu vết (người mới hiểu dự án 5/5 so với 3/5) nhưng tốn khoảng 5 lần token. Chi tiết và giới hạn ở Phụ lục H.
+Phương pháp được thử trên một dự án mẫu nhỏ: cùng một bài, ba cách làm, chấm bằng 80 ca test ẩn viết trước khi chạy. Đội agent theo sách và một agent được phép hỏi đều đạt 80/80; agent không được hỏi đạt 77/80, sai đúng ở những chỗ tự đoán. Đội agent giúp quyết định có dấu vết (người mới hiểu dự án 5/5 so với 3/5) nhưng tốn khoảng 5 lần token. Chi tiết và giới hạn ở Phụ lục H, kèm thiết kế một lần kiểm chứng lớn hơn (chạy nhiều lần, có lỗi cài sẵn, đo phút người duyệt, so với Spec Kit) chưa chạy.
 
 ### Tải về
 

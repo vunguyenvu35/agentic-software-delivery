@@ -47,6 +47,8 @@ Most people start with **way one**: open a session, describe a feature, let the 
 
 **Way two** is what this book teaches: build a team of agents by role (PM, BA, Architect, Engineer, Tester, Designer…), each with inputs, outputs and limits; work flows through a process with gates; every result lives in a file in the repository.
 
+Way two does not mean every item needs the whole team. The **default path** (section 4.9) is one agent that writes and one agent that checks with a clean context, with every stakeholder decision recorded as a file. The full team steps in only when the work touches areas where mistakes are expensive or needs audit evidence (section 4.8). The experiment in Appendix H and the studies in G.7 agree: more agents do not by themselves make the code more correct; what makes results trustworthy is an independent checker and decisions that are not guessed.
+
 ## 1.2 You are the stakeholder
 
 The human side of this model is called the **stakeholder**: someone with an interest in the outcome who stands outside the agent team. Stakeholders do not write specs, do not write tests and do not assign tasks directly. A stakeholder plays two roles, which may be held by one person or several:
@@ -418,11 +420,11 @@ Four points to agree on when using this structure:
 | 5 | PM | PASS test report | Final review, updates management documents, merges | Backlog, plan, release notes | Documents updated, CI green, logs reviewed; after merge the full suite on main is green |
 | 6 | PM → Stakeholder | The result | Short report | Status report | – |
 
-The seven steps run for an item that has **already been selected** under the operating model (section 3.2). Before step 1, the PM triages the request into the backlog; the BA may analyse early so the item meets the Definition of Ready, but the Engineer starts only when the item is in the "Selected" state.
+The seven steps with the full team are the path for high-risk work (conditions in section 4.8); most features take the default path in section 4.9, with the same gates but fewer roles. The seven steps run for an item that has **already been selected** under the operating model (section 3.2). Before step 1, the PM triages the request into the backlog; the BA may analyse early so the item meets the Definition of Ready, but the Engineer starts only when the item is in the "Selected" state.
 
 ## 4.2 Legitimate shortcuts
 
-A change that does not touch the architecture **skips step 2 (TA)**, and the BA records why in the spec. Small work takes a reduced flow according to its level in section 4.8; small work a machine can check takes the fast lane in section 4.11. Apart from these, there are no shortcuts: never skip the independent checker (the Tester, or CI in the fast lane), never let the Engineer merge.
+A change that does not touch the architecture **skips step 2 (TA)**, and the BA records why in the spec. Small work takes a reduced flow according to its level in section 4.8; a feature that meets no full-team condition takes the default path in section 4.9; small work a machine can check takes the fast lane in section 4.11. Apart from these, there are no shortcuts: never skip the independent checker (the Tester, or CI in the fast lane), never let the Engineer merge.
 
 ## 4.3 Why gates matter with agents
 
@@ -441,6 +443,13 @@ The Engineer's handoff template (Appendix A) has two sections worth copying:
 
 - **"Self-check results — not a PASS confirmation."** The template itself reminds the Engineer that it has no authority to declare the work done.
 - **"Spec gaps / contradictions found — do not change expected values."** If the Engineer believes a test is wrong, it reports it rather than editing the expected value to turn the test green.
+
+**The checker must be truly independent, not just one more agent.** An agent on the same model, reading the same notes as the Engineer, tends to repeat the Engineer's blind spots; in the experiment in Appendix H, the agent gates caught no extra defect. Independence comes from four things:
+
+- **A clean context.** The Tester or reviewer does not read the Engineer's conversation, reasoning notes or drafts; only the spec, the diff, the handoff report and the CI results. Cognition's published experience (G.7) found that a review agent goes deeper when it shares no context with the writing agent.
+- **Acceptance tests exist before the code, written from the spec by a role other than the Engineer** (section 7.3). The Engineer does not change expected values.
+- **A different model when the risk is high.** For work that meets a full-team condition (section 4.8), use a different model for the review role when the tool allows it (a different size or a different vendor), so that the two sides' mistakes overlap less. Record the model used in the test report.
+- **Machines check first.** CI, hidden tests, property tests and fuzzing share no blind spot with any agent.
 
 ## 4.5 The defect loop
 
@@ -490,7 +499,7 @@ The seven steps are for features. Forcing a typo through a CR, SRS, ADR and SDP 
 |---|---|---|---|---|
 | **0. Quick fix** | Typo, display string fix, configuration change with no behaviour change, library patch bump | Under about 30 minutes; no user-visible behaviour change; no security, data or API impact | Engineer fixes and runs existing tests → Tester confirms quickly (runs tests, reads the diff) → PM merges | Small-work ticket (A.28) in the PR description + one backlog line |
 | **1. Small task** | Minor bug, small well-understood behaviour tweak, adding a field to an existing form | Half a day at most; desired behaviour fits in 1–3 sentences; none of the escalation conditions below | PM writes acceptance criteria in the ticket (instead of an SRS) → Engineer writes a failing test first, then fixes → Tester tests independently → PM merges | Small-work ticket (A.28), combining request, criteria, handoff and test result |
-| **2. Feature** | Everything else | Size M or L, or any escalation condition | All seven steps (section 4.1) | The full document set by role |
+| **2. Feature** | Everything else | Size M or L, or any escalation condition | Default: one agent writes, one agent checks (section 4.9). All seven steps (section 4.1) when a condition in "When the full team is needed" below applies | Decision requests, a short spec, handoff and test reports; the full document set by role with the full team |
 
 ### Escalation conditions
 
@@ -503,6 +512,18 @@ If **any** of the following applies, the item goes straight to level 2, however 
 - The estimate exceeds the current level, or it FAILs a second time.
 
 The PM assigns the level at intake (instruction B.0) and records it in the backlog item. If the Engineer or Tester discovers an escalation condition midway, they **stop and ask the PM to raise the level**. Nobody lowers an item's level on their own; lowering goes through the PM, with the reason recorded.
+
+### When the full team is needed
+
+A level 2 item takes the default path (section 4.9) unless **any** of the following applies. Then it goes through all seven steps:
+
+- It touches authentication, authorisation, payments, personal data or secrets.
+- It changes a schema, migration, API, ABI or stored data format.
+- It needs evidence for an audit or compliance: traceability from requirement to test and approver.
+- The project has several people, a long life and its own business conventions that one agent cannot hold in context.
+- The score in section 4.12 is 9 or more, or the item has failed twice on the default path.
+
+Why the full team is not the default: in Appendix H, the full team did not produce more correct code than one agent allowed to ask, and it cost about 5× the tokens and 12× the time. The full team pays off in traceability and in roles with their own expertise, so keep it for places where mistakes are expensive. The PM records why the full team was chosen in the backlog item.
 
 ### Five things never skipped, even at level 0
 
@@ -520,19 +541,19 @@ Several level-0 items of the same kind (say five typos, three library patches) a
 
 A production hotfix follows none of the levels above; it follows the incident process (Chapter 15): mitigate first, with a human approving each command. Documentation is added afterwards in the postmortem, with a task to bring the fix back through the full process (tests, review).
 
-## 4.9 Lean variant: one agent that records decisions
+## 4.9 The default path: one agent writes, one agent checks
 
-For small projects, personal tools or a trial phase, the full agent team may cost too much. The experiment in Appendix H showed that a single agent that is **allowed to stop and ask** and **saves its questions and the answers as files** matched the team on correctness (80/80 hidden cases) and kept most of the traceability (4.5/5), at about one fifth of the cost.
+This is the default path for level 2 items that meet no condition in "When the full team is needed" (4.8), and for every small project, personal tool or trial phase. The experiment in Appendix H showed that a single agent that is **allowed to stop and ask** and **saves its questions and the answers as files** matched the team on correctness (80/80 hidden cases) and kept most of the traceability (4.5/5), at about one fifth of the cost.
 
-The lean variant keeps five things:
+The default path keeps five things:
 
 1. Every requirement has an ID in the backlog.
 2. Before coding, the agent writes its questions for the stakeholder into a decision request (A.24) and stops until they are answered; it never guesses business conventions.
 3. The answers are recorded in that same file, with the decision maker and the date.
-4. Code and tests live on their own branch; another agent (or another session) reruns the tests and reads the diff before merge.
+4. Code and tests live on their own branch; another agent **with a clean context** (it does not read the writer's conversation or reasoning notes, only the spec, the diff and the handoff report) reruns the tests and reads the diff before merge. The independence rules in section 4.4 apply in full.
 5. Assumptions that cannot be asked about are labelled as assumptions and listed for confirmation.
 
-Move to the full agent team when the project has several people, will live for a long time, has its own business conventions or needs audit evidence; or when the number of decision requests and escaped defects starts to grow.
+Move an item to the full team when a condition in "When the full team is needed" (4.8) applies. Make the full team the default for the whole project when escaped defects on the default path start to grow; record that decision in `docs/00-overview/process.md`.
 
 ## 4.10 Writing a delegation instruction
 
@@ -678,6 +699,7 @@ Purpose: password reset with single-use tokens   Requirements: REQ-031…035
 **Measure and set budgets**
 
 - Record each item's tokens in the backlog (a "Tokens" column), taken from the tool's cost report.
+- **Record reviewer minutes as well** (a "Review min" column): the time the stakeholder and reviewers spend reading the item's decision requests, spec, ADRs and diff. Agents write documents almost for free; readers do not. When the average review minutes for a level grow faster than the number of items, cut documents at that level first, not the checker.
 - **Before the first item runs, set a provisional budget from Appendix H's numbers** (roughly 1,700k tokens for a level-2 item run by the full team, 300k for level 0–1 with one agent plus a checker), scaled to the project's size, so the first items are not left with no ceiling at all.
 - After about 10 items per level, replace the provisional figure with the measured one: take the median as the baseline, and set the budget at about twice the median.
 - An item that exceeds its budget stops and reports to the PM, as with an escalation condition — **the Engineer checks this before writing the handoff report**, not after, so a runaway fix round is caught before it reaches the Tester. The cause is usually a vague request or a wrong level.
@@ -711,13 +733,13 @@ Round the total (0–12) up to the nearest Fibonacci step, so the agents' points
 |---|---|---|
 | 0–2 | 1–2 | 1 agent, CI checks (fast lane if the script passes, section 4.11) |
 | 3–5 | 3–5 | 1 agent does the work, 1 agent checks |
-| 6–8 | 8 | Reduced team: BA + Engineer + Tester |
+| 6–8 | 8 | Default path (section 4.9): 1 agent writes, 1 agent checks with a clean context, with decision requests |
 | 9–12 | 13 | Full team, seven steps |
 | Too big for one item | 21 or more | Not yet; the BA splits it into smaller items, then rescore |
 
 ![Figure 4.5. Choosing the approach: veto layer first, complexity score second](img/en/route.png)
 
-**Points measure complexity, not risk.** A one-line change to how money is rounded in payments scores about 1, but getting it wrong loses real money. The book therefore recommends keeping the escalation conditions of section 4.8 as a veto layer above the score: work that touches payments, security, personal data, schemas or APIs, or needs a stakeholder decision, gets at least one independent checker, however low its score.
+**Points measure complexity, not risk.** A one-line change to how money is rounded in payments scores about 1, but getting it wrong loses real money. The book therefore recommends keeping the escalation conditions of section 4.8 as a veto layer above the score: work that touches payments, security, personal data, schemas or APIs, or needs a stakeholder decision, gets at least one independent checker, however low its score; work that meets a condition in "When the full team is needed" (section 4.8) takes the full team.
 
 **Calibrating for your project**
 
@@ -840,33 +862,16 @@ The hook records every blocked call. The PM compares that list with the backlog 
 3. Items start gradually, within the daily budget. Releasing everything at once only reaches the ceiling again early in the week.
 4. An item deferred two weeks in a row goes back to the stakeholder: split it, cut its scope or cancel it.
 
-**A ready-made script**
+**Building it for your tool**
 
-`templates/scripts/usage-guard.py` contains the meter and the hook for Claude Code. For another tool, keep the three layers and replace the part that reads logs and blocks calls. Copy it to `~/.claude/usage-guard/`. It reads the real weekly figure and the reset time by itself, through the command `claude -p "/usage"`, which uses no tokens:
+The three layers and the table of levels above do not depend on any tool. Reading the figure and blocking calls do: where the tool keeps its logs, how it reports the limit, and whether it has a hook that runs before each tool call. Appendix C.3 has a ready-made build for Claude Code (`templates/scripts/usage-guard.py`). For another tool, keep the three layers and the table, and replace only the reading and the blocking.
 
-```
-usage-guard.py status        # weekly use, pace, split by project, role and model
-usage-guard.py deferred      # calls that were blocked
-usage-guard.py calibrate 60 --resets "2027-01-03 19:00"   # by hand, only if the figure cannot be read
-```
-
-Then register the hook in `~/.claude/settings.json`, so that it applies to every project:
-
-```
-"hooks": { "PreToolUse": [ {
-  "matcher": "*",
-  "hooks": [ { "type": "command", "timeout": 30,
-    "command": "/usr/bin/python3 \"$HOME/.claude/usage-guard/usage-guard.py\" hook" } ]
-} ] }
-```
-
-To let work in progress finish between 75% and 80%, put `[finish <ID>]` in the delegation instruction or message. To reopen after the ceiling, the stakeholder writes an end time to `~/.claude/usage-guard/allow-until`; agents never create this file.
+To let work in progress finish between 75% and 80%, put `[finish <ID>]` in the delegation instruction or message. To reopen after the ceiling, the stakeholder writes an end time to a file only the stakeholder may create; agents never create this file.
 
 **Limits to know**
 
-- **Between two readings the percentage is an estimate.** The script reads the real figure at most every 10 minutes (every 2 minutes from 70%) and adds the tokens in this machine's logs in between. If the command is signed out or fails, it keeps estimating, and after 6 hours it warns; sign in again with `claude auth login`.
-- **The ceiling applies to each account.** After a switch, the script uses the new account's figure and reset time. The desktop app and the `claude` command can be signed in to different accounts; the script then cannot read the figure for the app's account and says so. An account it has no figure for is not blocked.
-- **The reading relies on how one tool stores its data**, which may change in a later version. Check `status` after updating the tool.
+- **Between two readings of the real figure, use is an estimate** from this machine's logs. Read the real figure more often as use nears the ceiling.
+- **The ceiling applies to each account**, not to each machine or project.
 - **The main session is never stopped**, so that it can record deferred work and talk to you. Agents already at work continue between 75% and 80%. Blocking from 75% leaves room for both.
 - **If the script fails, it lets work through and says so.** A broken meter should not stop every project, but the warning must be dealt with.
 
@@ -913,7 +918,7 @@ Section 4.13 gets several roles to share one build *on the same machine*. This s
 - [ ] There is a code map once the code is too large to read in full, and CI checks that it matches the code (section 4.11).
 - [ ] Every backlog item has a level (0, 1, 2), and the escalation conditions are written in `docs/00-overview/process.md`.
 - [ ] Every delegation instruction has the seven parts in section 4.10.
-- [ ] There is a `docs/00-overview/context.md`, a fast-lane condition script in CI, and a Tokens column in the backlog (section 4.11).
+- [ ] There is a `docs/00-overview/context.md`, a fast-lane condition script in CI, and Tokens and Review min columns in the backlog (section 4.11).
 - [ ] The project's way of rating complexity is chosen (the table in section 4.12 or its own scale) and recorded in `docs/00-overview/process.md`.
 - [ ] Every role builds through `build-once.sh`; the Tester and PM reuse the Engineer's build (section 4.13).
 - [ ] Weekly use has a ceiling for all projects, a hook that enforces it, and a place where deferred work goes (section 4.14).
@@ -1044,6 +1049,26 @@ General rules for every figure:
 7. The agent **renders and looks at** each figure before committing; checking figures is one item in the definition of done of every template.
 
 If a figure adds nothing to a specific document, the template allows "not applicable" with the reason, but a figure marked required may not be left out.
+
+## 5.10 Working alongside existing spec tools
+
+Spec-driven tools such as GitHub Spec Kit and Kiro (G.7) have standardised a few files per item and come with commands that generate them. You do not have to choose between this book and a tool: use the tool to generate and keep the spec, and use the book for what the tool does not cover.
+
+| Book | Spec Kit | Kiro | Notes |
+|---|---|---|---|
+| `process.md` and the rules in `AGENTS.md` | `constitution.md` | Steering files | Principles that do not change per item |
+| Small work ticket (A.28) or SRS (A.3) with acceptance criteria | `spec.md` | `requirements.md` | Keep `REQ-` IDs in the tool's file for traceability |
+| Decision request (A.24) | The clarify step, answers written into `spec.md` | None | The book adds who decided, the date, and separates business from technical questions |
+| SAD, ADR (A.7, A.8) | `plan.md` | `design.md` | An ADR stays a separate file when the decision must outlive the feature |
+| Implementation plan (A.11) | `tasks.md` | `tasks.md` | |
+| Handoff report, test report (A.12, A.16) | None | None | What the book adds: evidence of independent checking |
+
+How to use them together:
+
+- Run the tool through its own flow up to the task step. Before coding, check the conditions in section 4.8 to decide between the default path and the full team.
+- Keep the three things the tool does not do: decision requests with a named decider, an independent checker with a clean context (section 4.4), and handoff and test reports in the repository.
+- Do not keep two copies of the same content. If there is a `spec.md`, do not also write an SRS for the same item; point the IDs at that file.
+- Tool file names and commands change quickly. The table above was checked in December 2026.
 
 ## Put it into practice
 
@@ -1888,6 +1913,7 @@ Track agent cost per task or per milestone as a process NFR, and keep the whole 
 - Share of tasks bounced at the BA gate (high → unclear CRs).
 - Number of "spec gaps" found at the Engineer step.
 - Defects that slipped past the Tester and were found in production.
+- Reviewer minutes per item, by level (growing faster than the number of items → the process produces more text than people can read; cut documents at that level).
 - Weekly use against the even pace, and the share of items deferred by the ceiling (high → too much work selected, or models too large for the work).
 
 ## 21.3 Regular reviews
@@ -1896,9 +1922,9 @@ At the end of each milestone, the PM writes a short retrospective: what went wel
 
 # Afterword
 
-Agents do not replace engineering discipline; they make it cheap. The things a solo developer usually skips because they take effort (specs with IDs, ADRs, test reports, risk registers, traceability matrices) now take minutes. In return, you get a project that anyone, human or agent, can open and continue.
+Agents do not replace engineering discipline; they make it cheap. The things a solo developer usually skips because they take effort (specs with IDs, ADRs, test reports, risk registers, traceability matrices) now take minutes to write. What does not get cheaper is your time to read and approve them, so measure it as you measure tokens (section 4.11). In return, you get a project that anyone, human or agent, can open and continue.
 
-Start small: one root instruction file, five roles, seven steps for features and a reduced flow for small work, a handful of templates. Run one request through the whole process. Then adapt it to your project and write down the adaptation, because that too is a decision worth an ADR.
+Start small: one root instruction file, the default path of one agent that writes and one that checks, decision requests, a handful of templates. Keep the full team and the seven steps for work that meets a condition in section 4.8. Then adapt it to your project and write down the adaptation, because that too is a decision worth an ADR.
 
 # Appendix A. Document templates by role
 
@@ -2307,7 +2333,7 @@ Used for levels 0 and 1 (section 4.8). Put it in the PR description; if you don'
 
 ```
 # <ID> — <title>   Level: 0 Quick fix / 1 Small task   Lane: fast / normal
-- Requester:   Type: minor defect / small tweak / maintenance   Branch:   Tokens:
+- Requester:   Type: minor defect / small tweak / maintenance   Branch:   Tokens:   Review min:
 - Score (if used, section 4.12):   Stakeholder chose one agent: yes / no, risk accepted:
 ## 1. Problem (1–3 sentences)                                  — PM
 ## 2. Acceptance criteria (1–3 lines, verifiable)              — PM (level 1)
@@ -2786,6 +2812,46 @@ Add a `model:` line to every definition; without it the agent runs on the main s
 
 Do the same for the PM, BA, domain expert, TA, Engineer and Designer: replace the task, outputs, limits and tools according to the table in Chapter 2, and keep the opening sentence's two parts — the role's own professional discipline, and this project's business domain.
 
+## C.3 Claude Code adapter
+
+Chapter 4 is written as principles, not for one tool. The details below hold only for Claude Code; they are kept apart so they can be replaced when you use another tool.
+
+| Part | Principle in | With Claude Code | With another tool |
+|---|---|---|---|
+| Agent definitions, the `model:` line | 2.3, 4.11 | `.claude/agents/<role>.md` (C.2) | The tool's agent definition folder |
+| Blocking direct build commands | 4.13 | Permissions or a `PreToolUse` hook | Permissions or an equivalent; if there is none, only the rule in `AGENTS.md` |
+| Weekly ceiling | 4.14 | `usage-guard.py` and its hook, below | Keep the three layers; replace reading and blocking |
+
+`build-once.sh` (section 4.13) is plain shell and works with any tool.
+
+**The weekly ceiling with Claude Code**
+
+`templates/scripts/usage-guard.py` contains the meter and the hook for Claude Code. Copy it to `~/.claude/usage-guard/`. It reads the real weekly figure and the reset time by itself, through the command `claude -p "/usage"`, which uses no tokens:
+
+```
+usage-guard.py status        # weekly use, pace, split by project, role and model
+usage-guard.py deferred      # calls that were blocked
+usage-guard.py calibrate 60 --resets "2027-01-03 19:00"   # by hand, only if the figure cannot be read
+```
+
+Then register the hook in `~/.claude/settings.json`, so that it applies to every project:
+
+```
+"hooks": { "PreToolUse": [ {
+  "matcher": "*",
+  "hooks": [ { "type": "command", "timeout": 30,
+    "command": "/usr/bin/python3 \"$HOME/.claude/usage-guard/usage-guard.py\" hook" } ]
+} ] }
+```
+
+To let work in progress finish between 75% and 80%, put `[finish <ID>]` in the delegation instruction or message. To reopen after the ceiling, the stakeholder writes an end time to `~/.claude/usage-guard/allow-until`; agents never create this file.
+
+**Limits of this build**
+
+- **Between two readings the percentage is an estimate.** The script reads the real figure at most every 10 minutes (every 2 minutes from 70%) and adds the tokens in this machine's logs in between. If the command is signed out or fails, it keeps estimating, and after 6 hours it warns; sign in again with `claude auth login`.
+- **The ceiling applies to each account.** After a switch, the script uses the new account's figure and reset time. The desktop app and the `claude` command can be signed in to different accounts; the script then cannot read the figure for the app's account and says so. An account it has no figure for is not blocked.
+- **The reading relies on how one tool stores its data**, which may change in a later version. Check `status` after updating the tool.
+
 # Appendix D. Day-one checklist for a new project
 
 Use it on the first day. Work in order.
@@ -2801,7 +2867,7 @@ Use it on the first day. Work in order.
 - [ ] Write `docs/00-overview/process.md` (seven-step table, level 0/1/2 table, documents by role, branch and merge rules, the role allowed to change the environment).
 - [ ] Write `docs/00-overview/context.md` (a project summary of one page at most) and the fast-lane condition script in CI (section 4.11).
 - [ ] Copy `build-once.sh` into `tools/`, fill in `build-once.conf`, try `build` then `get` from two worktrees (section 4.13).
-- [ ] Install `usage-guard.py` once per machine, sign in with `claude auth login`, register the hook, and check that `status` shows the figure in the app (section 4.14).
+- [ ] Install `usage-guard.py` once per machine, sign in with `claude auth login`, register the hook, and check that `status` shows the figure in the app (section 4.14; for Claude Code see Appendix C.3).
 
 **Analysis**
 
@@ -2871,7 +2937,7 @@ Use it on the first day. Work in order.
 9. State clearly what has not been verified.
 10. Out-of-scope defects: log in the backlog, never fix silently.
 11. Only work on items selected under the operating model.
-12. Size the process to the work: small work takes a reduced flow, but never skips tests or an independent checker.
+12. Size the process to the work and its risk: by default one agent writes and one agent checks with a clean context; the full team when a condition in section 4.8 applies. Never skip tests or an independent checker.
 13. Main is always green: tests written first live on the feature branch.
 14. If a machine can check it, let the machine check it: small work takes the fast lane; agents are for what needs judgement.
 15. One machine, one build at a time; one source, one build for the Engineer, Tester and PM.
@@ -3017,7 +3083,7 @@ The list below contains the standards, books and documentation the method relies
 |---|---|---|
 | 33 | Anthropic, Claude Code — Create custom subagents, code.claude.com/docs/en/sub-agents | Ch. 2; C.2 |
 | 34 | Anthropic, Claude Code — documentation overview (CLAUDE.md, permissions, hooks), code.claude.com/docs | Ch. 1, 3, 20; C.1 |
-| 44 | Anthropic, Claude Code — Hooks reference, code.claude.com/docs/en/hooks | Ch. 4 |
+| 44 | Anthropic, Claude Code — Hooks reference, code.claude.com/docs/en/hooks | Ch. 4; C.3 |
 | 35 | Anthropic, "How and when to use subagents in Claude Code", 2026, claude.com/blog | Ch. 1, 2 |
 
 ## G.7 How this relates to other approaches
@@ -3030,12 +3096,15 @@ The idea of organising agents into a role-based team did not originate in this b
 | BMAD Method | Open-source framework: role-based agents and agile workflows, scaling from bug fixes to large systems | Roles, documents by role, flow by size of work | A toolkit installed in the coding environment; the book is a tool-agnostic operating handbook |
 | Anthropic, multi-agent research system | One lead agent coordinates subagents running in parallel; far more tokens, worth it only when the task is valuable enough | The main session coordinates; token cost is a real constraint | A research problem with parallel reading, not code writing |
 | Cognition (Devin) | In 2025 advised against multi-agent systems because context fragments; in 2026 reported what works: one agent writes code, an independent reviewer reads the diff with a clean context | The Engineer is the only one who edits code; the Tester checks independently, never grading its own work | Focuses on agent architecture; the book adds a governance layer for the person making requests |
+| GitHub Spec Kit, Kiro (2025–2026) | Spec-driven development: a few files per item (spec or requirements, plan or design, tasks) that an agent generates and then follows | Spec before code; documents as the agent's input | No stakeholder role, decision requests or independent checker; much lighter. Section 5.10 maps one onto the other |
+| MAST, CooperBench (2025–2026) | Studies of how multi-agent systems fail, and of several agents writing code together | Failures come from organisation and verification, not only from the model | Measurement, not a process. Two agents writing code together succeed about 30% less often than one agent doing both tasks; the book takes this as the reason for the default path (section 4.9) |
+| DORA 2025, METR (2025–2026) | Surveys and controlled trials of productivity with AI | Measure before believing | AI goes with higher throughput but less stable delivery; feeling "faster" does not match the measurements. The book measures tokens, reviewer minutes and escaped defects (sections 4.11, 21.2) |
 
 **What the book inherits:** role-based teams, central coordination, independent review, choosing the number of agents by the value of the work.
 
 **What the book adds:** the stakeholder's perspective (decision-rights table, decision requests, separating business from technical questions); gates checked by files and REQ/RULE traceability; process levels, the fast lane, the scoring table and token budgets; a self-run validation experiment with its limits stated (Appendix H).
 
-Two shared lessons from these sources: more agents are not automatically better than one; and quality depends more on each agent getting the right context than on the number of agents. That is why the book keeps one agent editing code and a minimal context pack (section 4.11).
+Three shared lessons from these sources: more agents are not automatically better than one; quality depends more on each agent getting the right context than on the number of agents; and as writing gets cheaper for agents, the cost moves to the people who read and check, so reviewer time must be measured too. That is why the book keeps one agent editing code and a minimal context pack (section 4.11).
 
 | # | Source | Used in |
 |---|---|---|
@@ -3047,6 +3116,13 @@ Two shared lessons from these sources: more agents are not automatically better 
 | 41 | Walden Yan (Cognition), "Multi-Agents: What's Actually Working", 04/2026, cognition.com/blog/multi-agents-working | Ch. 4, 7 |
 | 42 | Harrison Chase (LangChain), "How and when to build multi-agent systems", 06/2025, blog.langchain.com | Ch. 4 |
 | 43 | Arpit Deshmukh, "AI Multi-Agent Development System", github.com/arpit-deshmukh/AI-Multi-Agent-Development-System | Ch. 4 |
+| 45 | GitHub, Spec Kit, github.com/github/spec-kit | Ch. 5 |
+| 46 | Amazon, Kiro — Specs, kiro.dev/docs/specs | Ch. 5 |
+| 47 | Birgitta Böckeler, "Understanding Spec-Driven-Development: Kiro, spec-kit, and Tessl", 2025, martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html | Ch. 4, 5 |
+| 48 | Cemri et al., "Why Do Multi-Agent LLM Systems Fail?", NeurIPS 2025 (Datasets and Benchmarks), arXiv:2503.13657 | Ch. 1, 4 |
+| 49 | "CooperBench: Why Coding Agents Cannot be Your Teammates Yet", Stanford and SAP Labs, ICLR 2026, arXiv:2601.13295 | Ch. 1, 4 |
+| 50 | Google Cloud DORA, "2025 State of AI-assisted Software Development", dora.dev | Ch. 21 |
+| 51 | METR, "Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity", 07/2025, and the update of 24/02/2026, metr.org/blog | Ch. 21 |
 
 # Appendix H. Validation results
 
@@ -3066,7 +3142,7 @@ The method in this book was validated on 4 December 2026 using a sample project 
 
 - The method did not make the code more correct than a single agent that was allowed to ask; the independent test gates caught no defect on this small problem.
 - The measurable value lies in **decision traceability** and in **preventing agents from deciding for the stakeholder**. All three failures came from guessing. Had the stakeholder chosen non-default readings ("lẻ", "ngàn"), group C would have failed 34 of 68 word cases.
-- The cost is about 5× the tokens and 12× the time of a single agent. Use the full team for long-lived, multi-person products with business conventions or audit needs; use the lean variant (section 4.9) for small work.
+- The cost is about 5× the tokens and 12× the time of a single agent. Use the full team for long-lived, multi-person products with business conventions or audit needs; use the default path (section 4.9) for the rest.
 
 **Changes in this book that came from the experiment:**
 
@@ -3077,7 +3153,24 @@ The method in this book was validated on 4 December 2026 using a sample project 
 | 3 | The decision request asked the stakeholder technical details too (encoding, exception types) | 8.7, 11.1, A.24 |
 | 4 | The recommendation in the request differed from the stakeholder's choice on 2 points and could easily be approved "as recommended" | 8.7, A.24 |
 | 5 | Role boundaries blurred when installing tools; an agent rewrote git history | 20.1, C.1 |
-| 6 | One agent that records decisions keeps most of the value at 1/5 of the cost | 4.9 |
+| 6 | One agent that records decisions keeps most of the value at 1/5 of the cost | 4.8, 4.9 (now the default path) |
 | 7 | A procedure for adding specialist roles was needed (trialled with the Linguist role) | 2.5, A.29 |
 
 **Limits of the validation:** one small problem, one run, one model family; the person running the experiment also acted as stakeholder; long-term maintenance and the SaaS material (Part IV) were not measured. The results are enough for internal and community sharing, not for a scientific study.
+
+**Next validation plan (not yet run).** The experiment above is not enough to settle the default path with confidence; sections 4.8 and 4.9 rest on it together with the studies in G.7. The next validation is designed to answer three questions this one could not: does the full team catch more defects on high-risk work, how much time do reviewers spend, and how does the book compare with an existing spec tool.
+
+| Item | Design |
+|---|---|
+| Problem | A medium-sized project with existing code and tests (a few thousand lines), changed in place rather than written from scratch; 6 items: 2 at level 0, 2 at level 1, 2 at level 2, one of which meets a full-team condition |
+| Seeded defects | The organiser seeds about 10 known defects in vague specs and old code beforehand; count how many each group catches |
+| Groups | A: full team. B: default path (section 4.9). C: Spec Kit following its own standard flow. D: as B, but the checker uses a different model |
+| Runs | At least 3 runs per group, same model for the writing role |
+| Stakeholder | Someone other than the person running the experiment, answering from a decision sheet written in advance and kept hidden from the groups |
+| Metrics | Hidden tests passed, seeded defects caught, escaped defects, tokens, agent time, reviewer minutes, newcomer understanding score |
+
+How the book will change with the results:
+
+- If A catches no more defects than B, even on work that meets a full-team condition, narrow "When the full team is needed" (4.8) to the audit cases.
+- If D catches more defects than B, turn "a different model when the risk is high" (section 4.4) from a recommendation into a rule.
+- If C matches B on correctness at lower cost, recommend a spec tool as the base and keep only the additions in section 5.10.

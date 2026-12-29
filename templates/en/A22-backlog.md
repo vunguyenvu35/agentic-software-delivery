@@ -29,9 +29,9 @@ Anti-patterns: (1) "Acceptance criteria" cell says "works well"; (2) an item wit
 
 ## 2. Items by epic
 <!-- [Required] One heading `### E<n> - <name>` per epic; one line per item. ID = E<epic>-<number>, never reused. -->
-| ID | Description | Type | Level | REQ | Requester | Role | MS/Sprint | MoSCoW | Size | Acceptance criteria | Depends on | State | Tokens |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| E3-07 | Users reset their password by email | feature | 2 | REQ-031…034 | PO | EN | S5 | Must | L | Cases TC-031..034 green; link expires after 30 minutes | E3-06 | Awaiting test | 180k |
+| ID | Description | Type | Level | REQ | Requester | Role | MS/Sprint | MoSCoW | Size | Acceptance criteria | Depends on | State | Tokens | Review min |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| E3-07 | Users reset their password by email | feature | 2 | REQ-031…034 | PO | EN | S5 | Must | L | Cases TC-031..034 green; link expires after 30 minutes | E3-06 | Awaiting test | 180k | 25 |
 
 ## 3. Column definitions
 | Column | Meaning | Allowed values |
@@ -49,6 +49,7 @@ Anti-patterns: (1) "Acceptance criteria" cell says "works well"; (2) an item wit
 | Depends on | Items that must finish first | item ID, `CD-NNN`, `ADR-NNN`; a code task depends on its test task |
 | State | Lifecycle of section 3.2 | New / Triaged / Ready / Selected / In progress / Awaiting test / Done; side: Blocked (with reason), Cancelled (with reason), Split (with smaller-item IDs), Deferred (with the weekly limit's reset date, section 4.14) |
 | Tokens | Tokens spent (section 4.11) | number from the tool's cost report; optional |
+| Review min | Time people spend reading and approving the item's decision requests, spec, ADRs and diff (section 4.11) | minutes, logged by the reviewer; optional |
 
 ## 4. Requirement coverage
 <!-- [Required] Every REQ has at least one item; check with a script. -->

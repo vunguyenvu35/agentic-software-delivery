@@ -16,7 +16,7 @@ Rồi tự viết `AGENTS.md` ở gốc repo theo khung ở Phụ lục C.1 (sá
 
 Điền `process.md` và `context.md` (xóa khối hướng dẫn trong mỗi file sau khi điền — đã có sẵn trong mẫu). Đây là 5 file bắt buộc theo "Năm điều không bỏ, kể cả ở mức 0" (mục 4.8) cộng chỗ để backlog sống.
 
-**Dừng ở đây nếu**: dự án nhỏ, một người, hoặc đang thử nghiệm — xem biến thể gọn (mục 4.9): chỉ cần `context.md` + `A24-decision-request.md` (phiếu quyết định) là đủ chạy, không cần cả bộ vai.
+**Dừng ở đây nếu**: dự án nhỏ, một người, hoặc đang thử nghiệm — xem đường mặc định (mục 4.9; cũng là đường cho phần lớn tính năng): chỉ cần `context.md` + `A24-decision-request.md` (phiếu quyết định) là đủ chạy, không cần cả bộ vai.
 
 ## Tầng 1 — việc đầu tiên
 
@@ -49,7 +49,7 @@ cp templates/scripts/usage-guard.py ~/.claude/usage-guard/
 ~/.claude/usage-guard/usage-guard.py status   # tự đọc số Weekly; phải khớp với app
 ```
 
-Rồi khai báo hook trong `~/.claude/settings.json` theo mục 4.14.
+Rồi khai báo hook trong `~/.claude/settings.json` theo Phụ lục C.3 (bản dựng cho Claude Code; nguyên tắc ở mục 4.14).
 
 ## Tầng 2 — mở cổng CI (ít tốn công nhất)
 
