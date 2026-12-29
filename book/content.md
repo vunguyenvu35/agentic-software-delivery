@@ -867,6 +867,32 @@ Sau đó khai báo hook trong `~/.claude/settings.json` để áp dụng cho m�
 - **Phiên chính không bao giờ bị dừng**, để còn ghi việc hoãn và trao đổi với bạn. Agent đang làm vẫn chạy tiếp trong khoảng 75% đến 80%. Chặn từ 75% là để chừa chỗ cho cả hai.
 - **Script lỗi thì cho qua và báo ra.** Đồng hồ hỏng không nên làm dừng mọi dự án, nhưng phải xử lý cảnh báo đó.
 
+## 4.15 Đẩy việc nặng ra khỏi máy: CI và cloud
+
+Mục 4.13 gom nhiều vai lại dùng chung một bản build *trên cùng một máy*. Mục này đi xa hơn: phần việc không cần tương tác và không cần đúng cái máy đang chạy agent thì đẩy hẳn ra khỏi máy đó — chạy trên CI hoặc một phiên cloud — để máy chính không phải gánh cùng lúc nhiều worktree build/test nặng.
+
+**Cách phân loại.** Hỏi hai câu cho mỗi việc: (1) việc có cần người hoặc agent đọc/sửa qua lại ngay không? (2) việc có cần phần cứng, chứng chỉ hay dữ liệu chỉ có trên đúng máy đó không? Hai câu đều "không" thì đẩy được.
+
+| Loại việc | Giữ lại máy | Đẩy ra CI/cloud |
+|---|---|---|
+| Sửa file, đọc spec, quyết định nghiệp vụ | Có (tương tác, cần qua lại) | |
+| Test theo scope lúc đang sửa (mục 4.7) | Có (đã nhẹ, vòng lặp ngắn) | |
+| Toàn bộ test ở cổng merge | | Có (đây đúng là việc CI sinh ra để làm) |
+| Sanitizer, fuzz, property-based, hồi quy theo lô | | Có (nặng CPU/thời gian, không cần tương tác) |
+| Build nhiều nền tảng, build không cần phần cứng riêng | | Có |
+| Ký, notarize, đóng gói bản phát hành, chạy trên thiết bị/simulator thật | Có (cần đúng máy, chứng chỉ, phần cứng) | |
+| Dữ liệu nhạy cảm, bí mật, mẫu thật của người dùng | Có, tuyệt đối (không đưa ra hạ tầng công khai dù việc nhẹ hay nặng) | |
+| Vai agent chỉ cần đọc/ghi git repo, không cần gì khác trên máy | | Có thể chạy như một phiên cloud thay vì mở thêm worktree cục bộ |
+
+**Vì sao đáng làm.** Nhiều worktree cùng build trên một máy (mục 4.13 đã nêu rủi ro treo máy) chỉ là một nửa vấn đề; nửa kia là bản thân việc build/test nặng vốn không cần máy đó làm. Gộp cả hai: build-once giảm trùng lặp *trên máy*, CI/cloud giảm số việc nặng *phải ở trên máy* ngay từ đầu — hai cơ chế bổ sung nhau, không thay thế nhau.
+
+**Thận trọng cần biết.**
+
+- **CI/cloud có chi phí tiền thật, không phải token.** Mục 4.14 chặn token theo tuần; CI/cloud dùng phút máy chủ hoặc phiên cloud, tính tiền riêng. Bật lại CI đã từng tắt vì vượt ngân sách thì đặt **giới hạn chi tiêu hằng tháng** trước, không chỉ bật lại suông — nếu không, sự cố cũ lặp lại và CI tắt đúng lúc cần nó nhất.
+- **Việc đẩy ra ngoài vẫn qua đúng cổng.** CI xanh thay cho "chạy tay trên máy", không thay cho Tester PASS hay PM merge (mục 4.1-4.5).
+- **Dữ liệu nhạy cảm không bao giờ đẩy ra hạ tầng công khai**, kể cả khi việc đó nặng và rất đáng đẩy về mặt kỹ thuật. Việc nào chạm dữ liệu đó thì tách riêng, chạy trên hạ tầng riêng (máy hoặc runner tự quản), không gộp chung với phần đẩy ra ngoài.
+- **Chưa kiểm chứng số liệu tốc độ/tiết kiệm cụ thể** — mục này nêu nguyên tắc phân loại, không phải con số đã đo.
+
 ## Triển khai
 
 1. Chép bảng 4.1 và bảng mức ở mục 4.8 vào `docs/00-overview/process.md`, sửa tên vai và cổng cho dự án.
@@ -888,6 +914,7 @@ Sau đó khai báo hook trong `~/.claude/settings.json` để áp dụng cho m�
 - [ ] Đã chọn cách chấm độ phức tạp của dự án (bảng ở mục 4.12 hoặc thang riêng) và ghi vào `docs/00-overview/process.md`.
 - [ ] Mọi vai build qua `build-once.sh`; Tester và PM dùng lại bản build của Engineer (mục 4.13).
 - [ ] Mức dùng hằng tuần có trần cho mọi dự án, có hook thực thi và có chỗ giữ việc bị hoãn (mục 4.14).
+- [ ] Việc nặng, không cần tương tác, không chạm dữ liệu nhạy cảm đã được xếp để chạy trên CI/cloud thay vì máy chính; CI đang bật có giới hạn chi tiêu (mục 4.15).
 
 ## Lỗi thường gặp
 
@@ -899,6 +926,7 @@ Sau đó khai báo hook trong `~/.claude/settings.json` để áp dụng cho m�
 | Hai agent ghi đè lên nhau | Chạy song song trên cùng nhánh | Mỗi vai một worktree |
 | Máy treo khi nhiều vai cùng làm | Mỗi vai tự build cùng một mã | Khóa build và bản build dùng chung (mục 4.13) |
 | Hết hạn mức tuần ngay từ đầu tuần | Việc nào cũng trong ngân sách, nhưng không ai nhìn tổng của tài khoản | Trần hằng tuần có chốt chặn tự động (mục 4.14) |
+| Máy chậm hẳn khi nhiều worktree cùng chạy test/build nặng | Việc đáng ra chạy trên CI/cloud lại chạy hết trên máy chính | Phân loại theo bảng ở mục 4.15, đẩy phần nặng không tương tác ra ngoài |
 | Sửa một dòng mà mất nửa ngày làm tài liệu, rồi mọi người lách quy trình | Một quy trình cho mọi cỡ việc | Gán mức 0/1/2 khi tiếp nhận (mục 4.8) |
 | Agent làm lệch ý hoặc tự mở rộng phạm vi | Câu giao việc thiếu giới hạn, tiêu chí xong hoặc điều kiện dừng | Viết đủ bảy phần (mục 4.10) |
 

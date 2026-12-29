@@ -870,6 +870,32 @@ To let work in progress finish between 75% and 80%, put `[finish <ID>]` in the d
 - **The main session is never stopped**, so that it can record deferred work and talk to you. Agents already at work continue between 75% and 80%. Blocking from 75% leaves room for both.
 - **If the script fails, it lets work through and says so.** A broken meter should not stop every project, but the warning must be dealt with.
 
+## 4.15 Push heavy work off the machine: CI and cloud
+
+Section 4.13 gets several roles to share one build *on the same machine*. This section goes further: work that needs no back-and-forth and does not need the particular machine an agent happens to run on should move off that machine entirely — onto CI or a cloud session — so the main machine is not carrying several heavy build/test worktrees at once.
+
+**How to classify it.** Ask two questions of each piece of work: (1) does it need a person or agent reading/editing it back and forth right now? (2) does it need hardware, a certificate, or data that only exists on that one machine? Two "no"s means it can move.
+
+| Kind of work | Keep on the machine | Push to CI/cloud |
+|---|---|---|
+| Editing files, reading specs, business decisions | Yes (interactive, needs back-and-forth) | |
+| Scoped tests while iterating (section 4.7) | Yes (already light, short loop) | |
+| The full test suite at the merge gate | | Yes (this is exactly what CI exists for) |
+| Sanitizers, fuzzing, property-based tests, batch regression | | Yes (heavy on CPU/time, no interaction needed) |
+| Multi-platform builds, builds with no machine-specific hardware need | | Yes |
+| Signing, notarizing, release packaging, running on a real device/simulator | Yes (needs the actual machine, certificates, hardware) | |
+| Sensitive data, secrets, real user samples | Yes, always (never goes on public infrastructure, light or heavy) | |
+| An agent role that only needs to read/write the git repo, nothing else on the machine | | Can run as a cloud session instead of another local worktree |
+
+**Why it is worth doing.** Several worktrees building on one machine (section 4.13 already names the freeze risk) is only half the problem; the other half is that the heavy build/test work itself did not need that machine in the first place. Together: build-once cuts duplication *on the machine*; CI/cloud cuts how much heavy work *has to be on the machine* at all — the two complement, not replace, each other.
+
+**Caveats to know.**
+
+- **CI/cloud costs real money, not tokens.** Section 4.14 caps tokens per week; CI/cloud spends runner-minutes or cloud-session time, billed separately. Re-enabling a CI that was turned off for exceeding budget needs a **monthly spending cap** set first, not just a plain re-enable — otherwise the same incident repeats, and CI goes dark exactly when it is needed most.
+- **Work pushed off-machine still goes through the real gates.** CI green stands in for "ran by hand on the machine," not for Tester PASS or the PM's merge (sections 4.1-4.5).
+- **Sensitive data never goes onto public infrastructure**, even when the work touching it is heavy and technically a good fit to offload. Split that work out and run it on separate, self-managed infrastructure instead of bundling it with what moves off-machine.
+- **No speed or savings numbers are validated here** — this section states a classification principle, not measured figures.
+
 ## Put it into practice
 
 1. Copy table 4.1 and the level table in section 4.8 into `docs/00-overview/process.md` and adapt role names and gates to your project.
@@ -891,6 +917,7 @@ To let work in progress finish between 75% and 80%, put `[finish <ID>]` in the d
 - [ ] The project's way of rating complexity is chosen (the table in section 4.12 or its own scale) and recorded in `docs/00-overview/process.md`.
 - [ ] Every role builds through `build-once.sh`; the Tester and PM reuse the Engineer's build (section 4.13).
 - [ ] Weekly use has a ceiling for all projects, a hook that enforces it, and a place where deferred work goes (section 4.14).
+- [ ] Heavy, non-interactive work that touches no sensitive data runs on CI/cloud instead of the main machine; CI that is on has a spending cap (section 4.15).
 
 ## Common mistakes
 
@@ -902,6 +929,7 @@ To let work in progress finish between 75% and 80%, put `[finish <ID>]` in the d
 | Two agents overwrite each other | Parallel work on the same branch | One worktree per role |
 | The machine freezes when several roles work at once | Each role builds the same source itself | A build lock and a shared build (section 4.13) |
 | The weekly limit is gone early in the week | Every item is within budget, but nobody watches the account's total | A weekly ceiling with an automatic stop (section 4.14) |
+| The machine slows to a crawl with several worktrees running heavy tests/builds at once | Work that should run on CI/cloud is all running on the main machine instead | Classify with the table in section 4.15; push the non-interactive heavy part off-machine |
 | A one-line fix takes half a day of paperwork, then people bypass the process | One process for every size of work | Assign level 0/1/2 at intake (section 4.8) |
 | The agent drifts from the intent or widens the scope | The instruction lacks limits, done criteria or stop conditions | Write all seven parts (section 4.10) |
 
