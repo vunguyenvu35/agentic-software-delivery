@@ -322,7 +322,7 @@ def fig_usage(L):
     s = S(760, 330)
     x0, w = 40, 680; at = lambda p: x0 + w * p / 100
     s.text(x0, 28, T("Mức dùng hạn mức tuần, cộng mọi dự án", "Weekly limit used, all projects together")[L], 12.5, 700, INK)
-    zones = [(0, 75, GREEN_L, GREEN, T(["Agent mới được chạy", "Vượt nhịp đều (11% mỗi ngày) thì cảnh báo"], ["New agents may run", "A warning when ahead of the even pace (11% a day)"])),
+    zones = [(0, 75, GREEN_L, GREEN, T(["Được giao việc cho agent", "Vượt nhịp đều (11% mỗi ngày) thì cảnh báo"], ["Agents may get work", "A warning when ahead of the even pace (11% a day)"])),
              (75, 80, ORANGE_L, ORANGE, None), (80, 100, "#FBE3E4", RED, T(["Chặn tất cả", "20% dự phòng"], ["All blocked", "20% reserve"]))]
     for a, b, f, c, lab in zones:
         s.rect(at(a), 42, at(b) - at(a), 56, f, c, 1.4, rx=3)

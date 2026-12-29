@@ -51,7 +51,7 @@ Khi FAIL lặp lại (mục 4.5): lần hai thì nâng mức hoặc tách thành
 
 Quy tắc: mọi thay đổi đi qua nhánh; chỉ PM merge; main luôn xanh; báo cáo ở `docs/<nhóm>/reports/` đặt tên `AAAA-MM-DD-<loại>-<chủ đề>.md`. Ngoại lệ quy tắc nhánh: <yêu cầu quyết định do stakeholder trả lời; cập nhật backlog do PM>.
 Build (mục 4.13): mọi build và việc nặng chạy qua `tools/build-once.sh`, mỗi thời điểm một việc trên máy; Engineer `build` khi bàn giao, Tester `get`, PM `build` sau merge (dùng lại nếu mã không đổi). Lệnh build và đầu ra: `build-once.conf`. Thời gian chờ tối đa: <30 phút>.
-Trần hằng tuần (mục 4.14): <80%> hạn mức tuần của tài khoản cho mọi dự án, do `usage-guard.py` thực thi; từ <75%> chặn agent mới, trừ để kết thúc việc đang dở. Việc bị chặn chuyển trạng thái Hoãn trong backlog. Chỉ <người quyết> được mở lại và duyệt thứ tự sau khi đặt lại hạn mức. Script tự đọc số thật; người đối chiếu với app: <ai, mỗi tuần>.
+Trần hằng tuần (mục 4.14): <80%> hạn mức tuần của tài khoản cho mọi dự án, do `usage-guard.py` thực thi; từ <75%> không giao việc cho agent mới hay agent cũ, trừ để kết thúc việc đang dở; từ <80%> agent đang chạy phải bàn giao rồi dừng. Việc bị chặn chuyển trạng thái Hoãn trong backlog. Chỉ <người quyết> được mở lại và duyệt thứ tự sau khi đặt lại hạn mức. Script tự đọc số thật; người đối chiếu với app: <ai, mỗi tuần>.
 
 ## 4. Bản đồ thư mục
 <!-- [Bắt buộc] Mỗi loại tài liệu một chỗ cố định; ghi thư mục đã đổi tên hoặc thêm (ví dụ 07-<tùy chỉnh>). -->

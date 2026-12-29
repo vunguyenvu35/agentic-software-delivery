@@ -787,19 +787,19 @@ Các phần này chồng lên nhau nên không cộng lại được.
 **Ba lớp kiểm soát**
 
 1. **Đồng hồ đo không tốn token.** Một script cộng token của mọi dự án từ nhật ký trên máy, chia theo dự án, vai và model.
-2. **Chốt chặn tự động.** Trước mỗi lần mở agent mới, một hook so mức dùng với trần. Chỉ ghi quy tắc thì không đủ: agent đang bận việc của mình không nhìn thấy tổng của cả tài khoản.
+2. **Chốt chặn tự động.** Mỗi khi giao việc cho agent, một hook so mức dùng với trần. Hook phải tính cả tin nhắn cho agent cũ, không chỉ agent mới: trong tuần đã đo, 76% số lần giao việc là nhắn cho agent có sẵn, và một hook chỉ nhìn agent mới đã bỏ sót tất cả. Chỉ ghi quy tắc thì không đủ: agent đang bận việc của mình không nhìn thấy tổng của cả tài khoản.
 3. **Vai Cost Controller (kiểm soát chi phí).** Vai này đọc số của đồng hồ, chia ngân sách và đề xuất hoãn việc nào. Nó chạy ngắn, mỗi ngày một lần hoặc khi vượt nhịp, bằng model nhỏ. Một agent canh liên tục thì chính nó cũng đốt token.
 
 ![Hình 4.7. Trần hằng tuần: ở mỗi mức được chạy gì, và việc hoãn đi đâu](img/vi/usage.png)
 
 **Mỗi mức thì làm gì**
 
-| Mức dùng trong tuần | Agent mới | Đội làm gì |
+| Mức dùng trong tuần | Giao việc (agent mới hoặc nhắn agent cũ) | Đội làm gì |
 |---|---|---|
 | Trong nhịp đều | Cho phép | Làm việc bình thường |
 | Vượt nhịp đều | Cho phép, kèm cảnh báo | Chỉ làm việc ưu tiên, mỗi lúc một dự án |
 | Từ 75% | Chặn, trừ để kết thúc việc đang dở | Đưa việc đang chạy về điểm dừng an toàn |
-| Từ 80% | Chặn tất cả | Chỉ stakeholder mở lại được, có thời hạn |
+| Từ 80% | Chặn tất cả; agent đang làm còn 15 lần gọi công cụ để commit và bàn giao rồi phải dừng | Chỉ stakeholder mở lại được, có thời hạn |
 
 Nhịp đều là trần chia đều cho cả tuần: 80% trong 7 ngày là khoảng 11% mỗi ngày.
 
@@ -835,20 +835,20 @@ Sau đó khai báo hook trong `~/.claude/settings.json` để áp dụng cho m�
 
 ```
 "hooks": { "PreToolUse": [ {
-  "matcher": "Agent|Task|Workflow",
+  "matcher": "*",
   "hooks": [ { "type": "command", "timeout": 30,
     "command": "/usr/bin/python3 \"$HOME/.claude/usage-guard/usage-guard.py\" hook" } ]
 } ] }
 ```
 
-Để việc đang dở được làm nốt trong khoảng 75% đến 80%, ghi `[finish <ID>]` vào câu giao việc. Để mở lại sau khi chạm trần, stakeholder ghi giờ hết hạn vào `~/.claude/usage-guard/allow-until`; agent không bao giờ tự tạo file này.
+Để việc đang dở được làm nốt trong khoảng 75% đến 80%, ghi `[finish <ID>]` vào câu giao việc hoặc tin nhắn. Để mở lại sau khi chạm trần, stakeholder ghi giờ hết hạn vào `~/.claude/usage-guard/allow-until`; agent không bao giờ tự tạo file này.
 
 **Giới hạn cần biết**
 
 - **Giữa hai lần đọc, số phần trăm là ước tính.** Script đọc số thật nhiều nhất 10 phút một lần (2 phút một lần từ mức 70%), ở giữa thì cộng thêm token trong nhật ký của máy. Nếu lệnh bị đăng xuất hoặc lỗi, script tiếp tục ước tính và cảnh báo sau 6 giờ; đăng nhập lại bằng `claude auth login`.
 - **Trần áp dụng cho từng tài khoản.** Đổi tài khoản thì script dùng số và giờ đặt lại của tài khoản mới. App trên máy và lệnh `claude` có thể đăng nhập khác tài khoản; khi đó script không đọc được số của tài khoản trong app và sẽ báo. Tài khoản chưa có số nào thì không bị chặn.
 - **Cách đọc số phụ thuộc vào cách công cụ lưu dữ liệu**, có thể đổi ở phiên bản sau. Kiểm lại bằng `status` sau khi cập nhật công cụ.
-- **Hook chặn agent mới, không dừng agent đang chạy.** Agent cũ được gọi lại bằng tin nhắn và việc phiên chính tự làm cũng vẫn chạy tiếp. Chặn từ 75% là để chừa chỗ cho phần này.
+- **Phiên chính không bao giờ bị dừng**, để còn ghi việc hoãn và trao đổi với bạn. Agent đang làm vẫn chạy tiếp trong khoảng 75% đến 80%. Chặn từ 75% là để chừa chỗ cho cả hai.
 - **Script lỗi thì cho qua và báo ra.** Đồng hồ hỏng không nên làm dừng mọi dự án, nhưng phải xử lý cảnh báo đó.
 
 ## Triển khai
@@ -2664,7 +2664,7 @@ duyệt thứ tự.
 - Mỗi vai một nhánh/worktree khi chạy song song.
 - Mọi build và việc nặng (toàn bộ test, container, máy giả lập) chạy qua tools/build-once.sh; mỗi thời điểm một việc. Cấm gọi lệnh build trực tiếp.
 - Engineer build một lần khi bàn giao (`build`); Tester chỉ lấy lại (`get`); PM dùng lại sau merge (`build`). Hết giờ chờ thì báo, không build ngoài script (mục 4.13).
-- Mức dùng hằng tuần có trần chung cho mọi dự án. Khi agent mới bị chặn: ghi việc là Hoãn trong backlog, đưa việc đang chạy về điểm dừng an toàn kèm bàn giao ngắn, rồi báo lại. Không lách chốt chặn và không tạo allow-until (mục 4.14).
+- Mức dùng hằng tuần có trần chung cho mọi dự án. Khi việc giao bị chặn: ghi việc là Hoãn trong backlog, đưa việc đang chạy về điểm dừng an toàn kèm bàn giao ngắn, rồi báo lại. Không lách chốt chặn và không tạo allow-until (mục 4.14).
 - Mọi thay đổi (mã, spec, test, tài liệu) đi qua nhánh; chỉ PM merge. Test viết trước nằm trên nhánh tính năng.
 - Nhánh chính luôn xanh; PM chạy toàn bộ test sau mỗi merge.
 - Khi đang làm chỉ chạy test theo đúng phạm vi thay đổi; toàn bộ test là một cổng (Tester PASS, merge), không phải vòng lặp (mục 4.7).

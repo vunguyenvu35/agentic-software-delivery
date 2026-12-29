@@ -790,19 +790,19 @@ The shares overlap, so they do not add up.
 **Three layers of control**
 
 1. **A meter that costs no tokens.** A script adds up the tokens of every project from the logs on the machine and splits them by project, role and model.
-2. **An automatic stop.** Before each new agent, a hook compares use with the ceiling. Written rules alone are not enough: an agent busy with its item does not see the account's total.
+2. **An automatic stop.** Whenever work is handed to an agent, a hook compares use with the ceiling. It must cover messages to existing agents as well as new agents: in the week measured, 76% of the hand-outs were messages to an existing agent, and a hook that watched only new agents missed them all. Written rules alone are not enough: an agent busy with its item does not see the account's total.
 3. **The Cost Controller role.** It reads the meter's figures, shares out the budget and proposes what to defer. It runs briefly, once a day or when use is ahead of pace, on a small model. An agent watching all the time would itself burn tokens.
 
 ![Figure 4.7. The weekly ceiling: what may run at each level, and where deferred work goes](img/en/usage.png)
 
 **What happens at each level**
 
-| Weekly use | New agents | What the team does |
+| Weekly use | Handing out work (new agent or message to an old one) | What the team does |
 |---|---|---|
 | Within the even pace | Allowed | Work as usual |
 | Ahead of the even pace | Allowed, with a warning | Priority work only, one project at a time |
 | From 75% | Blocked, except to finish work in progress | Bring running work to a safe stop |
-| From 80% | All blocked | Only the stakeholder can reopen, for a set time |
+| From 80% | All blocked; agents at work get 15 more calls to commit and hand off, then stop | Only the stakeholder can reopen, for a set time |
 
 The even pace is the ceiling spread over the week: 80% over 7 days is about 11% a day.
 
@@ -838,20 +838,20 @@ Then register the hook in `~/.claude/settings.json`, so that it applies to every
 
 ```
 "hooks": { "PreToolUse": [ {
-  "matcher": "Agent|Task|Workflow",
+  "matcher": "*",
   "hooks": [ { "type": "command", "timeout": 30,
     "command": "/usr/bin/python3 \"$HOME/.claude/usage-guard/usage-guard.py\" hook" } ]
 } ] }
 ```
 
-To let work in progress finish between 75% and 80%, put `[finish <ID>]` in the delegation instruction. To reopen after the ceiling, the stakeholder writes an end time to `~/.claude/usage-guard/allow-until`; agents never create this file.
+To let work in progress finish between 75% and 80%, put `[finish <ID>]` in the delegation instruction or message. To reopen after the ceiling, the stakeholder writes an end time to `~/.claude/usage-guard/allow-until`; agents never create this file.
 
 **Limits to know**
 
 - **Between two readings the percentage is an estimate.** The script reads the real figure at most every 10 minutes (every 2 minutes from 70%) and adds the tokens in this machine's logs in between. If the command is signed out or fails, it keeps estimating, and after 6 hours it warns; sign in again with `claude auth login`.
 - **The ceiling applies to each account.** After a switch, the script uses the new account's figure and reset time. The desktop app and the `claude` command can be signed in to different accounts; the script then cannot read the figure for the app's account and says so. An account it has no figure for is not blocked.
 - **The reading relies on how one tool stores its data**, which may change in a later version. Check `status` after updating the tool.
-- **The hook stops new agents, not running ones.** An old agent called back by message, and the main session's own work, also continue. Blocking from 75% leaves room for this.
+- **The main session is never stopped**, so that it can record deferred work and talk to you. Agents already at work continue between 75% and 80%. Blocking from 75% leaves room for both.
 - **If the script fails, it lets work through and says so.** A broken meter should not stop every project, but the warning must be dealt with.
 
 ## Put it into practice
@@ -2672,7 +2672,7 @@ stakeholder approves the order.
 - One branch/worktree per role when working in parallel.
 - Every build and heavy job (full suite, containers, simulators) runs through tools/build-once.sh, one at a time. Never call the build command directly.
 - The Engineer builds once at handoff (`build`); the Tester only reuses (`get`); the PM reuses after merging (`build`). If the wait times out, report it; never build outside the script (section 4.13).
-- Weekly use has a ceiling shared by all projects. When a new agent is blocked: record the item as Deferred in the backlog, bring running work to a safe stop with a short handoff, report it. Never work around the block and never create allow-until (section 4.14).
+- Weekly use has a ceiling shared by all projects. When handing out work is blocked: record the item as Deferred in the backlog, bring running work to a safe stop with a short handoff, report it. Never work around the block and never create allow-until (section 4.14).
 - Every change (code, spec, tests, docs) goes through a branch; only the PM merges. Tests written first live on the feature branch.
 - Main is always green; the PM runs the full suite after every merge.
 - Scope tests to the change while iterating; the full suite is a gate (Tester PASS, merge), not a loop (section 4.7).

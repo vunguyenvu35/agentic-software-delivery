@@ -10,16 +10,19 @@ Giữ hạn mức Weekly dưới trần, cho mọi dự án trên máy này.
 The real figure comes from `claude -p "/usage"` (no tokens), at most every 10 minutes. In between, and when that command
 fails, use is estimated from this machine's transcripts. Each account has its own figure, reset time and ceiling.
 The app and the claude command can be signed in to different accounts; the guard compares them and says so.
-The hook stops new agents, never running ones.
+From 75% no work is handed out, neither to a new agent nor by message to an old one, except to finish work in progress.
+From 80% nothing is handed out, and running agents get a few more calls to commit and write a handoff, then stop.
+The main session itself is never stopped.
 Only the user reopens after the ceiling: create the file "allow-until" with a local time, "YYYY-MM-DD HH:MM".
 """
-import collections, datetime as dt, fcntl, glob, json, os, shutil, subprocess, sys, time
+import collections, datetime as dt, fcntl, glob, json, os, re, shutil, subprocess, sys, time
 
 HOME = os.environ.get("USAGE_GUARD_HOME", os.path.expanduser("~/.claude/usage-guard"))
 LOGS = os.environ.get("USAGE_GUARD_LOGS", os.path.expanduser("~/.claude/projects"))
 CONFIG = os.environ.get("USAGE_GUARD_CONFIG", os.path.expanduser("~/.claude.json"))
 CLAUDE = os.environ.get("USAGE_GUARD_CLAUDE") or shutil.which("claude") or os.path.expanduser("~/.local/bin/claude")
 CEILING, SOFT = 80.0, 75.0      # percent of the weekly limit
+GRACE = 15                      # calls a running agent has left to wrap up once the ceiling is reached
 WEEK = 7 * 86400
 REFRESH, REFRESH_NEAR = 600, 120  # seconds between real readings; the second one from 70%
 P = lambda name: os.path.join(HOME, name)
@@ -39,6 +42,12 @@ def save(name, value):
 
 def append(name, value):
     with open(P(name), "a") as f: f.write(json.dumps(value, ensure_ascii=False) + "\n")
+
+
+def lines(name):
+    try:
+        with open(P(name)) as f: return f.readlines()
+    except OSError: return []
 
 
 def fmt(t): return dt.datetime.fromtimestamp(t).strftime("%Y-%m-%d %H:%M")
@@ -202,29 +211,74 @@ def allowed_by_user():
     except (OSError, ValueError): return False
 
 
+def level():
+    """The weekly percentage for a running agent's call: cheap, worked out at most once a minute."""
+    here = accounts()[0]; seen = load("level.json", {})
+    if seen.get("here") == here and time.time() - seen.get("at", 0) < 60: return seen["percent"], seen["end"]
+    e = estimate(); save("level.json", {"here": here, "at": time.time(), "percent": e["percent"], "end": e.get("end")})
+    return e["percent"], e.get("end")
+
+
+def deny(reason):
+    return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": reason}}
+
+
+def running(call):
+    """A call made by an agent that is already at work."""
+    if call.get("tool_name") == "SubagentHandback": return {}
+    pct, end = level()
+    if pct is None or pct < CEILING or allowed_by_user(): return {}
+    with open(P("stopping.lock"), "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        st = load("stopping.json", {}); st = st if st.get("end") == end else {"end": end, "calls": {}}
+        n = st["calls"].get(call["agent_id"], 0); st["calls"][call["agent_id"]] = n + 1; save("stopping.json", st)
+    if n == 0:
+        return deny("usage-guard: weekly use is about %.0f%%, the ceiling is reached. Stop the task now. You have %d more tool "
+                    "calls: commit your work on its branch, write a short handoff (done, remaining, next step), then report "
+                    "back. Do not work around this." % (pct, GRACE))
+    if n > GRACE: return deny("usage-guard: the ceiling is reached and your last calls are used up. Report back now with what is left.")
+    return {}
+
+
+def handout(call):
+    """Work given to an agent: (role, text, short name), or None for any other call."""
+    arg, tool = call.get("tool_input") or {}, call.get("tool_name")
+    if tool in ("Agent", "Task", "Workflow"):
+        return arg.get("subagent_type"), str(arg.get("prompt", "")), arg.get("description") or arg.get("name")
+    if tool != "SendMessage": return None
+    to = str(arg.get("to", ""))
+    if not (arg.get("recipient_kind") == "agent" or re.match(r"a[0-9a-f]{16}$", to)) or to == "main": return None
+    try:
+        with open("%s/subagents/agent-%s.meta.json" % (call["transcript_path"][:-6], to)) as f: role = json.load(f).get("agentType")
+    except (OSError, ValueError, KeyError): role = None
+    return role, str(arg.get("message", "")), arg.get("summary")
+
+
 def hook():
-    call = json.load(sys.stdin); arg = call.get("tool_input") or {}
-    e = estimate()
+    call = json.load(sys.stdin); work = handout(call)
+    if call.get("agent_id"):
+        stop = running(call)
+        if stop or not work: return stop
+    if not work: return {}
+    e = estimate(); role, text, name = work
     note = trouble(e)
     if e["percent"] is None: return {"systemMessage": "usage-guard: nothing is blocked: " + note}
     pct, until = e["percent"], fmt(e["end"])
-    finishing = "[finish " in str(arg.get("prompt", ""))
     entry = {"at": fmt(time.time()), "percent": round(pct, 1), "cwd": call.get("cwd"), "tool": call.get("tool_name"),
-             "role": arg.get("subagent_type"), "task": str(arg.get("description") or arg.get("name") or "")[:200]}
-    if pct >= SOFT and not allowed_by_user() and (pct >= CEILING or not finishing):
+             "role": role, "task": str(name or text)[:200]}
+    if pct >= SOFT and not allowed_by_user() and (pct >= CEILING or "[finish " not in text):
         append("deferred.jsonl", entry)
-        reason = ("usage-guard: weekly use is about %.0f%%, new agents are blocked until %s. Record this item in the "
-                  "backlog as deferred until the reset, bring running work to a safe stop with a short handoff, and "
-                  "tell the user. " % (pct, until))
+        reason = ("usage-guard: weekly use is about %.0f%%, no work is handed out until %s, neither to new agents nor by "
+                  "message to old ones. Record this item in the backlog as deferred until the reset, bring running work to "
+                  "a safe stop with a short handoff, and tell the user. " % (pct, until))
         reason += ("Only the user can reopen; do not work around this." if pct >= CEILING else
-                   "Only work already in progress may continue: put [finish <ID>] in the prompt.")
-        return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
-                                       "permissionDecisionReason": reason}}
+                   "Only work already in progress may continue: put [finish <ID>] in the prompt or message.")
+        return deny(reason)
     append("allowed.jsonl", entry)
     if (pct > e["pace"] or note) and time.time() - load("warned.json", 0) > 3600:
         save("warned.json", time.time())
-        return {"systemMessage": "usage-guard: weekly use is about %.0f%%, the even pace for now is %.0f%%. New agents "
-                                 "are blocked from %.0f%%.%s" % (pct, e["pace"], SOFT, " Note: " + note if note else "")}
+        return {"systemMessage": "usage-guard: weekly use is about %.0f%%, the even pace for now is %.0f%%. Handing out work "
+                                 "stops at %.0f%%.%s" % (pct, e["pace"], SOFT, " Note: " + note if note else "")}
     return {}
 
 
@@ -245,6 +299,7 @@ def status():
     left = max(0, CEILING - e["percent"]); days = (e["end"] - time.time()) / 86400
     print("Weekly about %.1f%% (even pace %.1f%%), resets %s" % (e["percent"], e["pace"], fmt(e["end"])))
     print("Left to the %.0f%% ceiling: %.1f%%, or %.1f%% a day" % (CEILING, left, left / max(days, 1)))
+    print("Work handed out today: %d, blocked: %d" % tuple(sum(fmt(time.time())[:10] in l[:30] for l in lines(f)) for f in ("allowed.jsonl", "deferred.jsonl")))
     print("Account %s, last figure %.1f%% (%s) at %s" % (str(e["here"])[:6], e["rec"]["percent"], e["rec"]["source"], fmt(e["rec"]["at"])))
     if allowed_by_user(): print("REOPENED by the user until", open(P("allow-until")).read().strip())
     total = sum(e["use"].values())

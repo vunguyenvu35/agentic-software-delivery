@@ -36,7 +36,12 @@ def age(seconds):       # pretend the last real reading is this old
 def call(prompt="do it", **env):
     edit("scan.json", lambda d: d.update(at=0))
     o = json.loads(run("hook", stdin=json.dumps({"tool_name": "Agent", "cwd": "/x", "tool_input": {"prompt": prompt, "description": "task", "subagent_type": "engineer"}}), **env).stdout)
-    return "deny" if o.get("hookSpecificOutput", {}).get("permissionDecision") == "deny" else "allow" + (" note" if "different accounts" in o.get("systemMessage", "") else "")
+    return verdict(o)
+def verdict(o): return "deny" if o.get("hookSpecificOutput", {}).get("permissionDecision") == "deny" else "allow" + (" note" if "different accounts" in o.get("systemMessage", "") else "")
+def tool(name, **more):  # any other tool call
+    edit("scan.json", lambda d: d.update(at=0)); edit("level.json", lambda d: d.update(at=0)); arg = more.pop("arg", {})
+    return verdict(json.loads(run("hook", stdin=json.dumps(dict({"tool_name": name, "cwd": "/x", "transcript_path": W + "/t.jsonl", "tool_input": arg}, **more))).stdout))
+def message(text="go on", to="a" + "0" * 16): return tool("SendMessage", arg={"to": to, "message": text})
 def calls(): return os.path.getsize(W + "/calls") if os.path.exists(W + "/calls") else 0
 def ok(name, want, got):
     global bad; print("ok  " if want == got else "FAIL", name, "" if want == got else (want, got)); bad += want != got
@@ -46,14 +51,22 @@ server(None); ok("Without any figure nothing is blocked", "allow", call())
 age(700); server(60.0); ok("Reads the real figure by itself: 60% passes", "allow", call())
 k = calls(); use(1400); use(1400, "m3"); ok("Estimates in between, a repeated line counts once: 74% passes", "allow", call())
 use(200); ok("76% blocks new work", "deny", call()); ok("No new reading within the interval", k, calls())
+ok("76% blocks work sent to an old agent", "deny", message()); ok("but not to finish work in progress", "allow", message("[finish E3-07] fix it"))
+ok("nor messages to other sessions", "allow", message(to="uds:/tmp/x.sock"))
+ok("nor an agent already at work", "allow", tool("Bash", agent_id="a1"))
 ok("76% lets work in progress finish", "allow", call("[finish E3-07] test it"))
 use(500); ok("81% blocks everything", "deny", call("[finish E3-07] test it"))
-ok("Blocked calls are listed", 2, len(run("deferred").stdout.splitlines()))
+ok("81% blocks messages to old agents too", "deny", message("[finish E3-07] fix it"))
+ok("A running agent is told to stop", "deny", tool("Bash", agent_id="a1"))
+ok("and has 15 calls to wrap up", {"allow"}, {tool("Bash", agent_id="a1") for _ in range(15)})
+ok("then it is stopped", "deny", tool("Edit", agent_id="a1")); ok("but can still report back", "allow", tool("SubagentHandback", agent_id="a1"))
+ok("The main session is not stopped", "allow", tool("Bash"))
+ok("Blocked calls are listed", 4, len(run("deferred").stdout.splitlines()))
 age(700); server(50.0); ok("The next real figure corrects the estimate", "allow", call())
 age(700); server(82.0); ok("A real 82% blocks", "deny", call())
 open(H + "/allow-until", "w").write("2000-01-01 00:00"); ok("An expired permission does not count", "deny", call())
 later = dt.datetime.now() + dt.timedelta(days=1); open(H + "/allow-until", "w").write(later.strftime("%Y-%m-%d %H:%M"))
-ok("The user can reopen", "allow", call()); os.remove(H + "/allow-until")
+ok("The user can reopen", "allow allow", call() + " " + tool("Bash", agent_id="a1")); os.remove(H + "/allow-until")
 
 login("B"); server(10.0, 5); ok("Another account has its own figure", "allow", call())
 ok("status shows that account's reset", True, (dt.datetime.now() + dt.timedelta(days=5)).strftime("%Y-%m-%d") in run("status").stdout)
