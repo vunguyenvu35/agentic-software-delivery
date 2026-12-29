@@ -87,6 +87,7 @@ book/
   audit2.py         Edition parity check
   sim/              Reasoned (not measured) token-impact estimate, see book/sim/README.md
 templates/          40 full document templates, one file each (vi/, en/)
+  en/agents/, vi/agents/  Two small-model agents: scribe, test-runner
   scripts/          build-once.sh: one build at a time, reused across roles
                     usage-guard.py: a weekly token ceiling for all projects
 slides/             Slide decks (PDF)

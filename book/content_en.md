@@ -641,6 +641,22 @@ The fast-lane flow:
 | 9 | Scope tests to the diff; run the full suite only at the Tester-PASS and merge gates (section 4.7) | Less test output for the agent to read, less CI time, same regression safety at the gates that matter |
 | 10 | Keep a fixed prompt order across calls — `process.md`, then `context.md`, then the files the instruction names, never reordered or prefixed with something that changes — so repeated reads hit the model's prompt cache | Cached tokens cost far less than fresh ones; a stable prefix is free to repeat |
 
+**Two agents on a small model: records and test reruns**
+
+Rule 6 has no effect while every agent definition leaves out the model: each role then runs on the main session's large model. Two kinds of work can move without touching any judgement:
+
+| Agent | Does | Keeps out of |
+|---|---|---|
+| `scribe` | Writes decided facts into the backlog, status lines and changelog; finds the row by ID and never reads the whole file | Level, priority, scope, wording of requirements, merging |
+| `test-runner` | Runs exactly the commands it is given, reports exit codes, counts and failures as printed | Choosing the scope, exploratory testing, the PASS verdict |
+
+- Ready-made definitions are in `templates/en/agents/`. Copy them into the agent-definition folder; the line `model:` sets the model.
+- The PM decides, then hands the exact text to the `scribe`. The Tester chooses the commands, hands them to the `test-runner`, then reads the failures and reaches the verdict. Accountability stays with the PM and the Tester.
+- Both stop and report when the given state does not match the file, an ID is missing, or the commit is a different one. The larger role then handles it.
+- **Give it one self-contained instruction.** Explaining the background costs more than the work saves.
+
+In a small trial, the small model made exactly the same backlog edit as the large one at about 1/30 of the cost, and stopped correctly on all six requests it should not carry out. That is one trial, not proof for every project. The saving is also limited: in the week measured in section 4.14, pure record-keeping and reruns were only about 5% of the cost. Most of it was in coding, new testing and design, so shorter contexts matter more.
+
 **The code map: know what exists without reading all the code**
 
 A new agent often rereads the whole source folder to find one function, or rewrites a function that already exists. `docs/02-architecture/code-map.md` lists the public part of each module:
@@ -2678,6 +2694,7 @@ stakeholder approves the order.
 - Scope tests to the change while iterating; the full suite is a gate (Tester PASS, merge), not a loop (section 4.7).
 - Second FAIL: escalate or split the item. Third FAIL: go back to the latest good/ tag on a new branch, then ask the stakeholder (section 4.5).
 - Check docs/02-architecture/code-map.md before writing a new function; when a module's public part changes, update the map in the same PR.
+- Decided records go to the `scribe` and chosen test commands to the `test-runner`, both on a small model; the PM and the Tester stay accountable (section 4.11).
 - Each agent reads only docs/00-overview/context.md and the files it is pointed to. Eligible level-0 items take the fast lane without calling more agents (section 4.11).
 - Never rewrite history that has been handed over; only <role> installs or changes environment tools.
 - Out-of-scope defects: log in the backlog, never fix silently.
@@ -2736,6 +2753,8 @@ defect report per defect. Conclude PASS only with 0 blocker/major defects.
 Must not: build the version under test; change source code; change expected values in tests; conclude PASS
 while cases remain unrun.
 ```
+
+Add a `model:` line to every definition; without it the agent runs on the main session's model. Two complete small-model examples, `scribe` and `test-runner`, are in `templates/en/agents/` (section 4.11).
 
 Do the same for the PM, BA, domain expert, TA, Engineer and Designer: replace the task, outputs, limits and tools according to the table in Chapter 2, and keep the opening sentence's two parts — the role's own professional discipline, and this project's business domain.
 

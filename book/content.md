@@ -638,6 +638,22 @@ Luồng đường nhanh:
 | 9 | Test theo đúng phạm vi thay đổi; chỉ chạy toàn bộ test ở cổng Tester PASS và cổng merge (mục 4.7) | Ít log test phải đọc hơn, CI nhanh hơn, vẫn giữ an toàn hồi quy ở đúng cổng |
 | 10 | Giữ thứ tự prompt cố định mỗi lần gọi — `process.md`, rồi `context.md`, rồi các file câu giao việc trỏ tới, không đảo thứ tự hay chèn gì phía trước làm đổi — để các lần đọc lại trúng cache của model | Token cache rẻ hơn nhiều so với token mới; phần đầu prompt cố định thì lặp lại không tốn thêm |
 
+**Hai agent dùng model nhỏ: ghi chép và chạy lại test**
+
+Quy tắc 6 không có tác dụng khi các định nghĩa agent bỏ trống model: lúc đó vai nào cũng chạy bằng model lớn của phiên chính. Có hai loại việc chuyển được mà không đụng tới phần phán đoán:
+
+| Agent | Làm gì | Không làm |
+|---|---|---|
+| `scribe` | Ghi điều đã quyết vào backlog, dòng tiến độ, changelog; tìm dòng theo ID, không đọc cả file | Mức, ưu tiên, phạm vi, cách viết yêu cầu, merge |
+| `test-runner` | Chạy đúng các lệnh được giao, báo mã thoát, số ca và lỗi đúng như lệnh in ra | Chọn phạm vi, kiểm thử khám phá, kết luận PASS |
+
+- Định nghĩa dùng ngay có trong `templates/vi/agents/`. Chép vào thư mục định nghĩa agent; dòng `model:` quyết định model.
+- PM quyết rồi giao đúng câu chữ cho `scribe`. Tester chọn lệnh, giao cho `test-runner`, rồi tự đọc các lỗi và kết luận. Trách nhiệm vẫn thuộc PM và Tester.
+- Cả hai dừng và báo lại khi trạng thái được giao không khớp với file, không thấy ID, hoặc commit khác. Khi đó vai lớn hơn xử lý.
+- **Giao bằng một câu trọn vẹn.** Giải thích bối cảnh dài dòng tốn hơn phần tiết kiệm được.
+
+Trong một lần thử nhỏ, model nhỏ sửa backlog giống hệt model lớn với chi phí khoảng 1/30, và dừng đúng ở cả sáu yêu cầu mà nó không được làm. Đây là một lần thử, chưa phải bằng chứng cho mọi dự án. Phần tiết kiệm cũng có hạn: trong tuần đo ở mục 4.14, ghi chép thuần túy và chạy lại test chỉ chiếm khoảng 5% chi phí. Phần lớn nằm ở viết mã, kiểm mới và thiết kế, nên rút ngắn ngữ cảnh quan trọng hơn.
+
 **Danh mục mã: biết cái gì đã có mà không phải đọc hết mã**
 
 Agent mới thường đọc lại cả thư mục mã để tìm một hàm, hoặc viết lại hàm đã có. `docs/02-architecture/code-map.md` liệt kê phần công khai của từng module:
@@ -2670,6 +2686,7 @@ duyệt thứ tự.
 - Khi đang làm chỉ chạy test theo đúng phạm vi thay đổi; toàn bộ test là một cổng (Tester PASS, merge), không phải vòng lặp (mục 4.7).
 - FAIL lần hai: nâng mức hoặc tách việc. FAIL lần ba: quay về tag good/ gần nhất bằng nhánh mới, rồi hỏi stakeholder (mục 4.5).
 - Tra docs/02-architecture/code-map.md trước khi viết hàm mới; đổi phần công khai của module thì cập nhật danh mục trong cùng PR.
+- Việc ghi chép đã chốt giao cho `scribe`, lệnh test đã chọn giao cho `test-runner`, cả hai dùng model nhỏ; PM và Tester vẫn chịu trách nhiệm (mục 4.11).
 - Mỗi agent chỉ đọc docs/00-overview/context.md và đúng các file được trỏ tới. Việc mức 0 đủ điều kiện thì đi đường nhanh, không gọi thêm agent (mục 4.11).
 - Không viết lại lịch sử git đã bàn giao; chỉ <vai> được cài/đổi công cụ môi trường.
 - Lỗi ngoài phạm vi: ghi backlog, không sửa lén.
@@ -2727,6 +2744,8 @@ báo cáo lỗi cho mỗi lỗi. Kết luận PASS chỉ khi 0 lỗi blocker/maj
 Không được: tự build bản để kiểm; sửa mã nguồn; sửa giá trị kỳ vọng trong test; kết luận PASS
 khi còn ca chưa chạy.
 ```
+
+Thêm dòng `model:` vào mọi định nghĩa; thiếu dòng này thì agent chạy bằng model của phiên chính. Hai ví dụ đầy đủ dùng model nhỏ, `scribe` và `test-runner`, nằm trong `templates/vi/agents/` (mục 4.11).
 
 Làm tương tự cho PM, BA, chuyên gia miền, TA, Engineer, Designer: thay phần nhiệm vụ, đầu ra, giới hạn và công cụ theo bảng ở Chương 2, và giữ nguyên hai vế của câu mở đầu — chuyên môn nghề của vai, và nghiệp vụ của chính dự án này.
 
