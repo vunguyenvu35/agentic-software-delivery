@@ -42,6 +42,10 @@ for d in main eng tst; do role "$d" "$W/$d" build >"$W/out.$d" & done; wait
 ok "Three simultaneous requests, one build" 1 "$(( $(builds) - before ))"
 ok "The other two reuse it" 2 "$(cat "$W"/out.* | grep -c '^REUSED')"
 
+# a reader that stops early must not trigger a second build
+before=$(builds); (cd "$W/main" && "$BO" build 2>/dev/null | head -1 >/dev/null; "$BO" get 2>"$W/pipe" | true)
+ok "A closed pipe is not a missing build" "0 0" "$(( $(builds) - before )) $(grep -c 'no stored' "$W/pipe")"
+
 # heavy commands never overlap, also from another repo
 mkdir "$W/other"; : >"$W/log"
 for i in 1 2 3 4; do role "r$i" "$W/other" run bash -c "echo start >>$W/log; sleep 0.4; echo end >>$W/log" & done; wait
@@ -53,8 +57,11 @@ BUILD_WAIT=2 role x "$W/other" run "$BO" run true; ok "A nested call does not lo
 # lock timeout, then a killed holder
 (cd "$W/other" && BUILD_ROLE=dead exec "$BO" run sleep 5) 2>/dev/null & pid=$!; sleep 0.7
 BUILD_WAIT=1 role x "$W/other" run true; ok "Waiting stops at BUILD_WAIT" 75 $?
+BUILD_WAIT=0 role x "$W/other" run true; ok "BUILD_WAIT=0 does not wait" 75 $?
 kill -9 $pid; wait $pid 2>/dev/null
-BUILD_WAIT=2 role x "$W/other" run true; ok "A killed holder leaves no stale lock" 0 $?
+BUILD_WAIT=1 role x "$W/other" run true; ok "A killed script keeps the lock while its command still runs" 75 $?
+msg=$(cd "$W/other" && BUILD_WAIT=0 "$BO" run true 2>&1); case "$msg" in *"Holder: dead"*) r=yes ;; *) r=no ;; esac; ok "Its holder is still named" yes $r
+BUILD_WAIT=9 role x "$W/other" run true; ok "The lock is free once that command ends" 0 $?
 
 # a background daemon must not keep the lock
 role x "$W/other" run bash -c 'sleep 20 >/dev/null 2>&1 & echo $! >'"$W/daemon"
@@ -63,6 +70,20 @@ kill "$(cat "$W/daemon")" 2>/dev/null
 
 cd "$W/main"; for t in "$W"/home/*/*/build.tar; do echo junk >>"$t"; done
 role pm "$W/main" get >/dev/null; ok "A corrupted build is refused" 6 $?
+printf 'data/\nlink\n' >>.gitignore; git add -A; git commit -qm ignore
+conf() { sed "s#^BUILD_OUT=.*#BUILD_OUT=\"$1\"#" build-once.conf >c && mv c build-once.conf; git commit -qam "out $1"; }
+mkdir data; echo keep >data/x; conf data
+role pm "$W/main" build >/dev/null; ok "An output this script did not make is refused" 5 $?
+ok "Its files are still there" keep "$(cat data/x)"
+ln -s data link; conf link/sub
+role pm "$W/main" build >/dev/null; ok "BUILD_OUT through a symlink is refused" 5 $?
+conf dist
+sed 's#^BUILD_IGNORE=.*#BUILD_IGNORE="^docs/|^[^/]*\\.md$"#' build-once.conf >c && mv c build-once.conf; echo a >N.md; echo a >Nxmd; git add -A; git commit -qm n
+k1=$(role pm "$W/main" status | head -1); echo b >N.md; git commit -qam n2; k2=$(role pm "$W/main" status | head -1)
+echo b >Nxmd; git commit -qam n3; k3=$(role pm "$W/main" status | head -1)
+ok "Backslashes work in BUILD_IGNORE" "same different" "$([ "$k1" = "$k2" ] && echo same) $([ "$k2" != "$k3" ] && echo different)"
+sed 's#^BUILD_TOOLCHAIN=.*#BUILD_TOOLCHAIN="exit 3"#' build-once.conf >c && mv c build-once.conf; git commit -qam tool
+msg=$("$BO" status 2>&1); case "$msg" in *"BUILD_TOOLCHAIN failed"*) r=yes ;; *) r=no ;; esac; ok "A failing BUILD_TOOLCHAIN says so" yes $r
 sed -i.bak 's/^BUILD_OUT=.*/BUILD_OUT="docs"/' build-once.conf; rm -f build-once.conf.bak
 role pm "$W/main" build >/dev/null; ok "BUILD_OUT with tracked files is refused" 5 $?
 ok "Tracked files are still there" d "$(cat docs/a.md)"

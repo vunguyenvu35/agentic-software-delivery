@@ -318,6 +318,31 @@ def fig_build(L):
     s.text(380, 316, T("Mã không đổi thì khóa không đổi: ba vai, một lần build.", "Same source, same key: three roles, one build.")[L], 11.5, 400, INK, "middle", italic=True)
     return s
 
+def fig_usage(L):
+    s = S(760, 330)
+    x0, w = 40, 680; at = lambda p: x0 + w * p / 100
+    s.text(x0, 28, T("Mức dùng hạn mức tuần, cộng mọi dự án", "Weekly limit used, all projects together")[L], 12.5, 700, INK)
+    zones = [(0, 75, GREEN_L, GREEN, T(["Agent mới được chạy", "Vượt nhịp đều (11% mỗi ngày) thì cảnh báo"], ["New agents may run", "A warning when ahead of the even pace (11% a day)"])),
+             (75, 80, ORANGE_L, ORANGE, None), (80, 100, "#FBE3E4", RED, T(["Chặn tất cả", "20% dự phòng"], ["All blocked", "20% reserve"]))]
+    for a, b, f, c, lab in zones:
+        s.rect(at(a), 42, at(b) - at(a), 56, f, c, 1.4, rx=3)
+        if lab: s.lines((at(a) + at(b)) / 2, 66, lab[L], 11.5, 18, "middle", INK, first_bold=True, first_color=c)
+    for p, c in ((75, ORANGE), (80, RED)): s.text(at(p) + (-4 if p == 75 else 4), 114, f"{p}%", 12, 700, c, "end" if p == 75 else "start")
+    s.arrow(at(77.5), 130, at(77.5), 101, ORANGE)
+    s.text(at(77.5), 146, T("chỉ làm nốt việc đang dở", "only finish running work")[L], 11, 700, ORANGE, "middle")
+    cols = [(T(["Việc bị chặn", "ghi trạng thái Hoãn", "trong backlog"], ["Blocked work", "becomes Deferred", "in the backlog"]), ORANGE, ORANGE_L),
+            (T(["Hạn mức đặt lại", "Cost Controller gom", "thành một kế hoạch tuần"], ["The limit resets", "Cost Controller drafts", "one weekly plan"]), BLUE, BLUE_L),
+            (T(["Stakeholder duyệt", "thứ tự giữa", "các dự án"], ["Stakeholder approves", "the order across", "projects"]), BLUE, BLUE_L),
+            (T(["Việc mở dần", "theo ngân sách ngày,", "không thả cùng lúc"], ["Work starts gradually", "within the daily budget,", "never all at once"]), GREEN, GREEN_L)]
+    bw, gap, y = 152, 24, 178
+    for i, (lab, c, f) in enumerate(cols):
+        x = x0 + i * (bw + gap)
+        s.box(x, y, bw, 86, lab[L], f, c, 11.5, 1.5, first_color=c, lh=18)
+        s.num(x, y, i + 1, c)
+        if i < 3: s.arrow(x + bw, y + 43, x + bw + gap - 2, y + 43)
+    s.text(380, 300, T("Máy đo và chặn, không tốn token. Vai Cost Controller chỉ vào khi cần phán đoán.", "A script measures and blocks at no token cost. The Cost Controller only steps in for judgement.")[L], 11.5, 400, INK, "middle", italic=True)
+    return s
+
 # ---------------------------------------------------------------- F9 results chart
 def fig_results(L):
     s = S(760, 300)
@@ -344,7 +369,7 @@ def fig_results(L):
     return s
 
 FIGS = {"team": fig_team, "docs": fig_docs, "branch": fig_branch, "route": fig_route, "fast": fig_fast,
-        "deleg": fig_deleg, "decide": fig_decide, "swim": fig_swim, "results": fig_results, "build": fig_build}
+        "deleg": fig_deleg, "decide": fig_decide, "swim": fig_swim, "results": fig_results, "build": fig_build, "usage": fig_usage}
 
 if __name__ == "__main__":
     base = os.path.dirname(os.path.abspath(__file__))

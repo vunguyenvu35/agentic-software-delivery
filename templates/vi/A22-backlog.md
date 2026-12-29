@@ -47,7 +47,7 @@ Lỗi thường gặp: (1) ô "Tiêu chí chấp nhận" ghi "chạy tốt"; (2)
 | Cỡ | Ước lượng | S ≤ 0,5 ngày / M ≤ 2 ngày / L ≤ 5 ngày; lớn hơn thì tách |
 | Tiêu chí chấp nhận | Điều kiện xong, kiểm được | đo được; trỏ TC- hoặc lệnh |
 | Phụ thuộc | Việc phải xong trước | ID việc, `CD-NNN`, `ADR-NNN`; task code phụ thuộc task test |
-| Trạng thái | Vòng đời mục 3.2 | Mới / Đã phân loại / Sẵn sàng / Được chọn / Đang làm / Chờ kiểm thử / Xong; phụ: Bị chặn (kèm lý do), Hủy (kèm lý do), Đã tách (kèm ID việc con) |
+| Trạng thái | Vòng đời mục 3.2 | Mới / Đã phân loại / Sẵn sàng / Được chọn / Đang làm / Chờ kiểm thử / Xong; phụ: Bị chặn (kèm lý do), Hủy (kèm lý do), Đã tách (kèm ID việc con), Hoãn (kèm ngày đặt lại hạn mức tuần, mục 4.14) |
 | Token | Số token đã dùng (mục 4.11) | số, lấy từ báo cáo chi phí công cụ; tùy chọn |
 
 ## 4. Kiểm phủ yêu cầu

@@ -255,7 +255,7 @@ Không phải yêu cầu nào cũng đi cùng một đường. PM (hoặc BA) ph
 
 ### Vòng đời một việc trong backlog
 
-**Mới** → **Đã phân loại** (có loại, REQ, người yêu cầu) → **Sẵn sàng** (đạt Definition of Ready, mục 7.4) → **Được chọn** (theo quy tắc của mô hình) → **Đang làm** → **Chờ kiểm thử** → **Xong**. Trạng thái phụ: **Bị chặn** (ghi lý do, thường là một CD-xx), **Hủy** (ghi lý do, không xóa), **Đã tách** (ghi ID các việc con, mục 4.5).
+**Mới** → **Đã phân loại** (có loại, REQ, người yêu cầu) → **Sẵn sàng** (đạt Definition of Ready, mục 7.4) → **Được chọn** (theo quy tắc của mô hình) → **Đang làm** → **Chờ kiểm thử** → **Xong**. Trạng thái phụ: **Bị chặn** (ghi lý do, thường là một CD-xx), **Hủy** (ghi lý do, không xóa), **Đã tách** (ghi ID các việc con, mục 4.5), **Hoãn** (ghi ngày đặt lại hạn mức, mục 4.14).
 
 Quy tắc cứng: **agent không bắt đầu làm một việc chưa ở trạng thái "Được chọn"**, dù việc đó trông nhỏ hay gấp. Việc gấp thật thì đi luồng nhanh hoặc quy trình sự cố, có người quyết.
 
@@ -663,6 +663,7 @@ Việc: đặt lại mật khẩu bằng token dùng một lần   Yêu cầu: R
 - Sau khoảng 10 việc ở mỗi mức, thay số tạm thời bằng số đo thật: lấy trung vị làm mốc, đặt ngân sách bằng khoảng 2 lần trung vị.
 - Việc vượt ngân sách thì dừng và báo PM, như gặp điều kiện nâng mức — **Engineer tự kiểm điều này trước khi viết báo cáo bàn giao**, không phải sau, để chặn một vòng sửa lỗi chạy mãi trước khi nó tới tay Tester. Nguyên nhân thường là yêu cầu mơ hồ hoặc phân mức sai.
 - Ở retro, xem token trung bình theo mức và tỉ lệ việc đi đường nhanh. Đường nhanh có lỗi lọt thì siết lại; vài tuần không có lỗi lọt thì có thể nới danh sách cho phép.
+- Các ngân sách này dành cho từng việc. Trần cho cả tài khoản, mọi dự án dùng chung, nằm ở mục 4.14.
 
 ## 4.12 Chấm điểm để chọn cách làm (tham khảo)
 
@@ -751,7 +752,10 @@ tools/build-once.sh status        # khóa build, ai đã build, ai đang giữ k
 ```
 
 - **Chờ không tốn token.** Agent gọi lệnh rồi đợi; script in ra ai đang giữ khóa. Quá thời gian chờ (mặc định 30 phút) thì báo lỗi, và agent báo lại chứ không build ngoài script. Nếu công cụ agent giới hạn thời gian một lệnh, hãy chạy lệnh này ở chế độ nền.
-- **Agent chết giữa chừng không để lại khóa treo**: hệ điều hành tự nhả khóa khi tiến trình kết thúc.
+- **Agent chết giữa chừng không để lại khóa treo**: khóa được nhả khi lệnh nặng mà nó đã gọi kết thúc, không sớm hơn, nên hai việc nặng không bao giờ chồng nhau.
+- **Script chỉ xóa đầu ra do chính nó tạo.** Thư mục đầu ra đã có sẵn thì bị từ chối; hãy kiểm tra rồi dời nó đi một lần. Không trỏ `BUILD_OUT` vào `node_modules`, `.venv` hay dữ liệu.
+- **Thư viện nằm ngoài git phải được tính vào khóa.** Ví dụ thêm mã kiểm của `node_modules/.package-lock.json` vào `BUILD_TOOLCHAIN`; nếu không, thư viện đã đổi mà vẫn khớp bản build cũ.
+- **Ngôn ngữ build tăng dần tốt** (Rust, Go) có thể không lợi mấy khi chuyển đầu ra lớn qua lại. Khi đó chỉ dùng khóa (`run`) và dùng chung bộ nhớ đệm của trình biên dịch.
 - **Mã chưa commit thì không được cất vào kho**, vì không ai kiểm được bản đó ứng với mã nào.
 - **Cần kiểu build khác** (debug, đo độ phủ) thì đặt `BUILD_PROFILE`; mỗi kiểu có khóa riêng và vẫn xếp hàng.
 
@@ -761,6 +765,87 @@ tools/build-once.sh status        # khóa build, ai đã build, ai đang giữ k
 - Khóa có hiệu lực trên một máy, với cùng một tài khoản người dùng. CI chạy ở máy khác không bị ảnh hưởng; runner CI đặt trên chính máy này thì cũng phải gọi qua script.
 - Dùng chung bản build không làm mất tính độc lập của Tester: Tester vẫn tự chạy test và tự kết luận. Việc build được từ máy sạch do CI kiểm.
 - Bản phát hành lấy từ CI, không lấy từ kho trên máy cá nhân (mục 19.2).
+
+## 4.14 Trần hằng tuần cho cả tài khoản
+
+Ngân sách ở mục 4.11 chặn một việc chạy quá đà. Nó không chặn được nhiều việc, mỗi việc đều trong ngân sách, cùng nhau dùng hết hạn mức tuần: hạn mức thuộc về tài khoản và mọi dự án dùng chung. Mục này thêm một **trần bằng 80% hạn mức tuần** cho tất cả dự án. 20% còn lại là dự phòng cho sự cố và cho việc của chính bạn.
+
+> Cơ chế dưới đây được dựng sau một tuần đo trên một máy có hai dự án chạy song song: 60% hạn mức tuần đã hết sau 37 giờ. Phần chặn đã thử thật; chưa có số đo của trọn một tuần chạy dưới trần. Các ngưỡng chỉ là điểm khởi đầu.
+
+**Token của tuần đó đi đâu**
+
+| Nguyên nhân | Phần chi phí | Cách giảm |
+|---|---|---|
+| Gần như mọi việc dùng model lớn nhất | Gần 100% | Dùng model nhỏ để ghi chép, chạy lại test, cập nhật backlog (mục 4.11, quy tắc 6) |
+| Ngữ cảnh lớn bị ghi lại vào bộ nhớ đệm, có thể do gọi lại agent cũ sau khi nghỉ | Khoảng 30% | Mở agent mới và cho đọc báo cáo bàn giao |
+| Ngữ cảnh vượt 100 nghìn token, bị đọc lại ở mỗi lượt gọi | Khoảng 18% | Tách việc; kết thúc agent khi đã viết xong bàn giao |
+
+Các phần này chồng lên nhau nên không cộng lại được.
+
+**Ba lớp kiểm soát**
+
+1. **Đồng hồ đo không tốn token.** Một script cộng token của mọi dự án từ nhật ký trên máy, chia theo dự án, vai và model.
+2. **Chốt chặn tự động.** Trước mỗi lần mở agent mới, một hook so mức dùng với trần. Chỉ ghi quy tắc thì không đủ: agent đang bận việc của mình không nhìn thấy tổng của cả tài khoản.
+3. **Vai Cost Controller (kiểm soát chi phí).** Vai này đọc số của đồng hồ, chia ngân sách và đề xuất hoãn việc nào. Nó chạy ngắn, mỗi ngày một lần hoặc khi vượt nhịp, bằng model nhỏ. Một agent canh liên tục thì chính nó cũng đốt token.
+
+![Hình 4.7. Trần hằng tuần: ở mỗi mức được chạy gì, và việc hoãn đi đâu](img/vi/usage.png)
+
+**Mỗi mức thì làm gì**
+
+| Mức dùng trong tuần | Agent mới | Đội làm gì |
+|---|---|---|
+| Trong nhịp đều | Cho phép | Làm việc bình thường |
+| Vượt nhịp đều | Cho phép, kèm cảnh báo | Chỉ làm việc ưu tiên, mỗi lúc một dự án |
+| Từ 75% | Chặn, trừ để kết thúc việc đang dở | Đưa việc đang chạy về điểm dừng an toàn |
+| Từ 80% | Chặn tất cả | Chỉ stakeholder mở lại được, có thời hạn |
+
+Nhịp đều là trần chia đều cho cả tuần: 80% trong 7 ngày là khoảng 11% mỗi ngày.
+
+**Việc đi đâu khi chạm trần**
+
+| Việc | Cách xử lý |
+|---|---|
+| Chưa bắt đầu | Chuyển trạng thái **Hoãn** trong backlog, kèm ngày đặt lại hạn mức, mức ưu tiên và token ước tính |
+| Đang làm dở | Dừng ở điểm an toàn: commit trên nhánh, viết bàn giao ngắn (đã làm, còn lại, bước kế tiếp) |
+| Đã code, chờ kiểm | Kiểm nốt trước khi chạm trần nếu được; nhánh để nhiều ngày sẽ lệch với nhánh chính |
+| Gấp (sự cố, mất dữ liệu) | Dùng phần dự phòng, chỉ khi stakeholder duyệt |
+
+Hook ghi lại mọi lần chặn. PM đối chiếu danh sách đó với backlog để không sót việc.
+
+**Sau khi hạn mức được đặt lại**
+
+1. Cost Controller gom việc hoãn của mọi dự án thành **một kế hoạch tuần**: mức ưu tiên, token ước tính và phần của từng dự án.
+2. Stakeholder duyệt thứ tự. Ưu tiên giữa các dự án là quyết định của stakeholder, nên việc không tự chạy lại.
+3. Việc được mở dần theo ngân sách ngày. Thả tất cả cùng lúc chỉ làm trần lại bị chạm ngay đầu tuần.
+4. Việc bị hoãn hai tuần liên tiếp thì đưa lại stakeholder: tách nhỏ, giảm phạm vi hoặc hủy.
+
+**Script dùng ngay**
+
+`templates/scripts/usage-guard.py` gồm đồng hồ đo và hook cho Claude Code. Với công cụ khác, giữ nguyên ba lớp và thay phần đọc nhật ký và phần chặn. Chép script vào `~/.claude/usage-guard/` rồi nhập số thật trong app một lần:
+
+```
+usage-guard.py calibrate 60 --resets "2027-01-03 19:00"   # số và giờ đặt lại hiện trong app
+usage-guard.py status        # ước tính, nhịp, chia theo dự án, vai và model
+usage-guard.py deferred      # các lần gọi đã bị chặn
+```
+
+Sau đó khai báo hook trong `~/.claude/settings.json` để áp dụng cho mọi dự án:
+
+```
+"hooks": { "PreToolUse": [ {
+  "matcher": "Agent|Task|Workflow",
+  "hooks": [ { "type": "command", "timeout": 30,
+    "command": "/usr/bin/python3 \"$HOME/.claude/usage-guard/usage-guard.py\" hook" } ]
+} ] }
+```
+
+Để việc đang dở được làm nốt trong khoảng 75% đến 80%, ghi `[finish <ID>]` vào câu giao việc. Để mở lại sau khi chạm trần, stakeholder ghi giờ hết hạn vào `~/.claude/usage-guard/allow-until`; agent không bao giờ tự tạo file này.
+
+**Giới hạn cần biết**
+
+- **Số phần trăm là ước tính.** Chúng tôi chưa tìm thấy cách nào có trong tài liệu để hook đọc số hằng tuần, nên script quy đổi số token theo lần nhập gần nhất. Nên chỉnh khoảng mỗi ngày một lần. Phần dùng trên máy khác hoặc trong app chat chỉ hiện ra lúc đó.
+- **Hook chặn agent mới, không dừng agent đang chạy.** Agent cũ được gọi lại bằng tin nhắn và việc phiên chính tự làm cũng vẫn chạy tiếp. Chặn từ 75% là để chừa chỗ cho phần này.
+- **Script lỗi thì cho qua và báo ra.** Đồng hồ hỏng không nên làm dừng mọi dự án, nhưng phải xử lý cảnh báo đó.
 
 ## Triển khai
 
@@ -782,6 +867,7 @@ tools/build-once.sh status        # khóa build, ai đã build, ai đang giữ k
 - [ ] Có `docs/00-overview/context.md`, script điều kiện đường nhanh trong CI, và cột Token trong backlog (mục 4.11).
 - [ ] Đã chọn cách chấm độ phức tạp của dự án (bảng ở mục 4.12 hoặc thang riêng) và ghi vào `docs/00-overview/process.md`.
 - [ ] Mọi vai build qua `build-once.sh`; Tester và PM dùng lại bản build của Engineer (mục 4.13).
+- [ ] Mức dùng hằng tuần có trần cho mọi dự án, có hook thực thi và có chỗ giữ việc bị hoãn (mục 4.14).
 
 ## Lỗi thường gặp
 
@@ -792,6 +878,7 @@ tools/build-once.sh status        # khóa build, ai đã build, ai đang giữ k
 | Phiên chính tự code "cho nhanh" | Không có quy tắc điều phối | Ghi quy tắc vào file chỉ dẫn gốc; nhắc lại khi giao việc |
 | Hai agent ghi đè lên nhau | Chạy song song trên cùng nhánh | Mỗi vai một worktree |
 | Máy treo khi nhiều vai cùng làm | Mỗi vai tự build cùng một mã | Khóa build và bản build dùng chung (mục 4.13) |
+| Hết hạn mức tuần ngay từ đầu tuần | Việc nào cũng trong ngân sách, nhưng không ai nhìn tổng của tài khoản | Trần hằng tuần có chốt chặn tự động (mục 4.14) |
 | Sửa một dòng mà mất nửa ngày làm tài liệu, rồi mọi người lách quy trình | Một quy trình cho mọi cỡ việc | Gán mức 0/1/2 khi tiếp nhận (mục 4.8) |
 | Agent làm lệch ý hoặc tự mở rộng phạm vi | Câu giao việc thiếu giới hạn, tiêu chí xong hoặc điều kiện dừng | Viết đủ bảy phần (mục 4.10) |
 
@@ -1433,6 +1520,7 @@ Agent phát hiện lỗi không thuộc task đang làm: ghi vào backlog, khôn
 - PM viết báo cáo tiến độ (xong / đang làm / bị chặn / rủi ro mới / tiến độ so với kế hoạch / chất lượng / việc tuần sau).
 - Rà sổ rủi ro.
 - Stakeholder xử lý danh sách `CD-xx` đến hạn.
+- Sau khi hạn mức tuần được đặt lại, Cost Controller soạn một kế hoạch chung cho việc hoãn của mọi dự án; stakeholder duyệt thứ tự (mục 4.14).
 
 ## 12.3 Mỗi milestone
 
@@ -1469,6 +1557,7 @@ Agent phát hiện lỗi không thuộc task đang làm: ghi vào backlog, khôn
 | 15 | Stakeholder phải trả lời câu hỏi kỹ thuật, duyệt "theo đề xuất" | Không tách câu hỏi nghiệp vụ và kỹ thuật; khuyến nghị không có căn cứ | Chỉ hỏi stakeholder việc nghiệp vụ; khuyến nghị phải có căn cứ (mục 8.7) |
 | 16 | Việc nhỏ tốn token như một tính năng | Gọi nhiều agent cho một việc; mỗi agent đọc lại toàn bộ tài liệu | Đường nhanh, gói ngữ cảnh tối thiểu và ngân sách token (mục 4.11) |
 | 17 | Máy quá tải khi Engineer, Tester, PM cùng làm | Mỗi vai tự build lại cùng một mã, cùng lúc | Khóa build cho cả máy; Tester và PM dùng lại bản build của Engineer (mục 4.13) |
+| 18 | Hết hạn mức tuần giữa chừng, việc dừng dở dang | Các dự án dùng chung một hạn mức nhưng lập kế hoạch riêng | Trần 80% có hook, việc hoãn nằm trong backlog, một kế hoạch tuần chung (mục 4.14) |
 
 # PHẦN IV. MỞ RỘNG CHO SAAS VÀ HỆ THỐNG LỚN
 
@@ -1487,6 +1576,7 @@ Phần I–III đủ cho một sản phẩm do một người hoặc nhóm nhỏ
 | SRE / DevOps | Hạ tầng dưới dạng mã, CI/CD, giám sát, cảnh báo, runbook, kế hoạch dung lượng | Pipeline, dashboard, cảnh báo, runbook, SLO | Thao tác production ngoài quy trình thay đổi |
 | Data / DBA | Thiết kế schema, migration, chỉ mục, sao lưu, hiệu năng truy vấn | Migration plan, review DDL, kế hoạch sao lưu | Chạy migration production không qua cổng |
 | Tech Writer (tùy chọn) | Tài liệu cho người dùng, API reference, ghi chú phát hành | Docs công khai, changelog | Mô tả tính năng chưa phát hành |
+| Cost Controller (kiểm soát chi phí) | Theo dõi token của mọi dự án, chia ngân sách tuần, đề xuất hoãn việc nào (mục 4.14) | Kế hoạch sử dụng tuần, danh sách việc hoãn | Tự xếp ưu tiên giữa các dự án hoặc nâng trần thay stakeholder; dừng việc đang chạy |
 
 ## 14.2 Chèn vào quy trình bảy bước
 
@@ -1494,6 +1584,7 @@ Phần I–III đủ cho một sản phẩm do một người hoặc nhóm nhỏ
 - **Reviewer** đứng ở bước 3.5: Engineer bàn giao → Reviewer rà → nếu "chặn" thì về Engineer; nếu đạt thì sang Tester. Reviewer và Engineer phải là hai agent khác nhau, không chia sẻ ngữ cảnh.
 - **Data/DBA** duyệt mọi migration trước bước 3; migration production là một cổng riêng (Chương 17).
 - **SRE** tham gia bước 2 cho thay đổi hạ tầng, và ở bước 5 với kế hoạch triển khai và rollback.
+- **Cost Controller** đứng ngoài bảy bước: phục vụ mọi dự án, chạy mỗi ngày một lần hoặc khi vượt nhịp, và không chặn một việc vì nội dung của nó.
 
 ## 14.3 Nhiều người cùng một đội agent
 
@@ -1713,7 +1804,7 @@ Trang web, issue, email, tài liệu của bên thứ ba có thể chứa câu c
 
 ## 20.4 Chi phí
 
-Theo dõi chi phí agent theo task hoặc theo milestone như một NFR của quy trình. Việc lặp lại nhiều lần (chạy test, quét tài liệu) nên thành script; agent chỉ đọc kết quả.
+Theo dõi chi phí agent theo task hoặc theo milestone như một NFR của quy trình, và giữ cả tài khoản dưới trần hằng tuần (mục 4.14). Việc lặp lại nhiều lần (chạy test, quét tài liệu) nên thành script; agent chỉ đọc kết quả.
 
 ## 20.5 Kiểm định đầu ra của agent
 
@@ -1746,6 +1837,7 @@ Theo dõi chi phí agent theo task hoặc theo milestone như một NFR của qu
 - Tỉ lệ task bị trả về ở cổng BA (cao → CR chưa rõ).
 - Số "spec gap" phát hiện ở bước Engineer.
 - Lỗi lọt qua Tester, phát hiện ở production.
+- Mức dùng tuần so với nhịp đều, và tỉ lệ việc bị hoãn vì chạm trần (cao → chọn quá nhiều việc, hoặc dùng model lớn hơn mức cần).
 
 ## 21.3 Rà soát định kỳ
 
@@ -1778,6 +1870,7 @@ Bảng này là sổ đăng ký chính thức của mọi tài liệu có mẫu.
 | ADR | A.8 | TA, Engineer | Stakeholder | `02-architecture/adr/ADR-NNN.md` | Tùy chọn: phương án được chọn |
 | Hợp đồng giao diện (ICD) | A.9 | TA | PM | `02-architecture/icd-<tên>.md` | Sơ đồ trình tự luồng gọi |
 | Danh mục mã | Khung ở mục 4.11 | Engineer (sinh bằng script) | TA | `02-architecture/code-map.md` | – |
+| Kế hoạch sử dụng tuần | Bảng ở B.16 | Cost Controller | Stakeholder | `04-planning/reports/AAAA-MM-DD-usage-plan.md` ở dự án chủ trì | – |
 | Mô hình dữ liệu | A.35 | Data/DBA | PM (Security duyệt dữ liệu cá nhân) | `02-architecture/data-model.md` | ERD |
 | Đặc tả màn hình | A.10 | Designer | PM | `03-design/screens/<màn>.md` | Mockup mọi trạng thái, bố cục có chú thích |
 | Design token | A.34 | Designer | PM (stakeholder duyệt màu thương hiệu) | `03-design/design-tokens.md` | Bảng màu sáng/tối, thang chữ |
@@ -2103,7 +2196,7 @@ RULE-NNN <tên quy tắc>
 | ID | Mô tả | Loại | Mức | REQ | Người yêu cầu | Vai | MS/Sprint | MoSCoW | Cỡ | Tiêu chí chấp nhận | Phụ thuộc | Trạng thái |
 ```
 
-Trạng thái theo vòng đời ở mục 3.2: Mới → Đã phân loại → Sẵn sàng → Được chọn → Đang làm → Chờ kiểm thử → Xong (phụ: Bị chặn, Hủy).
+Trạng thái theo vòng đời ở mục 3.2: Mới → Đã phân loại → Sẵn sàng → Được chọn → Đang làm → Chờ kiểm thử → Xong (phụ: Bị chặn, Hủy, Đã tách, Hoãn).
 
 ## A.23 Sổ rủi ro — `risk-register.md` (PM)
 
@@ -2522,6 +2615,24 @@ Chạy toàn bộ test và lint, ghi một dòng backlog kèm số token, mở P
 fast-lane để PM merge. Thiếu điều kiện nào thì dừng và chuyển sang B.14.
 ```
 
+## B.16 Rà mức dùng hằng tuần (Cost Controller)
+
+```
+Vai: Cost Controller, cho mọi dự án trên máy này. Dùng model nhỏ; chỉ đọc kết quả
+của `usage-guard.py status` và `usage-guard.py deferred`, cùng các dòng backlog
+đang ở trạng thái Đang làm, Được chọn hoặc Hoãn.
+1. Mức dùng tuần so với nhịp đều; dự án, vai và model nào dùng nhiều nhất.
+2. Nếu vượt nhịp: nên hoãn việc nào, việc nào chuyển sang model nhỏ hơn, tiết kiệm
+   bao nhiêu token (ghi rõ là ước tính).
+3. Sau khi hạn mức đặt lại: một kế hoạch cho mọi dự án, dạng bảng: việc | dự án |
+   ưu tiên | token ước tính | ngày. Tổng nằm trong ngân sách ngày. Đánh dấu việc
+   đã hoãn hai tuần liên tiếp.
+4. Liệt kê mọi lần gọi bị chặn mà chưa có dòng backlog.
+Viết docs/04-planning/reports/<ngày>-usage-plan.md, tối đa một trang. Không tự mở
+việc, không dừng việc đang chạy, không đổi trần, không tạo allow-until; stakeholder
+duyệt thứ tự.
+```
+
 # Phụ lục C. Mẫu file chỉ dẫn gốc và định nghĩa agent
 
 ## C.1 File chỉ dẫn gốc (AGENTS.md)
@@ -2549,6 +2660,7 @@ fast-lane để PM merge. Thiếu điều kiện nào thì dừng và chuyển s
 - Mỗi vai một nhánh/worktree khi chạy song song.
 - Mọi build và việc nặng (toàn bộ test, container, máy giả lập) chạy qua tools/build-once.sh; mỗi thời điểm một việc. Cấm gọi lệnh build trực tiếp.
 - Engineer build một lần khi bàn giao (`build`); Tester chỉ lấy lại (`get`); PM dùng lại sau merge (`build`). Hết giờ chờ thì báo, không build ngoài script (mục 4.13).
+- Mức dùng hằng tuần có trần chung cho mọi dự án. Khi agent mới bị chặn: ghi việc là Hoãn trong backlog, đưa việc đang chạy về điểm dừng an toàn kèm bàn giao ngắn, rồi báo lại. Không lách chốt chặn và không tạo allow-until (mục 4.14).
 - Mọi thay đổi (mã, spec, test, tài liệu) đi qua nhánh; chỉ PM merge. Test viết trước nằm trên nhánh tính năng.
 - Nhánh chính luôn xanh; PM chạy toàn bộ test sau mỗi merge.
 - Khi đang làm chỉ chạy test theo đúng phạm vi thay đổi; toàn bộ test là một cổng (Tester PASS, merge), không phải vòng lặp (mục 4.7).
@@ -2629,6 +2741,7 @@ Dùng trong ngày đầu tiên. Làm theo thứ tự.
 - [ ] Viết `docs/00-overview/process.md` (bảng bảy bước, bảng mức 0/1/2, danh mục tài liệu theo vai, quy tắc nhánh và merge, vai được thay đổi môi trường).
 - [ ] Viết `docs/00-overview/context.md` (tóm tắt dự án, không quá một trang) và script điều kiện đường nhanh trong CI (mục 4.11).
 - [ ] Chép `build-once.sh` vào `tools/`, điền `build-once.conf`, chạy thử `build` rồi `get` ở hai worktree (mục 4.13).
+- [ ] Cài `usage-guard.py` một lần cho mỗi máy, nhập số hằng tuần, khai báo hook và kiểm bằng `status` (mục 4.14).
 
 **Phân tích**
 
@@ -2685,7 +2798,7 @@ Dùng trong ngày đầu tiên. Làm theo thứ tự.
 | Nhánh chính (sau mỗi merge) | Toàn bộ test xanh; không có test đỏ chờ code; đã gắn tag `good/<ID>` |
 | Đường nhanh (mức 0) | Script điều kiện đường nhanh qua; test theo đúng phạm vi thay đổi xanh cục bộ, toàn bộ test và lint xanh trong CI trước merge; người khác merge; có trong lô rà mẫu hằng tuần |
 
-## E.2 Mười lăm quy tắc vàng
+## E.2 Mười sáu quy tắc vàng
 
 1. Phiên chính điều phối, không làm thay.
 2. Không spec không code; không test không merge.
@@ -2702,6 +2815,7 @@ Dùng trong ngày đầu tiên. Làm theo thứ tự.
 13. Nhánh chính luôn xanh: test viết trước nằm trên nhánh tính năng.
 14. Máy kiểm được thì để máy kiểm: việc nhỏ đi đường nhanh, agent chỉ dành cho phần cần phán đoán.
 15. Một máy, mỗi thời điểm một build; một mã nguồn, một bản build cho cả Engineer, Tester và PM.
+16. Một tài khoản, một trần hằng tuần: từ 80% thì việc được hoãn vào backlog, chỉ stakeholder mở lại.
 
 ## E.3 Ai sở hữu file nào
 
@@ -2721,6 +2835,7 @@ Dùng trong ngày đầu tiên. Làm theo thứ tự.
 | `docs/03-design/` | Designer |
 | `docs/00-overview/context.md`, `process.md` | PM (soạn), stakeholder có quyền quyết định (duyệt) |
 | `docs/02-architecture/code-map.md` | Engineer |
+| `docs/04-planning/reports/AAAA-MM-DD-usage-plan.md` | Cost Controller |
 | `docs/02-architecture/data-model.md`, `migrations/` | Data/DBA |
 | `docs/02-architecture/threat-models/` | Security |
 | `docs/10-operations/` (runbook, postmortem, SLO, kế hoạch dung lượng) | SRE |
@@ -2754,6 +2869,9 @@ Dùng trong ngày đầu tiên. Làm theo thứ tự.
 | Bản tốt (`good/<ID>`) | Tag trên nhánh chính sau merge khi toàn bộ test xanh; điểm để quay về khi sửa không đạt |
 | Danh mục mã | File liệt kê hàm và lớp công khai của từng module, sinh từ mã nguồn |
 | Khóa build | Mã nhận dạng tính từ nội dung mã nguồn, lệnh build và phiên bản công cụ; cùng khóa là cùng bản build |
+| Trần hằng tuần | Phần hạn mức tuần của tài khoản mà mọi dự án cộng lại được dùng; sách này đặt 80% (mục 4.14) |
+| Nhịp đều | Trần chia đều cho cả tuần; dùng nhanh hơn nhịp này là sẽ hết sớm |
+| Hoãn | Trạng thái backlog của việc chờ tới khi hạn mức tuần được đặt lại |
 | SLI / SLO | Số đo chất lượng dịch vụ / mục tiêu cho số đo đó |
 | Ngân sách lỗi | Mức lỗi được phép trong kỳ, bằng 100% − SLO |
 | Runbook | Hướng dẫn từng bước cho một thao tác vận hành |
@@ -2839,6 +2957,7 @@ Danh mục dưới đây gồm các chuẩn, sách và trang tài liệu mà ph�
 |---|---|---|
 | 33 | Anthropic, Claude Code — Create custom subagents, code.claude.com/docs/en/sub-agents | Ch. 2; C.2 |
 | 34 | Anthropic, Claude Code — tài liệu tổng quan (CLAUDE.md, quyền, hooks), code.claude.com/docs | Ch. 1, 3, 20; C.1 |
+| 44 | Anthropic, Claude Code — Hooks reference, code.claude.com/docs/en/hooks | Ch. 4 |
 | 35 | Anthropic, "How and when to use subagents in Claude Code", 2026, claude.com/blog | Ch. 1, 2 |
 
 ## G.7 Liên hệ với các cách làm khác

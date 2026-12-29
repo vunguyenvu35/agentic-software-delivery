@@ -41,6 +41,16 @@ cp templates/scripts/build-once.sh   tools/
 cp templates/scripts/build-once.conf .     # sửa lệnh build và thư mục đầu ra
 ```
 
+**Nếu nhiều dự án dùng chung một tài khoản**: đặt trần hằng tuần, cài một lần cho mỗi máy (mục 4.14):
+
+```bash
+mkdir -p ~/.claude/usage-guard
+cp templates/scripts/usage-guard.py ~/.claude/usage-guard/
+~/.claude/usage-guard/usage-guard.py calibrate 20 --resets "2027-01-03 19:00"   # số và giờ đặt lại trong app
+```
+
+Rồi khai báo hook trong `~/.claude/settings.json` theo mục 4.14.
+
 ## Tầng 2 — mở cổng CI (ít tốn công nhất)
 
 Quy tắc test theo scope (mục 4.7, 4.11) cần một dòng CI, không cần hạ tầng riêng. Ý tưởng tối thiểu:

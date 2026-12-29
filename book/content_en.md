@@ -257,7 +257,7 @@ Not every request takes the same path. The PM (or BA) classifies every new reque
 
 ### The lifecycle of a backlog item
 
-**New** → **Triaged** (type, REQ and requester recorded) → **Ready** (meets the Definition of Ready, section 7.4) → **Selected** (according to the model's rules) → **In progress** → **Awaiting test** → **Done**. Side states: **Blocked** (with the reason, often a CD-xx), **Cancelled** (with the reason, never deleted), **Split** (with the IDs of the smaller items, section 4.5).
+**New** → **Triaged** (type, REQ and requester recorded) → **Ready** (meets the Definition of Ready, section 7.4) → **Selected** (according to the model's rules) → **In progress** → **Awaiting test** → **Done**. Side states: **Blocked** (with the reason, often a CD-xx), **Cancelled** (with the reason, never deleted), **Split** (with the IDs of the smaller items, section 4.5), **Deferred** (with the reset date, section 4.14).
 
 Hard rule: **an agent never starts an item that is not in the "Selected" state**, however small or urgent it looks. Truly urgent work goes through the fast lane or the incident process, with a human decision.
 
@@ -666,6 +666,7 @@ Purpose: password reset with single-use tokens   Requirements: REQ-031…035
 - After about 10 items per level, replace the provisional figure with the measured one: take the median as the baseline, and set the budget at about twice the median.
 - An item that exceeds its budget stops and reports to the PM, as with an escalation condition — **the Engineer checks this before writing the handoff report**, not after, so a runaway fix round is caught before it reaches the Tester. The cause is usually a vague request or a wrong level.
 - At the retro, review average tokens per level and the share of items taking the fast lane. Tighten the fast lane if defects slipped through; after a few weeks without escaped defects, the allowlist may be widened.
+- These budgets cover one item. The ceiling for the whole account, shared by every project, is in section 4.14.
 
 ## 4.12 Scoring work to choose the approach (reference)
 
@@ -754,7 +755,10 @@ tools/build-once.sh status        # build key, who built it, who holds the lock
 ```
 
 - **Waiting costs no tokens.** The agent runs the command and waits; the script prints who holds the lock. After the time limit (30 minutes by default) it fails, and the agent reports that instead of building outside the script. If your agent tool limits how long a command may run, run this one in the background.
-- **An agent that dies midway leaves no stuck lock**: the operating system releases it when the process ends.
+- **An agent that dies midway leaves no stuck lock**: the lock is released once the heavy command it started has ended, not before, so two heavy jobs never overlap.
+- **The script deletes only outputs it made itself.** If the output folder already exists, it refuses; check the folder and move it away once. Never point `BUILD_OUT` at `node_modules`, `.venv` or data.
+- **Dependencies outside git must be part of the key.** For example, add a checksum of `node_modules/.package-lock.json` to `BUILD_TOOLCHAIN`; otherwise a changed dependency still matches the old build.
+- **Languages with good incremental builds** (Rust, Go) may gain little from passing on large outputs. For those, use only the lock (`run`) and share the compiler cache.
 - **Uncommitted source is never stored**, because nobody could tell which source that build matches.
 - **For another kind of build** (debug, coverage) set `BUILD_PROFILE`; each kind has its own key and still queues.
 
@@ -764,6 +768,87 @@ tools/build-once.sh status        # build key, who built it, who holds the lock
 - The lock works on one machine, for one user account. CI on another machine is unaffected; a CI runner on this same machine must go through the script too.
 - Sharing the build does not cost the Tester its independence: the Tester still runs the tests and reaches the verdict alone. CI checks that the project builds from a clean machine.
 - Releases come from CI, not from the store on a personal machine (section 19.2).
+
+## 4.14 A weekly ceiling for the whole account
+
+The budgets in section 4.11 stop a single item from running away. They do not stop many items, each within budget, from using up the weekly limit together: the limit belongs to the account, and every project shares it. This section adds a **ceiling of 80% of the weekly limit** for all projects. The remaining 20% is a reserve for incidents and for your own work.
+
+> The mechanism below was built after one week's measurement on one machine with two projects running in parallel: 60% of the weekly limit was gone after 37 hours. Blocking has been tried for real; a full week under the ceiling has not been measured yet. The thresholds are starting points.
+
+**Where the tokens went in that week**
+
+| Cause | Share of cost | How to reduce it |
+|---|---|---|
+| Nearly all work used the largest model | Almost 100% | A small model for records, test reruns and backlog updates (section 4.11, rule 6) |
+| Large contexts written to the cache again, probably when an old agent was called back after a pause | About 30% | Start a new agent and have it read the handoff report |
+| Context above 100k tokens, reread on every call | About 18% | Split the work; end the agent once its handoff is written |
+
+The shares overlap, so they do not add up.
+
+**Three layers of control**
+
+1. **A meter that costs no tokens.** A script adds up the tokens of every project from the logs on the machine and splits them by project, role and model.
+2. **An automatic stop.** Before each new agent, a hook compares use with the ceiling. Written rules alone are not enough: an agent busy with its item does not see the account's total.
+3. **The Cost Controller role.** It reads the meter's figures, shares out the budget and proposes what to defer. It runs briefly, once a day or when use is ahead of pace, on a small model. An agent watching all the time would itself burn tokens.
+
+![Figure 4.7. The weekly ceiling: what may run at each level, and where deferred work goes](img/en/usage.png)
+
+**What happens at each level**
+
+| Weekly use | New agents | What the team does |
+|---|---|---|
+| Within the even pace | Allowed | Work as usual |
+| Ahead of the even pace | Allowed, with a warning | Priority work only, one project at a time |
+| From 75% | Blocked, except to finish work in progress | Bring running work to a safe stop |
+| From 80% | All blocked | Only the stakeholder can reopen, for a set time |
+
+The even pace is the ceiling spread over the week: 80% over 7 days is about 11% a day.
+
+**Where the work goes when the ceiling is reached**
+
+| Item | What to do |
+|---|---|
+| Not started | Moves to **Deferred** in the backlog, with the reset date, priority and estimated tokens |
+| In progress | Stop at a safe point: commit on the branch, write a short handoff (done, remaining, next step) |
+| Coded, waiting for testing | Test it before the ceiling is reached if possible; a branch left for days drifts from main |
+| Urgent (incident, data loss) | Use the reserve, only with the stakeholder's approval |
+
+The hook records every blocked call. The PM compares that list with the backlog so that nothing is lost.
+
+**After the reset**
+
+1. The Cost Controller collects the deferred items of every project into **one weekly plan**: priority, estimated tokens, and a share for each project.
+2. The stakeholder approves the order. Priorities between projects are a stakeholder decision, so work does not restart by itself.
+3. Items start gradually, within the daily budget. Releasing everything at once only reaches the ceiling again early in the week.
+4. An item deferred two weeks in a row goes back to the stakeholder: split it, cut its scope or cancel it.
+
+**A ready-made script**
+
+`templates/scripts/usage-guard.py` contains the meter and the hook for Claude Code. For another tool, keep the three layers and replace the part that reads logs and blocks calls. Copy it to `~/.claude/usage-guard/` and enter the real figure from the app once:
+
+```
+usage-guard.py calibrate 60 --resets "2027-01-03 19:00"   # the figure and reset time shown in the app
+usage-guard.py status        # estimate, pace, split by project, role and model
+usage-guard.py deferred      # calls that were blocked
+```
+
+Then register the hook in `~/.claude/settings.json`, so that it applies to every project:
+
+```
+"hooks": { "PreToolUse": [ {
+  "matcher": "Agent|Task|Workflow",
+  "hooks": [ { "type": "command", "timeout": 30,
+    "command": "/usr/bin/python3 \"$HOME/.claude/usage-guard/usage-guard.py\" hook" } ]
+} ] }
+```
+
+To let work in progress finish between 75% and 80%, put `[finish <ID>]` in the delegation instruction. To reopen after the ceiling, the stakeholder writes an end time to `~/.claude/usage-guard/allow-until`; agents never create this file.
+
+**Limits to know**
+
+- **The percentage is an estimate.** We found no documented way for a hook to read the weekly figure, so the script scales the token count to the last figure entered. Calibrate it about once a day. Use on another machine or in the chat app shows up only then.
+- **The hook stops new agents, not running ones.** An old agent called back by message, and the main session's own work, also continue. Blocking from 75% leaves room for this.
+- **If the script fails, it lets work through and says so.** A broken meter should not stop every project, but the warning must be dealt with.
 
 ## Put it into practice
 
@@ -785,6 +870,7 @@ tools/build-once.sh status        # build key, who built it, who holds the lock
 - [ ] There is a `docs/00-overview/context.md`, a fast-lane condition script in CI, and a Tokens column in the backlog (section 4.11).
 - [ ] The project's way of rating complexity is chosen (the table in section 4.12 or its own scale) and recorded in `docs/00-overview/process.md`.
 - [ ] Every role builds through `build-once.sh`; the Tester and PM reuse the Engineer's build (section 4.13).
+- [ ] Weekly use has a ceiling for all projects, a hook that enforces it, and a place where deferred work goes (section 4.14).
 
 ## Common mistakes
 
@@ -795,6 +881,7 @@ tools/build-once.sh status        # build key, who built it, who holds the lock
 | Main session codes "to save time" | No coordination rule | Put the rule in the root instruction file; restate it when delegating |
 | Two agents overwrite each other | Parallel work on the same branch | One worktree per role |
 | The machine freezes when several roles work at once | Each role builds the same source itself | A build lock and a shared build (section 4.13) |
+| The weekly limit is gone early in the week | Every item is within budget, but nobody watches the account's total | A weekly ceiling with an automatic stop (section 4.14) |
 | A one-line fix takes half a day of paperwork, then people bypass the process | One process for every size of work | Assign level 0/1/2 at intake (section 4.8) |
 | The agent drifts from the intent or widens the scope | The instruction lacks limits, done criteria or stop conditions | Write all seven parts (section 4.10) |
 
@@ -1436,6 +1523,7 @@ When an agent finds a defect outside the current task: log it in the backlog, ne
 - The PM writes a status report (done / in progress / blocked / new risks / progress against plan / quality / next week).
 - Review the risk register.
 - Stakeholders handle the `CD-xx` items that are due.
+- After the weekly limit resets, the Cost Controller drafts one plan for the deferred work of every project; the stakeholder approves the order (section 4.14).
 
 ## 12.3 Every milestone
 
@@ -1472,6 +1560,7 @@ When an agent finds a defect outside the current task: log it in the backlog, ne
 | 15 | The stakeholder must answer technical questions and approves "as recommended" | Business and technical questions not separated; recommendations without evidence | Ask the stakeholder business questions only; recommendations need evidence (section 8.7) |
 | 16 | Small work costs as many tokens as a feature | Several agents called for one item; each rereads every document | Fast lane, minimal context pack and token budgets (section 4.11) |
 | 17 | The machine is overloaded when the Engineer, Tester and PM work together | Each role rebuilds the same source at the same time | One build lock for the machine; the Tester and PM reuse the Engineer's build (section 4.13) |
+| 18 | The weekly limit runs out midweek and work stops half done | Projects share one limit but each plans alone | An 80% ceiling with a hook, deferred work in the backlog, one weekly plan (section 4.14) |
 
 # PART IV. SCALING TO SAAS AND LARGE SYSTEMS
 
@@ -1490,6 +1579,7 @@ Parts I–III are enough for a product built by one person or a small team. Once
 | SRE / DevOps | Infrastructure as code, CI/CD, monitoring, alerting, runbooks, capacity planning | Pipelines, dashboards, alerts, runbooks, SLOs | Touch production outside the change process |
 | Data / DBA | Schema design, migrations, indexes, backups, query performance | Migration plans, DDL reviews, backup plan | Run production migrations without passing the gate |
 | Tech Writer (optional) | User documentation, API reference, release notes | Public docs, changelog | Describe unreleased features |
+| Cost Controller | Watches token use across all projects, shares out the weekly budget, proposes what to defer (section 4.14) | Weekly usage plan, list of deferred work | Set priorities between projects or raise the ceiling on the stakeholder's behalf; stop running work |
 
 ## 14.2 Fitting them into the seven steps
 
@@ -1497,6 +1587,7 @@ Parts I–III are enough for a product built by one person or a small team. Once
 - The **Reviewer** sits at step 3.5: Engineer hands off → Reviewer reviews → if "blocking", back to the Engineer; if passed, on to the Tester. Reviewer and Engineer must be two different agents that share no context.
 - **Data/DBA** approves every migration before step 3; production migration is a separate gate (Chapter 17).
 - **SRE** joins step 2 for infrastructure changes, and step 5 with the deployment and rollback plan.
+- The **Cost Controller** stands outside the seven steps: it serves every project, runs once a day or when use is ahead of pace, and never blocks an item for its content.
 
 ## 14.3 Several people, one agent team
 
@@ -1716,7 +1807,7 @@ Web pages, issues, emails and third-party documents may contain text aimed at ag
 
 ## 20.4 Cost
 
-Track agent cost per task or per milestone as a process NFR. Work repeated many times (running tests, scanning documents) should become scripts; the agent only reads the results.
+Track agent cost per task or per milestone as a process NFR, and keep the whole account under a weekly ceiling (section 4.14). Work repeated many times (running tests, scanning documents) should become scripts; the agent only reads the results.
 
 ## 20.5 Verifying agent output
 
@@ -1749,6 +1840,7 @@ Track agent cost per task or per milestone as a process NFR. Work repeated many 
 - Share of tasks bounced at the BA gate (high → unclear CRs).
 - Number of "spec gaps" found at the Engineer step.
 - Defects that slipped past the Tester and were found in production.
+- Weekly use against the even pace, and the share of items deferred by the ceiling (high → too much work selected, or models too large for the work).
 
 ## 21.3 Regular reviews
 
@@ -1781,6 +1873,7 @@ This table is the official register of every document that has a template. Each 
 | ADR | A.8 | TA, Engineer | Stakeholder | `02-architecture/adr/ADR-NNN.md` | Optional: chosen option |
 | Interface contract (ICD) | A.9 | TA | PM | `02-architecture/icd-<tên>.md` | Call-flow sequence diagram |
 | Code map | Skeleton in section 4.11 | Engineer (script-generated) | TA | `02-architecture/code-map.md` | – |
+| Weekly usage plan | Table in B.16 | Cost Controller | Stakeholder | `04-planning/reports/YYYY-MM-DD-usage-plan.md` in the lead project | – |
 | Data model | A.35 | Data/DBA | PM (Security approves personal data) | `02-architecture/data-model.md` | ERD |
 | Screen specification | A.10 | Designer | PM | `03-design/screens/<màn>.md` | Mockup of every state, annotated layout |
 | Design tokens | A.34 | Designer | PM (stakeholder approves brand colors) | `03-design/design-tokens.md` | Light/dark swatches, type scale |
@@ -2106,7 +2199,7 @@ RULE-NNN <rule name>
 | ID | Description | Type | Level | REQ | Requester | Role | MS/Sprint | MoSCoW | Size | Acceptance criteria | Depends on | State |
 ```
 
-States follow the lifecycle in section 3.2: New → Triaged → Ready → Selected → In progress → Awaiting test → Done (side states: Blocked, Cancelled).
+States follow the lifecycle in section 3.2: New → Triaged → Ready → Selected → In progress → Awaiting test → Done (side states: Blocked, Cancelled, Split, Deferred).
 
 ## A.23 Risk register — risk-register.md (PM)
 
@@ -2530,6 +2623,24 @@ backlog line with the token count, and open a PR labelled fast-lane for the PM
 to merge. If any condition fails, stop and switch to B.14.
 ```
 
+## B.16 Weekly usage review (Cost Controller)
+
+```
+Role: Cost Controller, for every project on this machine. Use a small model; read
+only the output of `usage-guard.py status` and `usage-guard.py deferred`, and the
+backlog rows that are In progress, Selected or Deferred.
+1. Weekly use against the even pace; the project, role and model using the most.
+2. If use is ahead of pace: which items to defer and which to move to a smaller
+   model, with the tokens saved (estimates, marked as such).
+3. After a reset: one plan for all projects, as a table: item | project |
+   priority | estimated tokens | day. Total within the daily budget. Mark items
+   deferred two weeks in a row.
+4. List every blocked call that has no backlog row.
+Write docs/04-planning/reports/<date>-usage-plan.md, one page at most. Do not
+start work, stop running work, change the ceiling or create allow-until; the
+stakeholder approves the order.
+```
+
 # Appendix C. Root instruction file and agent definition templates
 
 ## C.1 Root instruction file (AGENTS.md)
@@ -2557,6 +2668,7 @@ to merge. If any condition fails, stop and switch to B.14.
 - One branch/worktree per role when working in parallel.
 - Every build and heavy job (full suite, containers, simulators) runs through tools/build-once.sh, one at a time. Never call the build command directly.
 - The Engineer builds once at handoff (`build`); the Tester only reuses (`get`); the PM reuses after merging (`build`). If the wait times out, report it; never build outside the script (section 4.13).
+- Weekly use has a ceiling shared by all projects. When a new agent is blocked: record the item as Deferred in the backlog, bring running work to a safe stop with a short handoff, report it. Never work around the block and never create allow-until (section 4.14).
 - Every change (code, spec, tests, docs) goes through a branch; only the PM merges. Tests written first live on the feature branch.
 - Main is always green; the PM runs the full suite after every merge.
 - Scope tests to the change while iterating; the full suite is a gate (Tester PASS, merge), not a loop (section 4.7).
@@ -2638,6 +2750,7 @@ Use it on the first day. Work in order.
 - [ ] Write `docs/00-overview/process.md` (seven-step table, level 0/1/2 table, documents by role, branch and merge rules, the role allowed to change the environment).
 - [ ] Write `docs/00-overview/context.md` (a project summary of one page at most) and the fast-lane condition script in CI (section 4.11).
 - [ ] Copy `build-once.sh` into `tools/`, fill in `build-once.conf`, try `build` then `get` from two worktrees (section 4.13).
+- [ ] Install `usage-guard.py` once per machine, enter the weekly figure, register the hook, and check `status` (section 4.14).
 
 **Analysis**
 
@@ -2694,7 +2807,7 @@ Use it on the first day. Work in order.
 | Main branch (after every merge) | Full suite green; no red tests waiting for code; tagged `good/<ID>` |
 | Fast lane (level 0) | Fast-lane condition script passes; tests scoped to the change green locally, full suite and lint green in CI before merge; someone else merges; included in the weekly sampling batch |
 
-## E.2 Fifteen golden rules
+## E.2 Sixteen golden rules
 
 1. The main session coordinates; it does not do the work.
 2. No spec, no code; no tests, no merge.
@@ -2711,6 +2824,7 @@ Use it on the first day. Work in order.
 13. Main is always green: tests written first live on the feature branch.
 14. If a machine can check it, let the machine check it: small work takes the fast lane; agents are for what needs judgement.
 15. One machine, one build at a time; one source, one build for the Engineer, Tester and PM.
+16. One account, one weekly ceiling: from 80%, work is deferred to the backlog, and only the stakeholder reopens.
 
 ## E.3 Who owns which file
 
@@ -2730,6 +2844,7 @@ Use it on the first day. Work in order.
 | `docs/03-design/` | Designer |
 | `docs/00-overview/context.md`, `process.md` | PM (drafts), stakeholder with decision rights (approves) |
 | `docs/02-architecture/code-map.md` | Engineer |
+| `docs/04-planning/reports/YYYY-MM-DD-usage-plan.md` | Cost Controller |
 | `docs/02-architecture/data-model.md`, `migrations/` | Data/DBA |
 | `docs/02-architecture/threat-models/` | Security |
 | `docs/10-operations/` (runbooks, postmortems, SLO, capacity plan) | SRE |
@@ -2763,6 +2878,9 @@ Use it on the first day. Work in order.
 | Good version (`good/<ID>`) | A tag on main after a merge with the full suite green; the point to go back to when fixes fail |
 | Code map | A file listing the public functions and classes of each module, generated from the source |
 | Build key | An identifier computed from source contents, build command and tool versions; same key, same build |
+| Weekly ceiling | The share of the account's weekly limit that all projects together may use; 80% in this book (section 4.14) |
+| Even pace | The ceiling spread evenly over the week; use above it means the limit will run out early |
+| Deferred | Backlog state of an item that waits for the weekly limit to reset |
 | SLI / SLO | Service-quality measurement / target for that measurement |
 | Error budget | Allowed failure in a period, equal to 100% − SLO |
 | Runbook | Step-by-step instructions for an operational procedure |
@@ -2848,6 +2966,7 @@ The list below contains the standards, books and documentation the method relies
 |---|---|---|
 | 33 | Anthropic, Claude Code — Create custom subagents, code.claude.com/docs/en/sub-agents | Ch. 2; C.2 |
 | 34 | Anthropic, Claude Code — documentation overview (CLAUDE.md, permissions, hooks), code.claude.com/docs | Ch. 1, 3, 20; C.1 |
+| 44 | Anthropic, Claude Code — Hooks reference, code.claude.com/docs/en/hooks | Ch. 4 |
 | 35 | Anthropic, "How and when to use subagents in Claude Code", 2026, claude.com/blog | Ch. 1, 2 |
 
 ## G.7 How this relates to other approaches

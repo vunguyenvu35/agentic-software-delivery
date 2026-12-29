@@ -88,6 +88,7 @@ book/
   sim/              Reasoned (not measured) token-impact estimate, see book/sim/README.md
 templates/          40 full document templates, one file each (vi/, en/)
   scripts/          build-once.sh: one build at a time, reused across roles
+                    usage-guard.py: a weekly token ceiling for all projects
 slides/             Slide decks (PDF)
 dist/               The book as PDF and Word, both editions
 QUICKSTART.md       Fewest files, in order, to apply the process to a real repo
