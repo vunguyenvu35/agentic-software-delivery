@@ -51,7 +51,7 @@ Fast lane (level 0): <allowed paths, max lines and files, allowlist of file type
 
 Rules: every change on a branch; only the PM merges; main always green; reports in `docs/<group>/reports/` named `YYYY-MM-DD-<type>-<topic>.md`. Exceptions to branch rule: <decision requests answered by the stakeholder; backlog updates by the PM>.
 Builds (section 4.13): every build and heavy job runs through `tools/build-once.sh`, one at a time on the machine; the Engineer runs `build` at handoff, the Tester `get`, the PM `build` after merging (reused if the source is unchanged). Build command and outputs: `build-once.conf`. Maximum wait: <30 minutes>.
-Weekly ceiling (section 4.14): <80%> of the account's weekly limit for all projects, enforced by `usage-guard.py`; new agents are blocked from <75%> except to finish work in progress. Blocked items become Deferred in the backlog. Only <decision owner> reopens and approves the order after the reset. Calibrated by: <person, daily>.
+Weekly ceiling (section 4.14): <80%> of the account's weekly limit for all projects, enforced by `usage-guard.py`; new agents are blocked from <75%> except to finish work in progress. Blocked items become Deferred in the backlog. Only <decision owner> reopens and approves the order after the reset. Real figure read by the script; checked against the app by: <person, weekly>.
 
 ## 4. Folder map
 <!-- [Required] One fixed place per document type; record renamed or added folders (e.g. 07-<custom>). -->

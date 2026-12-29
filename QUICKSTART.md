@@ -46,7 +46,7 @@ cp templates/scripts/build-once.conf .     # sửa lệnh build và thư mục �
 ```bash
 mkdir -p ~/.claude/usage-guard
 cp templates/scripts/usage-guard.py ~/.claude/usage-guard/
-~/.claude/usage-guard/usage-guard.py calibrate 20 --resets "2027-01-03 19:00"   # số và giờ đặt lại trong app
+~/.claude/usage-guard/usage-guard.py status   # tự đọc số Weekly; phải khớp với app
 ```
 
 Rồi khai báo hook trong `~/.claude/settings.json` theo mục 4.14.

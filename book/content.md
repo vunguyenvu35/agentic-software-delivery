@@ -823,12 +823,12 @@ Hook ghi lại mọi lần chặn. PM đối chiếu danh sách đó với backl
 
 **Script dùng ngay**
 
-`templates/scripts/usage-guard.py` gồm đồng hồ đo và hook cho Claude Code. Với công cụ khác, giữ nguyên ba lớp và thay phần đọc nhật ký và phần chặn. Chép script vào `~/.claude/usage-guard/` rồi nhập số thật trong app một lần:
+`templates/scripts/usage-guard.py` gồm đồng hồ đo và hook cho Claude Code. Với công cụ khác, giữ nguyên ba lớp và thay phần đọc nhật ký và phần chặn. Chép script vào `~/.claude/usage-guard/`. Script tự đọc số thật và giờ đặt lại hạn mức qua lệnh `claude -p "/usage"`, lệnh này không tốn token:
 
 ```
-usage-guard.py calibrate 60 --resets "2027-01-03 19:00"   # số và giờ đặt lại hiện trong app
-usage-guard.py status        # ước tính, nhịp, chia theo dự án, vai và model
+usage-guard.py status        # mức dùng tuần, nhịp, chia theo dự án, vai và model
 usage-guard.py deferred      # các lần gọi đã bị chặn
+usage-guard.py calibrate 60 --resets "2027-01-03 19:00"   # nhập tay, chỉ khi không đọc được số
 ```
 
 Sau đó khai báo hook trong `~/.claude/settings.json` để áp dụng cho mọi dự án:
@@ -845,7 +845,9 @@ Sau đó khai báo hook trong `~/.claude/settings.json` để áp dụng cho m�
 
 **Giới hạn cần biết**
 
-- **Số phần trăm là ước tính.** Chúng tôi chưa tìm thấy cách nào có trong tài liệu để hook đọc số hằng tuần, nên script quy đổi số token theo lần nhập gần nhất. Nên chỉnh khoảng mỗi ngày một lần. Phần dùng trên máy khác hoặc trong app chat chỉ hiện ra lúc đó.
+- **Giữa hai lần đọc, số phần trăm là ước tính.** Script đọc số thật nhiều nhất 10 phút một lần (2 phút một lần từ mức 70%), ở giữa thì cộng thêm token trong nhật ký của máy. Nếu lệnh bị đăng xuất hoặc lỗi, script tiếp tục ước tính và cảnh báo sau 6 giờ; đăng nhập lại bằng `claude auth login`.
+- **Trần áp dụng cho từng tài khoản.** Đổi tài khoản thì script dùng số và giờ đặt lại của tài khoản mới. App trên máy và lệnh `claude` có thể đăng nhập khác tài khoản; khi đó script không đọc được số của tài khoản trong app và sẽ báo. Tài khoản chưa có số nào thì không bị chặn.
+- **Cách đọc số phụ thuộc vào cách công cụ lưu dữ liệu**, có thể đổi ở phiên bản sau. Kiểm lại bằng `status` sau khi cập nhật công cụ.
 - **Hook chặn agent mới, không dừng agent đang chạy.** Agent cũ được gọi lại bằng tin nhắn và việc phiên chính tự làm cũng vẫn chạy tiếp. Chặn từ 75% là để chừa chỗ cho phần này.
 - **Script lỗi thì cho qua và báo ra.** Đồng hồ hỏng không nên làm dừng mọi dự án, nhưng phải xử lý cảnh báo đó.
 
@@ -2743,7 +2745,7 @@ Dùng trong ngày đầu tiên. Làm theo thứ tự.
 - [ ] Viết `docs/00-overview/process.md` (bảng bảy bước, bảng mức 0/1/2, danh mục tài liệu theo vai, quy tắc nhánh và merge, vai được thay đổi môi trường).
 - [ ] Viết `docs/00-overview/context.md` (tóm tắt dự án, không quá một trang) và script điều kiện đường nhanh trong CI (mục 4.11).
 - [ ] Chép `build-once.sh` vào `tools/`, điền `build-once.conf`, chạy thử `build` rồi `get` ở hai worktree (mục 4.13).
-- [ ] Cài `usage-guard.py` một lần cho mỗi máy, nhập số hằng tuần, khai báo hook và kiểm bằng `status` (mục 4.14).
+- [ ] Cài `usage-guard.py` một lần cho mỗi máy, đăng nhập bằng `claude auth login`, khai báo hook và kiểm để `status` khớp số trong app (mục 4.14).
 
 **Phân tích**
 

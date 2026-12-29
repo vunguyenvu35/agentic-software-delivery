@@ -826,12 +826,12 @@ The hook records every blocked call. The PM compares that list with the backlog 
 
 **A ready-made script**
 
-`templates/scripts/usage-guard.py` contains the meter and the hook for Claude Code. For another tool, keep the three layers and replace the part that reads logs and blocks calls. Copy it to `~/.claude/usage-guard/` and enter the real figure from the app once:
+`templates/scripts/usage-guard.py` contains the meter and the hook for Claude Code. For another tool, keep the three layers and replace the part that reads logs and blocks calls. Copy it to `~/.claude/usage-guard/`. It reads the real weekly figure and the reset time by itself, through the command `claude -p "/usage"`, which uses no tokens:
 
 ```
-usage-guard.py calibrate 60 --resets "2027-01-03 19:00"   # the figure and reset time shown in the app
-usage-guard.py status        # estimate, pace, split by project, role and model
+usage-guard.py status        # weekly use, pace, split by project, role and model
 usage-guard.py deferred      # calls that were blocked
+usage-guard.py calibrate 60 --resets "2027-01-03 19:00"   # by hand, only if the figure cannot be read
 ```
 
 Then register the hook in `~/.claude/settings.json`, so that it applies to every project:
@@ -848,7 +848,9 @@ To let work in progress finish between 75% and 80%, put `[finish <ID>]` in the d
 
 **Limits to know**
 
-- **The percentage is an estimate.** We found no documented way for a hook to read the weekly figure, so the script scales the token count to the last figure entered. Calibrate it about once a day. Use on another machine or in the chat app shows up only then.
+- **Between two readings the percentage is an estimate.** The script reads the real figure at most every 10 minutes (every 2 minutes from 70%) and adds the tokens in this machine's logs in between. If the command is signed out or fails, it keeps estimating, and after 6 hours it warns; sign in again with `claude auth login`.
+- **The ceiling applies to each account.** After a switch, the script uses the new account's figure and reset time. The desktop app and the `claude` command can be signed in to different accounts; the script then cannot read the figure for the app's account and says so. An account it has no figure for is not blocked.
+- **The reading relies on how one tool stores its data**, which may change in a later version. Check `status` after updating the tool.
 - **The hook stops new agents, not running ones.** An old agent called back by message, and the main session's own work, also continue. Blocking from 75% leaves room for this.
 - **If the script fails, it lets work through and says so.** A broken meter should not stop every project, but the warning must be dealt with.
 
@@ -2752,7 +2754,7 @@ Use it on the first day. Work in order.
 - [ ] Write `docs/00-overview/process.md` (seven-step table, level 0/1/2 table, documents by role, branch and merge rules, the role allowed to change the environment).
 - [ ] Write `docs/00-overview/context.md` (a project summary of one page at most) and the fast-lane condition script in CI (section 4.11).
 - [ ] Copy `build-once.sh` into `tools/`, fill in `build-once.conf`, try `build` then `get` from two worktrees (section 4.13).
-- [ ] Install `usage-guard.py` once per machine, enter the weekly figure, register the hook, and check `status` (section 4.14).
+- [ ] Install `usage-guard.py` once per machine, sign in with `claude auth login`, register the hook, and check that `status` shows the figure in the app (section 4.14).
 
 **Analysis**
 
