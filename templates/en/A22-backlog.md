@@ -39,7 +39,7 @@ Anti-patterns: (1) "Acceptance criteria" cell says "works well"; (2) an item wit
 | ID | Item code, used in branches, reports, CRs | `E<epic>-<number>`, e.g. E1-05 |
 | Description | One sentence stating the outcome | up to 120 characters |
 | Type | Classification | feature / change / defect / technical debt |
-| Level | Process level (section 4.8) | 0 / 1 / 2 |
+| Level | Process level (section 4.8) | 0 / 1 / 2; for level 2 with the full team write `2, full team: <reason>` |
 | REQ | Related requirements | `REQ-NNN`; "–" for governance work |
 | Requester / Role | Who asked; main role doing it | roles from the RACI |
 | MS/Sprint | Milestone or sprint | M1, S5; per operating model |

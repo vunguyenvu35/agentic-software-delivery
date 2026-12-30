@@ -39,7 +39,7 @@ Lỗi thường gặp: (1) ô "Tiêu chí chấp nhận" ghi "chạy tốt"; (2)
 | ID | Mã việc, ghi ở nhánh, báo cáo, CR | `E<epic>-<số>`, ví dụ E1-05 |
 | Mô tả | Một câu nêu kết quả | ≤ 120 ký tự |
 | Loại | Phân loại | tính năng / thay đổi / lỗi / nợ kỹ thuật |
-| Mức | Mức quy trình (mục 4.8) | 0 / 1 / 2 |
+| Mức | Mức quy trình (mục 4.8) | 0 / 1 / 2; mức 2 đi đủ đội thì ghi `2, đủ đội: <lý do>` |
 | REQ | Yêu cầu liên quan | `REQ-NNN`; ghi "–" nếu là việc quản trị |
 | Người yêu cầu / Vai | Ai yêu cầu; vai làm chính | vai trong RACI |
 | MS/Sprint | Milestone hoặc sprint | M1, S5; theo mô hình vận hành |

@@ -2,7 +2,7 @@
 
 Phụ lục D (Day-one checklist) liệt kê đầy đủ mọi việc cần làm. File này chỉ trả lời một câu: **ít file nhất để bắt đầu là bao nhiêu, và theo thứ tự nào** — dùng đúng 40 mẫu đã có sẵn trong `templates/vi/` (hoặc `templates/en/`), không viết lại gì mới.
 
-## Tầng 0 — trước khi có việc đầu tiên (5 file)
+## Tầng 0 — trước khi có việc đầu tiên (6 file)
 
 ```bash
 mkdir -p docs/00-overview docs/04-planning docs/templates
@@ -10,13 +10,14 @@ cp templates/vi/A32-process.md    docs/00-overview/process.md
 cp templates/vi/A30-project-context.md docs/00-overview/context.md
 cp templates/vi/A22-backlog.md    docs/04-planning/backlog.md
 cp templates/vi/A28-small-work.md docs/templates/
+cp templates/vi/A24-decision-request.md docs/templates/
 ```
 
 Rồi tự viết `AGENTS.md` ở gốc repo theo khung ở Phụ lục C.1 (sách, `book/content.md`) — đây là file duy nhất không có sẵn mẫu `.md` vì nó phụ thuộc công cụ agent bạn dùng.
 
-Điền `process.md` và `context.md` (xóa khối hướng dẫn trong mỗi file sau khi điền — đã có sẵn trong mẫu). Đây là 5 file bắt buộc theo "Năm điều không bỏ, kể cả ở mức 0" (mục 4.8) cộng chỗ để backlog sống.
+Điền `process.md` và `context.md` (xóa khối hướng dẫn trong mỗi file sau khi điền — đã có sẵn trong mẫu). Sáu file này đủ cho "Năm điều không bỏ, kể cả ở mức 0" (mục 4.8), chỗ để backlog sống, và phiếu quyết định mà đường mặc định cần (mục 4.9).
 
-**Dừng ở đây nếu**: dự án nhỏ, một người, hoặc đang thử nghiệm — xem đường mặc định (mục 4.9; cũng là đường cho phần lớn tính năng): chỉ cần `context.md` + `A24-decision-request.md` (phiếu quyết định) là đủ chạy, không cần cả bộ vai.
+**Dừng ở đây nếu**: dự án nhỏ, một người, hoặc đang thử nghiệm — xem đường mặc định (mục 4.9; cũng là đường cho phần lớn tính năng): sáu file trên là đủ chạy với một agent viết và một agent kiểm, không cần cả bộ vai. Câu giao việc mẫu ở B.17.
 
 ## Tầng 1 — việc đầu tiên
 
@@ -25,13 +26,14 @@ Rồi tự viết `AGENTS.md` ở gốc repo theo khung ở Phụ lục C.1 (sá
 **Nếu là việc mức 2 (tính năng)**: thêm đúng các mẫu việc đó cần chạm tới, không copy cả 40 file:
 
 ```bash
-cp templates/vi/A03-srs.md            docs/01-business-analysis/
+mkdir -p docs/01-business-analysis docs/05-quality docs/08-implementation
+cp templates/vi/A03-srs.md            docs/01-business-analysis/   # đường mặc định: chỉ điền phần cần, làm spec ngắn
 cp templates/vi/A12-handoff-report.md docs/08-implementation/
 cp templates/vi/A16-test-report.md    docs/05-quality/
 cp templates/vi/A17-defect-report.md  docs/05-quality/
 ```
 
-Chỉ thêm `A07-sad.md` + `A08-adr.md` nếu việc đổi kiến trúc (mục 4.2 — không thì bỏ qua bước TA). Chỉ thêm `A24-decision-request.md` khi thật sự có câu hỏi nghiệp vụ cần hỏi stakeholder.
+Chỉ thêm `A07-sad.md` + `A08-adr.md` nếu việc đổi kiến trúc (mục 4.2 — không thì bỏ qua bước TA). Việc đi đường mặc định hay đủ đội: xem "Khi nào cần đủ đội" (mục 4.8).
 
 **Nếu nhiều vai chạy trên cùng một máy**: thêm khóa build để máy không quá tải, và để Tester, PM dùng lại bản build của Engineer (mục 4.13):
 
@@ -70,7 +72,7 @@ Công cụ test nào có chế độ "chỉ chạy test liên quan đến file �
 
 ## Những gì KHÔNG cần ngày đầu
 
-37 mẫu còn lại trong `templates/vi/` (threat-model, migration, SLO, capacity-plan, runbook, retro...) là cho Chương 14–21 (mở rộng lên SaaS, vận hành, bảo mật) — copy khi tới lúc cần, không phải trước. Copy cả thư mục `templates/` vào `docs/templates/` chỉ khi dự án đã đủ lớn để cần tra cứu nhanh; trước đó 5 file ở Tầng 0 là đủ để chạy việc đầu tiên.
+31 mẫu còn lại trong `templates/vi/` (threat-model, migration, SLO, capacity-plan, runbook, retro...) là cho Chương 14–21 (mở rộng lên SaaS, vận hành, bảo mật) — copy khi tới lúc cần, không phải trước. Copy cả thư mục `templates/` vào `docs/templates/` chỉ khi dự án đã đủ lớn để cần tra cứu nhanh; trước đó 6 file ở Tầng 0 là đủ để chạy việc đầu tiên.
 
 ## Đo xem có đáng không
 

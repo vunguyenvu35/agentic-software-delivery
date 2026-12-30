@@ -14,9 +14,9 @@ Người viết: PM. Người duyệt: stakeholder có quyền quyết định. 
 Lưu tại: docs/00-overview/process.md (một file; tăng `version` mỗi lần thay đổi được duyệt).
 Tạo khi: trước yêu cầu đầu tiên, cùng với AGENTS.md. Cập nhật khi: mô hình, cổng, điều kiện mức, thư mục, tiền tố ID hoặc vai đổi; bảng khoảng trống mỗi milestone.
 Cổng: cần có trước khi hạng mục nào thành "Selected"; mọi cổng trong E.1 kiểm theo quy tắc ghi ở đây. Cần status approved.
-Hình (bắt buộc): (1) sơ đồ luồng bảy bước kèm vai và cổng, (2) sơ đồ chọn mức (điều kiện nâng mức tới mức 0/1/2, đường nhanh). Sơ đồ là file SVG hoặc Mermaid trong repo, được render và kiểm trước khi commit.
+Hình (bắt buộc): (1) sơ đồ luồng đường mặc định và bảy bước kèm vai và cổng, (2) sơ đồ chọn mức (điều kiện nâng mức tới mức 0/1/2, đường nhanh, đường mặc định hay đủ đội). Sơ đồ là file SVG hoặc Mermaid trong repo, được render và kiểm trước khi commit.
 Chuẩn: PMBOK (điều chỉnh quy trình); bảng khoảng trống theo mục 5.7.
-Đầu vào: AGENTS.md, docs/00-overview/context.md, chương 2-5 và E.1 của sách. Độ dài: 90-110 dòng; điều chỉnh, không viết lại sách.
+Đầu vào: AGENTS.md, docs/00-overview/context.md, chương 2-5 và E.1 của sách. Độ dài: 90-125 dòng; điều chỉnh, không viết lại sách.
 Lỗi hay gặp: (1) Chép sách mà không đổi tên vai, cổng, đường dẫn cho khớp dự án. (2) Bảng khoảng trống ghi mọi thứ là "Hiện có" mà không nêu file. (3) Thêm vai mà không ghi vào mục 8. (4) Cổng mô tả bằng cảm nhận ("trông ổn") thay vì điều kiện kiểm được.
 -->
 
@@ -36,14 +36,26 @@ Lỗi hay gặp: (1) Chép sách mà không đổi tên vai, cổng, đường d
 |---|---|---|---|---|
 | 0 Sửa nhanh | Lỗi chính tả, cấu hình không đổi hành vi | Dưới 30 phút; không ảnh hưởng hành vi, bảo mật, dữ liệu, API | Engineer, Tester, PM merge | Phiếu A28 + 1 dòng backlog |
 | 1 Việc nhỏ | Lỗi minor, chỉnh nhỏ | Nửa ngày; hành vi mô tả trong 1-3 câu | PM viết tiêu chí, Engineer viết test trước, Tester, PM merge | Phiếu A28 |
-| 2 Tính năng | Mọi việc còn lại | Cỡ M hoặc L, hoặc có điều kiện nâng mức | Bảy bước | Bộ tài liệu đầy đủ theo vai |
+| 2 Tính năng, đường mặc định | Mọi việc còn lại | Cỡ M hoặc L, hoặc có điều kiện nâng mức | Một agent viết, một agent kiểm với ngữ cảnh sạch (mục 4.9) | Phiếu quyết định A24, spec ngắn, bàn giao A12, báo cáo kiểm thử A16 |
+| 2 Tính năng, đủ đội | Đổi luồng thanh toán, đổi kiểu một cột đang dùng | Có điều kiện cần đủ đội bên dưới | Bảy bước (mục 4.1) | Bộ tài liệu đầy đủ theo vai |
 
-Nâng lên mức 2 khi: đụng xác thực, phân quyền, thanh toán, dữ liệu cá nhân hoặc bí mật; đổi schema, migration, API, ABI hoặc định dạng lưu; đổi mặc định người dùng thấy hoặc cần stakeholder quyết; tiêu chí không viết được trong 1-3 câu; ước lượng vượt mức hoặc FAIL lần hai.
-Khi FAIL lặp lại (mục 4.5): lần hai thì nâng mức hoặc tách thành 2-3 việc; lần ba thì quay về tag `good/<ID>` gần nhất bằng nhánh mới và hỏi <người quyết>. PM gắn tag sau mỗi merge khi toàn bộ test xanh.
+Nâng lên mức 2 khi: đụng xác thực, phân quyền, thanh toán, dữ liệu cá nhân hoặc bí mật; đổi schema, migration, API, ABI hoặc định dạng lưu; đổi mặc định người dùng thấy hoặc cần stakeholder quyết; tiêu chí không viết được trong 1-3 câu; ước lượng vượt mức hoặc việc mức 0–1 FAIL lần hai.
+Cần đủ đội khi (mục 4.8): đụng xác thực, phân quyền, thanh toán, dữ liệu cá nhân hoặc bí mật; đổi schema, API, ABI hoặc định dạng lưu theo cách phá tương thích hoặc khó đảo ngược; cần bằng chứng kiểm toán; dự án nhiều người, sống lâu, có quy ước nghiệp vụ riêng; điểm từ 9 trở lên (nếu dùng bảng điểm). Thay đổi chỉ thêm (cột cho phép rỗng, endpoint mới) đi đường mặc định. PM ghi lý do chọn đủ đội vào backlog.
+Khi FAIL lặp lại (mục 4.5): lần hai thì nâng mức (mức 0–1) hoặc tách thành 2-3 việc rồi phân loại lại từng việc (mức 2); lần ba thì quay về tag `good/<ID>` gần nhất bằng nhánh mới và hỏi <người quyết>. PM gắn tag sau mỗi merge khi toàn bộ test xanh.
 Đường nhanh (mức 0): <đường dẫn cho phép, số dòng và file tối đa, danh sách loại file cho phép>. Bảng điểm (mục 4.12): <có dùng / không dùng>.
 
-## 3. Bảy bước và cổng
-<!-- [Bắt buộc] Mỗi bước một dòng; mỗi cổng là điều kiện script hoặc người rà kiểm được. Điều chỉnh từ mục 4.1 và E.1. -->
+## 3. Các bước và cổng
+<!-- [Bắt buộc] Mỗi bước một dòng; mỗi cổng là điều kiện script hoặc người rà kiểm được. Điều chỉnh từ mục 4.1, 4.9 và E.1. -->
+Đường mặc định (mục 4.9):
+| # | Ai | Tạo ra | Cổng sang bước sau (kiểm được) |
+|---|---|---|---|
+| 1 | Agent viết | Phiếu quyết định, spec ngắn | Phiếu đã trả lời; spec `approved`, có tiêu chí chấp nhận |
+| 2 | Agent kiểm, phiên 1 | Test chấp nhận trên nhánh tính năng | Test đỏ đúng chỗ, commit trước code |
+| 3 | Agent viết | Code, unit test, báo cáo bàn giao | Test xanh cục bộ; giá trị kỳ vọng của test chấp nhận không đổi |
+| 4 | Agent kiểm, phiên mới | Báo cáo kiểm thử | PASS: 0 blocker/major, báo cáo đã lưu |
+| 5 | PM (phiên chính) | Merge, tag `good/<ID>` | CI xanh; toàn bộ test trên main xanh |
+
+Đủ đội, bảy bước (mục 4.1):
 | # | Vai | Tạo ra | Cổng sang bước sau (kiểm được) |
 |---|---|---|---|
 | 1 | BA | SRS, user story, RTM | SRS `approved`; mỗi REQ có tiêu chí chấp nhận |
@@ -89,8 +101,8 @@ Trần hằng tuần (mục 4.14): <80%> hạn mức tuần của tài khoản c
 | AAAA-MM-DD | Compliance | ADR-012 | .claude/agents/compliance.md | giữ |
 
 ## Hình / sơ đồ
-<!-- [Bắt buộc] Hai hình: luồng bảy bước kèm cổng, và chọn mức/nâng mức. File nguồn trong repo (SVG hoặc Mermaid), đã render, có chú thích, được nhắc trong văn bản, đọc được ở khổ A4. -->
-![Hình 1. Bảy bước, vai và cổng](img/process-flow.svg)
+<!-- [Bắt buộc] Hai hình: luồng đường mặc định và bảy bước kèm cổng, và chọn mức/nâng mức. File nguồn trong repo (SVG hoặc Mermaid), đã render, có chú thích, được nhắc trong văn bản, đọc được ở khổ A4. -->
+![Hình 1. Đường mặc định và bảy bước, vai và cổng](img/process-flow.svg)
 - File nguồn: img/process-flow.mmd (hoặc .svg)
 - Văn bản thay thế: <một câu mô tả hình thể hiện gì>
 

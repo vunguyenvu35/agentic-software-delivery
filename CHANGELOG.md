@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Default path carried into the files people copy: template A.32 (levels, full-team conditions, steps and gates), the root instruction file in C.1, instruction B.0, new instruction B.17, the Level column in A.22 and QUICKSTART (which now copies A.24).
+- Section 4.9: who does what in five steps. The checking agent writes the acceptance tests before the code, and a new session of the same role checks afterwards. Section 4.4 states the level 1 exception. The section also says that the writer and checker pair has not been measured.
+- Section 4.8: a schema or API change needs the full team only when it breaks compatibility or is hard to reverse; changes that only add take the default path. A second FAIL at level 2 splits the item and no longer moves it to the full team by itself, in line with section 4.5.
+- The level-0 fast lane is now a stated exception to "the main session never does a role's work" (1.3, C.1, E.2).
 - Default path inverted after comparing the book with current practice (Spec Kit, Kiro, BMAD, Cognition, Claude Code agent teams) and research (MAST, CooperBench, DORA 2025, METR). Level 2 work now takes the default path of section 4.9 (one agent writes, one agent checks with a clean context, decisions recorded); the full seven-step team is kept for the new list "When the full team is needed" in section 4.8. Carried through 1.1, 4.1, 4.2, 4.12 (and Figure 4.5), the Afterword, E.2 rule 12 and Appendix H.
 - Section 4.4: what makes a checker truly independent (clean context, acceptance tests from the spec before code, a different model when the risk is high, machines first).
 - Reviewer minutes measured next to tokens: sections 4.11 and 21.2, the small work ticket in Appendix A and a "Review min" column in template A.22.

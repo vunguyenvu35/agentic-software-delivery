@@ -85,7 +85,7 @@ The main session is where you talk to the agent. Treat it as the **coordinator**
 Hard rules to write into the repository's root instruction file from day one:
 
 ```
-- The main session only coordinates through subagents; it never does a role's work.
+- The main session only coordinates through subagents; it never does a role's work. The only exception: level-0 items in the fast lane (section 4.11).
 - Only the Tester declares PASS.
 - Only the PM merges into the main branch.
 - The Engineer never declares the work done.
@@ -447,7 +447,7 @@ The Engineer's handoff template (Appendix A) has two sections worth copying:
 **The checker must be truly independent, not just one more agent.** An agent on the same model, reading the same notes as the Engineer, tends to repeat the Engineer's blind spots; in the experiment in Appendix H, the agent gates caught no extra defect. Independence comes from four things:
 
 - **A clean context.** The Tester or reviewer does not read the Engineer's conversation, reasoning notes or drafts; only the spec, the diff, the handoff report and the CI results. Cognition's published experience (G.7) found that a review agent goes deeper when it shares no context with the writing agent.
-- **Acceptance tests exist before the code, written from the spec by a role other than the Engineer** (section 7.3). The Engineer does not change expected values.
+- **Acceptance tests exist before the code, written from the spec by a role other than the Engineer** (section 7.3). The Engineer does not change expected values. On the default path that role is the checking agent (section 4.9). At level 1 only, the PM writes the criteria, the Engineer writes the failing test, and the Tester compares the test with the criteria before concluding.
 - **A different model when the risk is high.** For work that meets a full-team condition (section 4.8), use a different model for the review role when the tool allows it (a different size or a different vendor), so that the two sides' mistakes overlap less. Record the model used in the test report.
 - **Machines check first.** CI, hidden tests, property tests and fuzzing share no blind spot with any agent.
 
@@ -467,7 +467,7 @@ Looping without limit is the most expensive way to get nowhere. The number of FA
 | 2nd | Stop fixing. A level 0–1 item escalates (section 4.8). A level 2 item is **split into 2–3 smaller items**, each with its own ID, acceptance criteria and gate | PM, with the BA |
 | 3rd (including inside a smaller item) | **Go back to the last good version**, then ask the stakeholder: change direction, reduce scope or stop | PM submits an A.24 request, the stakeholder decides |
 
-- **Split does not mean done.** The original item moves to "Split" and closes only when every smaller item passes. Each of its acceptance criteria must appear in at least one smaller item. The smaller items stay within the scope already selected, so they go straight to "Selected". A skipped item is recorded as "Cancelled" with the reason and who decided it, never as "Done".
+- **Split does not mean done.** The original item moves to "Split" and closes only when every smaller item passes. Each of its acceptance criteria must appear in at least one smaller item. The smaller items stay within the scope already selected, so they go straight to "Selected". The PM classifies each one again: an item that meets a condition in "When the full team is needed" (section 4.8) takes the full team, and the rest stay on the default path. A skipped item is recorded as "Cancelled" with the reason and who decided it, never as "Done".
 - **A good version is a tag on main.** After each merge, once the full suite on main is green, the PM adds the tag `good/<ID>` and writes the build key in the tag message, so the build can be recovered too (section 4.13).
 - **Going back does not rewrite history.** Create a new branch from the last good tag, and keep the failed branch and its reports so others know what was tried. If the defect is already on main, use `git revert`. Data and migrations do not go back with the code; follow the rollback section of the migration plan (A.19).
 
@@ -493,12 +493,12 @@ Looping without limit is the most expensive way to get nowhere. The number of FA
 
 ## 4.8 Choosing the process level by size of work
 
-The seven steps are for features. Forcing a typo through a CR, SRS, ADR and SDP costs more than the fix itself, and people start working around the process. So every backlog item is assigned **one of three levels** at intake:
+The seven steps are for high-risk features. Forcing a typo through a CR, SRS, ADR and SDP costs more than the fix itself, and people start working around the process. So every backlog item is assigned **one of three levels** at intake:
 
 | Level | Examples | Conditions | Flow | Documents |
 |---|---|---|---|---|
 | **0. Quick fix** | Typo, display string fix, configuration change with no behaviour change, library patch bump | Under about 30 minutes; no user-visible behaviour change; no security, data or API impact | Engineer fixes and runs existing tests → Tester confirms quickly (runs tests, reads the diff) → PM merges | Small-work ticket (A.28) in the PR description + one backlog line |
-| **1. Small task** | Minor bug, small well-understood behaviour tweak, adding a field to an existing form | Half a day at most; desired behaviour fits in 1–3 sentences; none of the escalation conditions below | PM writes acceptance criteria in the ticket (instead of an SRS) → Engineer writes a failing test first, then fixes → Tester tests independently → PM merges | Small-work ticket (A.28), combining request, criteria, handoff and test result |
+| **1. Small task** | Minor bug, small well-understood behaviour tweak, adding a field to an existing form without a schema or API change | Half a day at most; desired behaviour fits in 1–3 sentences; none of the escalation conditions below | PM writes acceptance criteria in the ticket (instead of an SRS) → Engineer writes a failing test first, then fixes → Tester tests independently → PM merges | Small-work ticket (A.28), combining request, criteria, handoff and test result |
 | **2. Feature** | Everything else | Size M or L, or any escalation condition | Default: one agent writes, one agent checks (section 4.9). All seven steps (section 4.1) when a condition in "When the full team is needed" below applies | Decision requests, a short spec, handoff and test reports; the full document set by role with the full team |
 
 ### Escalation conditions
@@ -509,7 +509,7 @@ If **any** of the following applies, the item goes straight to level 2, however 
 - It changes a schema, migration, API, ABI or stored data format.
 - It changes user-visible default behaviour, or needs a stakeholder decision.
 - Acceptance criteria cannot be written in 1–3 sentences (the request is still vague).
-- The estimate exceeds the current level, or it FAILs a second time.
+- The estimate exceeds the current level, or a level 0–1 item FAILs a second time.
 
 The PM assigns the level at intake (instruction B.0) and records it in the backlog item. If the Engineer or Tester discovers an escalation condition midway, they **stop and ask the PM to raise the level**. Nobody lowers an item's level on their own; lowering goes through the PM, with the reason recorded.
 
@@ -518,10 +518,14 @@ The PM assigns the level at intake (instruction B.0) and records it in the backl
 A level 2 item takes the default path (section 4.9) unless **any** of the following applies. Then it goes through all seven steps:
 
 - It touches authentication, authorisation, payments, personal data or secrets.
-- It changes a schema, migration, API, ABI or stored data format.
+- It changes a schema, API, ABI or stored data format in a way that **breaks compatibility or is hard to reverse**: removing, renaming, retyping or redefining something in use, or converting existing data.
 - It needs evidence for an audit or compliance: traceability from requirement to test and approver.
 - The project has several people, a long life and its own business conventions that one agent cannot hold in context.
-- The score in section 4.12 is 9 or more, or the item has failed twice on the default path.
+- The score in section 4.12 is 9 or more.
+
+A second FAIL on the default path does **not** move the item to the full team by itself: split it first, then classify each smaller item again (section 4.5).
+
+A change that **only adds**, such as a nullable column or a new endpoint, is still level 2 but takes the default path. If it includes a migration, it still needs a tested way back. When it is unclear whether a change breaks compatibility, treat it as if it does.
 
 Why the full team is not the default: in Appendix H, the full team did not produce more correct code than one agent allowed to ask, and it cost about 5× the tokens and 12× the time. The full team pays off in traceability and in roles with their own expertise, so keep it for places where mistakes are expensive. The PM records why the full team was chosen in the backlog item.
 
@@ -550,8 +554,22 @@ The default path keeps five things:
 1. Every requirement has an ID in the backlog.
 2. Before coding, the agent writes its questions for the stakeholder into a decision request (A.24) and stops until they are answered; it never guesses business conventions.
 3. The answers are recorded in that same file, with the decision maker and the date.
-4. Code and tests live on their own branch; another agent **with a clean context** (it does not read the writer's conversation or reasoning notes, only the spec, the diff and the handoff report) reruns the tests and reads the diff before merge. The independence rules in section 4.4 apply in full.
+4. Acceptance tests and code live on the same separate branch and are written by two different agents. Another agent **with a clean context** (it does not read the writer's conversation or reasoning notes, only the spec, the diff, the handoff report and the CI results) reruns the tests and reads the diff before merge. The independence rules in section 4.4 apply in full.
 5. Assumptions that cannot be asked about are labelled as assumptions and listed for confirmation.
+
+**Who does what, in order**
+
+| # | Who | Does | Done when |
+|---|---|---|---|
+| 1 | Writing agent | Puts its questions in a decision request, then writes a short spec with acceptance criteria | The request is answered; the PM approves the spec |
+| 2 | Checking agent, first session | Writes acceptance tests from the spec and commits them to the feature branch | The tests fail in the right places |
+| 3 | Writing agent | Writes code and unit tests until green; never changes the acceptance tests' expected values | The handoff report is complete |
+| 4 | Checking agent, **new session** | Reruns the tests, reads the diff, tries cases beyond the suite | A test report says PASS or FAIL |
+| 5 | Main session, acting as PM | Checks the gates, then merges | The full suite on main is green |
+
+Steps 2 and 4 are the same role in two sessions, so the checker does not carry over its reasoning from writing the tests. A sample instruction is in B.17.
+
+**Limits of the evidence.** The 80/80 and one-fifth cost above were measured on **one agent working alone**, with no checking agent. The writer and checker pair has not been measured; it costs more than one agent, and the next validation in Appendix H (group B) is designed to measure the difference.
 
 Move an item to the full team when a condition in "When the full team is needed" (4.8) applies. Make the full team the default for the whole project when escaped defects on the default path start to grow; record that decision in `docs/00-overview/process.md`.
 
@@ -2407,7 +2425,7 @@ Used for levels 0 and 1 (section 4.8). Put it in the PR description; if you don'
 # Process - <project name>   version: 0.1
 ## 1. Operating model
 ## 2. Process levels
-## 3. Seven steps and gates
+## 3. Steps and gates (default path, full team)
 ## 4. Folder map
 ## 5. ID prefixes
 ## 6. Roles and RACI
@@ -2543,8 +2561,8 @@ Use these in the main session. Replace the parts in `< >`. Each instruction stat
 ```
 Role: PM. New request from <stakeholder>: "<content>". Classify it (feature,
 change, defect + severity, incident, technical debt, question). Create a backlog
-item with an ID, state "New", requester, type, level 0/1/2 (section 4.8) and a
-score from the project's table (section 4.12, if used). Following the model in AGENTS.md,
+item with an ID, state "New", requester, type, level 0/1/2 (section 4.8), the path for
+level 2 (default, or full team with the reason) and a score from the project's table (section 4.12, if used). Following the model in AGENTS.md,
 state who sets its priority and when it can be selected. Do not start work; if it
 is a production incident, switch to the incident process immediately.
 ```
@@ -2715,6 +2733,24 @@ start work, stop running work, change the ceiling or create allow-until; the
 stakeholder approves the order.
 ```
 
+## B.17 Level 2 default path (main session)
+
+```
+Coordinate item <ID>, level 2, on the default path (section 4.9). The item is
+"Selected" and meets no condition in "When the full team is needed" (section 4.8).
+1. Writing agent: put business questions in an A.24 decision request and stop until I
+   answer; then write a short spec with checkable acceptance criteria. No code yet.
+2. Checking agent (session 1): read only the spec; write acceptance tests, commit them
+   to branch <feat/ID-...>, confirm they fail in the right places.
+3. Writing agent: code and unit tests until green; never change the acceptance tests'
+   expected values; write the A.12 handoff report.
+4. Checking agent (NEW session): read only the spec, diff, handoff report and CI
+   results; rerun the tests, try extra cases, write an A.16 report: PASS or FAIL.
+5. On PASS with green CI, merge per B.6. Second FAIL: split the item. Third FAIL: go
+   back to the latest good/ tag and ask me (section 4.5).
+If a full-team condition appears midway, stop and tell me.
+```
+
 # Appendix C. Root instruction file and agent definition templates
 
 ## C.1 Root instruction file (AGENTS.md)
@@ -2735,7 +2771,7 @@ stakeholder approves the order.
 - docs/: plans, architecture, ADRs, design, templates, reports
 
 ## Hard rules
-- The main session only coordinates through subagents; it never does a role's work.
+- The main session only coordinates through subagents; it never does a role's work. The only exception: level-0 items in the fast lane (section 4.11).
 - No spec, no code; no tests, no merge.
 - Behaviour change: update spec → tests → code in the same PR.
 - Only the Tester declares PASS; only the PM merges into main; the Engineer never declares done.
@@ -2746,7 +2782,8 @@ stakeholder approves the order.
 - Every change (code, spec, tests, docs) goes through a branch; only the PM merges. Tests written first live on the feature branch.
 - Main is always green; the PM runs the full suite after every merge.
 - Scope tests to the change while iterating; the full suite is a gate (Tester PASS, merge), not a loop (section 4.7).
-- Second FAIL: escalate or split the item. Third FAIL: go back to the latest good/ tag on a new branch, then ask the stakeholder (section 4.5).
+- Level 2 work is by default written by one agent and checked by another with a clean context; the checker writes the acceptance tests before the code exists (section 4.9). Use all seven steps only when a condition in "When the full team is needed" applies (section 4.8); the PM records why in the backlog.
+- Second FAIL: a level 0–1 item escalates, a level 2 item is split. Third FAIL: go back to the latest good/ tag on a new branch, then ask the stakeholder (section 4.5).
 - Check docs/02-architecture/code-map.md before writing a new function; when a module's public part changes, update the map in the same PR.
 - Decided records go to the `scribe` and chosen test commands to the `test-runner`, both on a small model; the PM and the Tester stay accountable (section 4.11).
 - Each agent reads only docs/00-overview/context.md and the files it is pointed to. Eligible level-0 items take the fast lane without calling more agents (section 4.11).
@@ -2926,7 +2963,7 @@ Use it on the first day. Work in order.
 
 ## E.2 Sixteen golden rules
 
-1. The main session coordinates; it does not do the work.
+1. The main session coordinates; it does not do the work, except in the level-0 fast lane.
 2. No spec, no code; no tests, no merge.
 3. Spec → test → code, in the same PR.
 4. Only the Tester passes; only the PM merges.

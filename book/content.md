@@ -85,7 +85,7 @@ Phiên làm việc chính (main session) là nơi bạn trò chuyện với agen
 Quy tắc cứng nên ghi ngay vào file chỉ dẫn gốc của repo:
 
 ```
-- Phiên chính chỉ điều phối bằng subagent, không làm thay vai.
+- Phiên chính chỉ điều phối bằng subagent, không làm thay vai. Ngoại lệ duy nhất: việc mức 0 đi đường nhanh (mục 4.11).
 - Chỉ Tester xác nhận PASS.
 - Chỉ PM merge vào nhánh chính.
 - Engineer không tự tuyên bố xong.
@@ -445,7 +445,7 @@ Mẫu báo cáo bàn giao của Engineer (Phụ lục A) có hai mục đáng h�
 **Người kiểm phải độc lập thật, không chỉ là thêm một agent.** Một agent cùng model, đọc cùng ghi chú với Engineer, thường lặp lại đúng điểm mù của Engineer; ở thí nghiệm trong Phụ lục H, cổng kiểm bằng agent không bắt thêm lỗi nào. Độc lập đến từ bốn điều:
 
 - **Ngữ cảnh sạch.** Tester hoặc người review không đọc hội thoại, ghi chú suy luận hay bản nháp của Engineer; chỉ đọc spec, diff, báo cáo bàn giao và kết quả CI. Kinh nghiệm công bố của Cognition (G.7) cho thấy agent review đi sâu hơn khi không chia sẻ ngữ cảnh với agent viết.
-- **Test chấp nhận có trước code, do vai khác Engineer viết từ spec** (mục 7.3). Engineer không sửa giá trị kỳ vọng.
+- **Test chấp nhận có trước code, do vai khác Engineer viết từ spec** (mục 7.3). Engineer không sửa giá trị kỳ vọng. Ở đường mặc định, vai đó là agent kiểm (mục 4.9). Riêng mức 1, PM viết tiêu chí, Engineer viết test đỏ, và Tester đối chiếu test với tiêu chí trước khi kết luận.
 - **Khác model khi rủi ro cao.** Với việc chạm điều kiện đủ đội (mục 4.8), dùng model khác cho vai review khi công cụ cho phép (khác cỡ hoặc khác nhà cung cấp) để lỗi hai bên ít trùng nhau. Ghi model đã dùng vào báo cáo kiểm thử.
 - **Máy kiểm trước.** CI, test ẩn, test thuộc tính và fuzz không có điểm mù chung với agent nào.
 
@@ -465,7 +465,7 @@ Lặp vô hạn là cách tốn token nhất để không đi tới đâu. Số 
 | 2 | Dừng sửa. Việc mức 0–1 thì nâng mức (mục 4.8). Việc mức 2 thì **tách thành 2–3 việc nhỏ**, mỗi việc có ID, tiêu chí chấp nhận và cổng kiểm riêng | PM, cùng BA |
 | 3 (kể cả trong việc con) | **Quay về bản tốt gần nhất** rồi hỏi stakeholder: đổi hướng, giảm phạm vi hay dừng | PM trình phiếu A.24, stakeholder quyết |
 
-- **Tách không phải là xong.** Việc gốc chuyển trạng thái "Đã tách" và chỉ đóng khi mọi việc con PASS. Mỗi tiêu chí chấp nhận của việc gốc phải nằm trong ít nhất một việc con. Việc con giữ nguyên phạm vi đã được chọn nên vào thẳng "Được chọn". Việc bị bỏ qua thì ghi "Hủy" kèm lý do và người quyết, không ghi "Xong".
+- **Tách không phải là xong.** Việc gốc chuyển trạng thái "Đã tách" và chỉ đóng khi mọi việc con PASS. Mỗi tiêu chí chấp nhận của việc gốc phải nằm trong ít nhất một việc con. Việc con giữ nguyên phạm vi đã được chọn nên vào thẳng "Được chọn". PM phân loại lại từng việc con: việc nào chạm điều kiện ở "Khi nào cần đủ đội" (mục 4.8) thì đi đủ đội, các việc còn lại giữ đường mặc định. Việc bị bỏ qua thì ghi "Hủy" kèm lý do và người quyết, không ghi "Xong".
 - **Bản tốt là một tag trên nhánh chính.** Sau mỗi merge, khi toàn bộ test trên nhánh chính đã xanh, PM gắn tag `good/<ID>` và ghi khóa build vào nội dung tag, để lấy lại được cả bản build (mục 4.13).
 - **Quay về không viết lại lịch sử.** Tạo nhánh mới từ tag tốt gần nhất, giữ nguyên nhánh hỏng và báo cáo của nó để người sau biết cách nào đã thử. Nếu lỗi đã vào nhánh chính thì dùng `git revert`. Dữ liệu và migration không tự quay lại theo mã; làm theo mục rollback trong kế hoạch migration (A.19).
 
@@ -491,12 +491,12 @@ Lặp vô hạn là cách tốn token nhất để không đi tới đâu. Số 
 
 ## 4.8 Chọn mức quy trình theo cỡ việc
 
-Bảy bước là cho tính năng. Bắt một lỗi chính tả đi qua CR, SRS, ADR, SDP thì quy trình tốn hơn chính việc đó, và người ta sẽ bắt đầu lách quy trình. Vì vậy mỗi mục backlog được gán **một trong ba mức** ngay khi tiếp nhận:
+Bảy bước là cho tính năng rủi ro cao. Bắt một lỗi chính tả đi qua CR, SRS, ADR, SDP thì quy trình tốn hơn chính việc đó, và người ta sẽ bắt đầu lách quy trình. Vì vậy mỗi mục backlog được gán **một trong ba mức** ngay khi tiếp nhận:
 
 | Mức | Ví dụ | Điều kiện | Luồng | Tài liệu |
 |---|---|---|---|---|
 | **0. Sửa nhanh** | Lỗi chính tả, sửa chuỗi hiển thị, đổi cấu hình không đổi hành vi, nâng bản vá của thư viện | Dưới khoảng 30 phút; không đổi hành vi người dùng thấy; không đụng bảo mật, dữ liệu, API | Engineer sửa, chạy test có sẵn → Tester xác nhận nhanh (chạy test, đọc diff) → PM merge | Phiếu việc nhỏ (A.28) trong mô tả PR + một dòng backlog |
-| **1. Việc nhỏ** | Lỗi minor, chỉnh một hành vi nhỏ đã rõ, thêm một trường vào form có sẵn | Tối đa nửa ngày; hành vi mong muốn nói được trong 1–3 câu; không có điều kiện nâng mức nào bên dưới | PM ghi tiêu chí chấp nhận vào phiếu (thay cho SRS) → Engineer viết test đỏ trước, rồi sửa → Tester kiểm độc lập → PM merge | Phiếu việc nhỏ (A.28), gộp yêu cầu, tiêu chí, bàn giao và kết quả kiểm |
+| **1. Việc nhỏ** | Lỗi minor, chỉnh một hành vi nhỏ đã rõ, thêm một trường vào form có sẵn mà không đổi schema hay API | Tối đa nửa ngày; hành vi mong muốn nói được trong 1–3 câu; không có điều kiện nâng mức nào bên dưới | PM ghi tiêu chí chấp nhận vào phiếu (thay cho SRS) → Engineer viết test đỏ trước, rồi sửa → Tester kiểm độc lập → PM merge | Phiếu việc nhỏ (A.28), gộp yêu cầu, tiêu chí, bàn giao và kết quả kiểm |
 | **2. Tính năng** | Mọi thứ còn lại | Cỡ M, L hoặc có bất kỳ điều kiện nâng mức nào | Mặc định: một agent viết, một agent kiểm (mục 4.9). Đủ bảy bước (mục 4.1) khi có điều kiện ở "Khi nào cần đủ đội" bên dưới | Phiếu quyết định, spec ngắn, báo cáo bàn giao và kiểm thử; đủ bộ tài liệu theo vai khi đủ đội |
 
 ### Điều kiện nâng mức
@@ -507,7 +507,7 @@ Có **bất kỳ** điều nào dưới đây thì việc lên ngay mức 2, dù
 - Đổi schema, migration, API, ABI hoặc định dạng dữ liệu lưu trữ.
 - Đổi hành vi mặc định mà người dùng thấy, hoặc cần stakeholder quyết.
 - Không viết được tiêu chí chấp nhận trong 1–3 câu (yêu cầu còn mơ hồ).
-- Ước lượng vượt mức hiện tại, hoặc FAIL lần thứ hai.
+- Ước lượng vượt mức hiện tại, hoặc việc mức 0–1 đã FAIL lần thứ hai.
 
 PM gán mức khi tiếp nhận (câu B.0) và ghi vào mục backlog. Engineer hoặc Tester phát hiện điều kiện nâng mức giữa chừng thì **dừng và báo PM để nâng mức**. Không ai tự hạ mức một việc; hạ mức phải qua PM và ghi lý do.
 
@@ -516,10 +516,14 @@ PM gán mức khi tiếp nhận (câu B.0) và ghi vào mục backlog. Engineer 
 Việc mức 2 đi đường mặc định (mục 4.9), trừ khi có **bất kỳ** điều nào dưới đây. Khi đó việc đi đủ bảy bước:
 
 - Đụng xác thực, phân quyền, thanh toán, dữ liệu cá nhân hoặc bí mật.
-- Đổi schema, migration, API, ABI hoặc định dạng dữ liệu lưu trữ.
+- Đổi schema, API, ABI hoặc định dạng dữ liệu lưu trữ theo cách **phá tương thích hoặc khó đảo ngược**: xóa, đổi tên, đổi kiểu hay đổi nghĩa của thứ đang được dùng, hoặc chuyển đổi dữ liệu có sẵn.
 - Cần bằng chứng cho kiểm toán hoặc tuân thủ: truy vết từ yêu cầu tới test và người duyệt.
 - Dự án nhiều người, sống lâu, có quy ước nghiệp vụ riêng mà một agent khó giữ hết trong ngữ cảnh.
-- Tổng điểm ở mục 4.12 từ 9 trở lên, hoặc việc đã FAIL lần thứ hai ở đường mặc định.
+- Tổng điểm ở mục 4.12 từ 9 trở lên.
+
+FAIL lần thứ hai ở đường mặc định **không** tự chuyển việc sang đủ đội: tách việc trước, rồi phân loại lại từng việc con (mục 4.5).
+
+Thay đổi **chỉ thêm**, như một cột cho phép rỗng hay một endpoint mới, vẫn là mức 2 nhưng đi đường mặc định. Nó vẫn cần cách quay lại đã thử nếu có migration. Không chắc thay đổi có phá tương thích hay không thì coi là có.
 
 Lý do không để đủ đội làm mặc định: ở Phụ lục H, đủ đội không ra code đúng hơn một agent được phép hỏi, mà tốn khoảng 5 lần token và 12 lần thời gian. Đủ đội đáng tiền ở chỗ truy vết và các vai có chuyên môn riêng, nên dành nó cho chỗ sai thì đắt. PM ghi lý do chọn đủ đội vào mục backlog.
 
@@ -548,8 +552,22 @@ Sửa nóng trên production không đi theo mức nào ở trên mà theo quy t
 1. Mỗi yêu cầu có ID trong backlog.
 2. Trước khi code, agent ghi câu hỏi cho stakeholder vào phiếu quyết định (A.24) và dừng chờ trả lời; không tự đoán quy ước nghiệp vụ.
 3. Câu trả lời được ghi vào chính phiếu đó, có người quyết và ngày.
-4. Code và test trên nhánh riêng; một agent khác **với ngữ cảnh sạch** (không đọc hội thoại hay ghi chú suy luận của agent viết, chỉ đọc spec, diff và báo cáo bàn giao) chạy lại test và đọc diff trước khi merge. Các quy tắc độc lập ở mục 4.4 áp dụng nguyên vẹn.
+4. Test chấp nhận và code nằm trên cùng một nhánh riêng, do hai agent khác nhau viết. Một agent khác **với ngữ cảnh sạch** (không đọc hội thoại hay ghi chú suy luận của agent viết, chỉ đọc spec, diff, báo cáo bàn giao và kết quả CI) chạy lại test và đọc diff trước khi merge. Các quy tắc độc lập ở mục 4.4 áp dụng nguyên vẹn.
 5. Giả định không hỏi được thì ghi rõ là giả định và đưa vào danh sách cần xác nhận.
+
+**Ai làm gì, theo thứ tự**
+
+| # | Ai | Làm | Xong khi |
+|---|---|---|---|
+| 1 | Agent viết | Ghi câu hỏi vào phiếu quyết định, rồi viết spec ngắn có tiêu chí chấp nhận | Phiếu đã được trả lời; PM duyệt spec |
+| 2 | Agent kiểm, phiên thứ nhất | Viết test chấp nhận từ spec, commit lên nhánh tính năng | Test đỏ đúng chỗ |
+| 3 | Agent viết | Viết code và unit test cho tới khi xanh; không sửa giá trị kỳ vọng của test chấp nhận | Báo cáo bàn giao đủ |
+| 4 | Agent kiểm, **phiên mới** | Chạy lại test, đọc diff, thử thêm ca ngoài bộ | Báo cáo kiểm thử PASS hoặc FAIL |
+| 5 | Phiên chính, giữ vai PM | Kiểm cổng rồi merge | Toàn bộ test trên nhánh chính xanh |
+
+Bước 2 và bước 4 cùng một vai nhưng là hai phiên, để người kiểm không mang theo suy luận của lúc viết test. Câu giao việc mẫu ở B.17.
+
+**Giới hạn của bằng chứng.** Con số 80/80 và 1/5 chi phí ở trên đo trên **một agent làm một mình**, không có agent kiểm. Cặp viết và kiểm chưa được đo; nó tốn hơn một agent, và lần kiểm chứng sau ở Phụ lục H (nhóm B) được thiết kế để đo phần chênh đó.
 
 Chuyển một việc sang đủ đội khi có điều kiện ở mục "Khi nào cần đủ đội" (4.8). Chuyển cả dự án sang đủ đội làm mặc định khi số lỗi lọt ở đường mặc định bắt đầu tăng; ghi quyết định đó vào `docs/00-overview/process.md`.
 
@@ -2404,7 +2422,7 @@ Dùng cho mức 0 và mức 1 (mục 4.8). Đặt trong mô tả PR; nếu khôn
 # Quy trình — <tên dự án>   version: 0.1
 ## 1. Mô hình vận hành
 ## 2. Các mức quy trình
-## 3. Bảy bước và cổng
+## 3. Các bước và cổng (đường mặc định, đủ đội)
 ## 4. Bản đồ thư mục
 ## 5. Tiền tố ID
 ## 6. Vai và RACI
@@ -2540,7 +2558,8 @@ Các câu dưới đây dùng trong phiên chính. Thay phần trong `< >`. Mỗ
 ```
 Vai PM. Yêu cầu mới từ <stakeholder>: "<nội dung>". Phân loại (tính năng,
 thay đổi, lỗi + mức độ, sự cố, nợ kỹ thuật, câu hỏi). Tạo mục backlog có ID,
-trạng thái "Mới", người yêu cầu, loại, mức 0/1/2 (mục 4.8), điểm theo bảng
+trạng thái "Mới", người yêu cầu, loại, mức 0/1/2 (mục 4.8), đường đi nếu là mức 2
+(mặc định, hoặc đủ đội kèm lý do), điểm theo bảng
 của dự án (mục 4.12, nếu dùng). Theo mô hình trong AGENTS.md, nêu ai
 xếp ưu tiên và khi nào việc có thể được chọn. Không bắt đầu làm; nếu là sự cố
 production thì chuyển quy trình sự cố ngay.
@@ -2707,6 +2726,24 @@ việc, không dừng việc đang chạy, không đổi trần, không tạo al
 duyệt thứ tự.
 ```
 
+## B.17 Đường mặc định mức 2 (phiên chính)
+
+```
+Điều phối việc <ID>, mức 2, theo đường mặc định (mục 4.9). Mục đang ở trạng thái
+"Được chọn" và không chạm điều kiện nào ở "Khi nào cần đủ đội" (mục 4.8).
+1. Giao agent viết: ghi câu hỏi nghiệp vụ vào phiếu quyết định A.24 và dừng chờ tôi
+   trả lời; sau đó viết spec ngắn có tiêu chí chấp nhận kiểm được. Chưa viết code.
+2. Giao agent kiểm (phiên 1): chỉ đọc spec; viết test chấp nhận, commit lên nhánh
+   <feat/ID-...>, xác nhận test đỏ đúng chỗ.
+3. Giao agent viết: code và unit test tới khi xanh; không sửa giá trị kỳ vọng của
+   test chấp nhận; viết báo cáo bàn giao A.12.
+4. Giao agent kiểm (phiên MỚI): chỉ đọc spec, diff, báo cáo bàn giao, kết quả CI;
+   chạy lại test, thử thêm ca ngoài bộ, viết báo cáo A.16 kết luận PASS hoặc FAIL.
+5. PASS và CI xanh thì merge theo B.6. FAIL lần hai: tách việc. FAIL lần ba: quay về
+   tag good/ gần nhất và hỏi tôi (mục 4.5).
+Phát hiện điều kiện cần đủ đội giữa chừng thì dừng và báo tôi.
+```
+
 # Phụ lục C. Mẫu file chỉ dẫn gốc và định nghĩa agent
 
 ## C.1 File chỉ dẫn gốc (AGENTS.md)
@@ -2727,7 +2764,7 @@ duyệt thứ tự.
 - docs/: kế hoạch, kiến trúc, ADR, thiết kế, mẫu, báo cáo
 
 ## Quy tắc cứng
-- Phiên chính chỉ điều phối bằng subagent, không làm thay vai.
+- Phiên chính chỉ điều phối bằng subagent, không làm thay vai. Ngoại lệ duy nhất: việc mức 0 đi đường nhanh (mục 4.11).
 - Không có spec thì không có code; không có test thì không merge.
 - Đổi hành vi: sửa spec → test → code trong cùng PR.
 - Chỉ Tester xác nhận PASS; chỉ PM merge vào main; Engineer không tự tuyên bố xong.
@@ -2738,7 +2775,8 @@ duyệt thứ tự.
 - Mọi thay đổi (mã, spec, test, tài liệu) đi qua nhánh; chỉ PM merge. Test viết trước nằm trên nhánh tính năng.
 - Nhánh chính luôn xanh; PM chạy toàn bộ test sau mỗi merge.
 - Khi đang làm chỉ chạy test theo đúng phạm vi thay đổi; toàn bộ test là một cổng (Tester PASS, merge), không phải vòng lặp (mục 4.7).
-- FAIL lần hai: nâng mức hoặc tách việc. FAIL lần ba: quay về tag good/ gần nhất bằng nhánh mới, rồi hỏi stakeholder (mục 4.5).
+- Việc mức 2 mặc định do một agent viết, một agent kiểm với ngữ cảnh sạch; agent kiểm viết test chấp nhận trước khi có code (mục 4.9). Chỉ đi đủ bảy bước khi chạm điều kiện "Khi nào cần đủ đội" (mục 4.8); PM ghi lý do vào backlog.
+- FAIL lần hai: việc mức 0–1 nâng mức, việc mức 2 tách nhỏ. FAIL lần ba: quay về tag good/ gần nhất bằng nhánh mới, rồi hỏi stakeholder (mục 4.5).
 - Tra docs/02-architecture/code-map.md trước khi viết hàm mới; đổi phần công khai của module thì cập nhật danh mục trong cùng PR.
 - Việc ghi chép đã chốt giao cho `scribe`, lệnh test đã chọn giao cho `test-runner`, cả hai dùng model nhỏ; PM và Tester vẫn chịu trách nhiệm (mục 4.11).
 - Mỗi agent chỉ đọc docs/00-overview/context.md và đúng các file được trỏ tới. Việc mức 0 đủ điều kiện thì đi đường nhanh, không gọi thêm agent (mục 4.11).
@@ -2917,7 +2955,7 @@ Dùng trong ngày đầu tiên. Làm theo thứ tự.
 
 ## E.2 Mười sáu quy tắc vàng
 
-1. Phiên chính điều phối, không làm thay.
+1. Phiên chính điều phối, không làm thay; ngoại lệ duy nhất là đường nhanh mức 0.
 2. Không spec không code; không test không merge.
 3. Spec → test → code, cùng một PR.
 4. Chỉ Tester PASS; chỉ PM merge.

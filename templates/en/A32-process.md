@@ -14,9 +14,9 @@ Owner (writes): PM. Approver (signs off): stakeholder with decision rights. Revi
 Save at: docs/00-overview/process.md (one file; bump `version` on each approved change).
 Create when: before the first request, together with AGENTS.md. Update when: the model, a gate, a level condition, a folder, an ID prefix or a role changes; the gaps table every milestone.
 Gate: required before any item is "Selected"; every gate in E.1 checks against the rules written here. Needs status approved.
-Figures (required): (1) process flow of the seven steps with roles and gates, (2) level decision diagram (escalation conditions to level 0/1/2, fast lane). Diagrams are SVG or Mermaid files in the repo, rendered and checked before commit.
+Figures (required): (1) process flow of the default path and the seven steps with roles and gates, (2) level decision diagram (escalation conditions to level 0/1/2, fast lane, default path or full team). Diagrams are SVG or Mermaid files in the repo, rendered and checked before commit.
 Standard: PMBOK (process tailoring); gap table per section 5.7.
-Inputs: AGENTS.md, docs/00-overview/context.md, chapters 2-5 and E.1 of the book. Length: 90-110 lines; adapt, do not rewrite the book.
+Inputs: AGENTS.md, docs/00-overview/context.md, chapters 2-5 and E.1 of the book. Length: 90-125 lines; adapt, do not rewrite the book.
 Anti-patterns: (1) Copying the book without adapting role names, gates and paths. (2) A gap table that lists everything as "Current" with no file named. (3) Roles added with no entry in section 8. (4) Gates described by opinion ("looks good") instead of a checkable condition.
 -->
 
@@ -36,14 +36,26 @@ Anti-patterns: (1) Copying the book without adapting role names, gates and paths
 |---|---|---|---|---|
 | 0 Quick fix | Typo, config with no behaviour change | Under 30 minutes; no behaviour, security, data or API impact | Engineer, Tester, PM merges | A28 ticket + 1 backlog line |
 | 1 Small task | Minor bug, small tweak | Half a day; behaviour in 1-3 sentences | PM criteria, Engineer test-first, Tester, PM merges | A28 ticket |
-| 2 Feature | Everything else | Size M or L, or any escalation condition | Seven steps | Full set by role |
+| 2 Feature, default path | Everything else | Size M or L, or any escalation condition | One agent writes, one agent checks with a clean context (section 4.9) | A24 decision requests, short spec, A12 handoff, A16 test report |
+| 2 Feature, full team | Changing the payment flow, retyping a column in use | Any full-team condition below | Seven steps (section 4.1) | Full set by role |
 
-Escalation to level 2: authentication, authorisation, payments, personal data or secrets; schema, migration, API, ABI or stored format; user-visible default or stakeholder decision; criteria not writable in 1-3 sentences; estimate exceeds level or second FAIL.
-Repeated FAILs (section 4.5): on the second, escalate or split into 2-3 items; on the third, go back to the latest `good/<ID>` tag on a new branch and ask <decision owner>. The PM tags after each merge once the full suite is green.
+Escalation to level 2: authentication, authorisation, payments, personal data or secrets; schema, migration, API, ABI or stored format; user-visible default or stakeholder decision; criteria not writable in 1-3 sentences; estimate exceeds level or second FAIL of a level 0–1 item.
+The full team is needed when (section 4.8): authentication, authorisation, payments, personal data or secrets are touched; a schema, API, ABI or stored format changes in a way that breaks compatibility or is hard to reverse; audit evidence is needed; the project has several people, a long life and its own business conventions; the score is 9 or more (if the score table is used). Changes that only add (a nullable column, a new endpoint) take the default path. The PM records why the full team was chosen in the backlog.
+Repeated FAILs (section 4.5): on the second, escalate (level 0–1) or split into 2-3 items and classify each again (level 2); on the third, go back to the latest `good/<ID>` tag on a new branch and ask <decision owner>. The PM tags after each merge once the full suite is green.
 Fast lane (level 0): <allowed paths, max lines and files, allowlist of file types>. Score table (section 4.12): <used / not used>.
 
-## 3. Seven steps and gates
-<!-- [Required] One row per step; each gate is a condition a script or reviewer can check. Adapt from section 4.1 and E.1. -->
+## 3. Steps and gates
+<!-- [Required] One row per step; each gate is a condition a script or reviewer can check. Adapt from sections 4.1, 4.9 and E.1. -->
+Default path (section 4.9):
+| # | Who | Produces | Gate to next step (checkable) |
+|---|---|---|---|
+| 1 | Writing agent | Decision requests, short spec | Requests answered; spec `approved`, with acceptance criteria |
+| 2 | Checking agent, session 1 | Acceptance tests on the feature branch | Tests fail in the right places, committed before the code |
+| 3 | Writing agent | Code, unit tests, handoff report | Tests green locally; acceptance tests' expected values unchanged |
+| 4 | Checking agent, new session | Test report | PASS: 0 blocker/major, report saved |
+| 5 | PM (main session) | Merge, `good/<ID>` tag | CI green; full suite green on main |
+
+Full team, seven steps (section 4.1):
 | # | Role | Produces | Gate to next step (checkable) |
 |---|---|---|---|
 | 1 | BA | SRS, user stories, RTM | SRS `approved`; every REQ has acceptance criteria |
@@ -89,8 +101,8 @@ Weekly ceiling (section 4.14): <80%> of the account's weekly limit for all proje
 | YYYY-MM-DD | Compliance | ADR-012 | .claude/agents/compliance.md | keep |
 
 ## Figures
-<!-- [Required] Two figures: seven-step flow with gates, and level/escalation decision. Source file in the repo (SVG or Mermaid), rendered, captioned, referenced in text, readable at A4. -->
-![Figure 1. Seven steps, roles and gates](img/process-flow.svg)
+<!-- [Required] Two figures: default-path and seven-step flow with gates, and level/escalation decision. Source file in the repo (SVG or Mermaid), rendered, captioned, referenced in text, readable at A4. -->
+![Figure 1. Default path and seven steps, roles and gates](img/process-flow.svg)
 - Source file: img/process-flow.mmd (or .svg)
 - Alt text: <one sentence describing what the figure shows>
 
